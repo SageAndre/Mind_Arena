@@ -17,15 +17,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   LeaderboardScope _scope = LeaderboardScope.school;
   LeaderboardPeriod _period = LeaderboardPeriod.today;
   Future<List<LeaderboardEntry>>? _future;
+  Future<List<LeaderboardEntry>>? _lastWeek;
   String? _loadedFor;
 
   void _load(AppState app) {
-    _future = app.backend.leaderboard(
-      me: app.profile,
-      scope: _scope,
-      period: _period,
-      day: app.today,
-    );
+    if (!app.profile.hasSchool && _scope == LeaderboardScope.school) {
+      _scope = LeaderboardScope.region; // Independent: no school board.
+    }
+    _future = app.leaderboard(scope: _scope, period: _period);
+    _lastWeek = _period == LeaderboardPeriod.week
+        ? app
+              .leaderboard(scope: _scope, period: LeaderboardPeriod.lastWeek)
+              // A missing strip is fine; the main board reports errors.
+              .catchError((Object _) => <LeaderboardEntry>[])
+        : null;
   }
 
   @override
@@ -33,7 +38,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     super.didChangeDependencies();
     final app = AppScope.of(context);
     // Reload when the player's score or profile changes.
-    final key = '${app.todayScore}|${app.profile.xp}|${app.profile.school}';
+    final key =
+        '${app.todayScore}|${app.profile.xp}|${app.profile.school}|'
+        '${app.profile.region}';
     if (key != _loadedFor) {
       _loadedFor = key;
       _load(app);
@@ -58,7 +65,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final app = AppScope.of(context);
     final p = app.profile;
     final scopeName = switch (_scope) {
-      LeaderboardScope.school => p.school,
+      LeaderboardScope.school => p.hasSchool ? p.school : 'School',
       LeaderboardScope.region => p.region,
       LeaderboardScope.nation => p.nation,
     };
@@ -74,10 +81,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               title: scopeName,
               subtitle: _period == LeaderboardPeriod.today
                   ? 'Today\'s Daily Challenge scores'
-                  : 'All-time XP',
+                  : 'Points this week · resets Friday',
             ),
             SegmentedTabs<LeaderboardScope>(
-              values: LeaderboardScope.values,
+              values: [
+                for (final s in LeaderboardScope.values)
+                  if (s != LeaderboardScope.school || p.hasSchool) s,
+              ],
               labelOf: (s) => s.label,
               selected: _scope,
               onChanged: (s) => _change(scope: s),
@@ -89,7 +99,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   width: 220,
                   child: SegmentedTabs<LeaderboardPeriod>(
                     compact: true,
-                    values: LeaderboardPeriod.values,
+                    values: LeaderboardPeriod.tabs,
                     labelOf: (s) => s.label,
                     selected: _period,
                     onChanged: (s) => _change(period: s),
@@ -114,8 +124,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     'connection and try again.',
                 onRetry: _change,
               )
-            else
+            else ...[
               ..._board(context, snap.data!),
+              if (_lastWeek != null)
+                _LastWeekTop(
+                  future: _lastWeek!,
+                  showSchool: _scope != LeaderboardScope.school,
+                ),
+            ],
           ],
         );
       },
@@ -205,7 +221,8 @@ class _YourPosition extends StatelessWidget {
               child: Text(
                 isToday
                     ? 'Play today\'s Daily Challenge to get on the board.'
-                    : 'Earn XP to get on the board.',
+                    : 'Play the Daily Challenge or practise to earn '
+                          'points this week.',
                 style: context.type.bodyMedium,
               ),
             ),
@@ -252,7 +269,7 @@ class _YourPosition extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${me.score} ${isToday ? 'points' : 'XP'} · of ${entries.boardSize}',
+                  '${me.score} points · of ${entries.boardSize}',
                   style: context.type.titleMedium!.copyWith(
                     color: Colors.white,
                   ),
@@ -263,7 +280,7 @@ class _YourPosition extends StatelessWidget {
                       ? 'You\'re top of this board.'
                       : gap == 0
                       ? 'Tied with #$aheadRank.'
-                      : '$gap ${isToday ? 'points' : 'XP'} behind #$aheadRank',
+                      : '$gap points behind #$aheadRank',
                   style: context.type.bodySmall!.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
                   ),
@@ -427,7 +444,7 @@ class _RankRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arena;
     final sub = [
-      if (showSchool) entry.school,
+      if (showSchool) entry.school.isEmpty ? 'Independent' : entry.school,
       if (showRegion) entry.region,
     ].join(' · ');
     return Container(
@@ -487,6 +504,90 @@ class _RankRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Last week's top 3, so a Friday reset doesn't erase who won.
+class _LastWeekTop extends StatelessWidget {
+  const _LastWeekTop({required this.future, required this.showSchool});
+
+  final Future<List<LeaderboardEntry>> future;
+  final bool showSchool;
+
+  static const _medals = [
+    Color(0xFFF5B942),
+    Color(0xFFB8BDD0),
+    Color(0xFFD9925B),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<LeaderboardEntry>>(
+      future: future,
+      builder: (context, snap) {
+        final top = [
+          for (final (i, e) in (snap.data ?? const []).indexed)
+            if (snap.data!.rankAt(i) <= 3) (snap.data!.rankAt(i), e),
+        ];
+        if (top.isEmpty) return const SizedBox.shrink();
+        final t = context.arena;
+        return Padding(
+          padding: const EdgeInsets.only(top: Space.xl),
+          child: Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'LAST WEEK\'S TOP 3',
+                  style: context.type.labelSmall!.copyWith(
+                    color: t.textMuted,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: Space.s),
+                for (final (rank, e) in top)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 26,
+                          height: 26,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _medals[(rank - 1).clamp(0, 2)],
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '$rank',
+                            style: context.type.labelMedium!.copyWith(
+                              color: const Color(0xFF20243A),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.m),
+                        Expanded(
+                          child: Text(
+                            [
+                              e.isMe ? '${e.name} (you)' : e.name,
+                              if (showSchool)
+                                e.school.isEmpty ? 'Independent' : e.school,
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.type.bodyMedium,
+                          ),
+                        ),
+                        Text('${e.score}', style: context.type.titleSmall),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -4,6 +4,7 @@ import '../core/catalog.dart';
 import '../core/daily.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
+import '../data/bgcse_subjects.dart';
 import '../data/question_bank.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
@@ -37,9 +38,20 @@ class _LearnScreenState extends State<LearnScreen> {
     final p = app.profile;
     final featured = subjectOfTheDay(app.todaySeed);
 
-    final subjects = Subject.values
-        .where((s) => _matches(s.label) || _matches(s.blurb))
-        .toList();
+    // The student's own subjects first, then the rest.
+    final mine = {for (final id in p.subjects) ?bgcseSubjectById(id)?.practice};
+    final subjects =
+        Subject.values
+            .where((s) => _matches(s.label) || _matches(s.blurb))
+            .toList()
+          ..sort(
+            (a, b) =>
+                (mine.contains(a) ? 0 : 1).compareTo(mine.contains(b) ? 0 : 1),
+          );
+    final comingSoon = [
+      for (final id in p.subjects)
+        if (bgcseSubjectById(id) case final s? when s.practice == null) s.name,
+    ];
     final notes = studyNotes
         .where((n) => _matches(n.title) || _matches(n.summary))
         .toList();
@@ -109,6 +121,13 @@ class _LearnScreenState extends State<LearnScreen> {
             caption:
                 'Mastery = your best quiz score out of $subjectQuizMaxScore',
           ),
+          if (!searching && comingSoon.isNotEmpty) ...[
+            Text(
+              'Questions for ${_listNames(comingSoon)} are being written.',
+              style: context.type.bodySmall,
+            ),
+            const SizedBox(height: Space.m),
+          ],
           LayoutBuilder(
             builder: (context, c) {
               final cols = c.maxWidth > 560 ? 3 : 2;
@@ -372,4 +391,13 @@ class _NoteRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "A", "A and B", "A, B and C", or "A, B and 3 more".
+String _listNames(List<String> names) {
+  if (names.length == 1) return names.single;
+  if (names.length <= 3) {
+    return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+  }
+  return '${names.take(2).join(', ')} and ${names.length - 2} more';
 }

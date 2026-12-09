@@ -136,7 +136,7 @@ class HomeScreen extends StatelessWidget {
         // 6. Progress summary.
         const SectionHeader('Your progress'),
         _ProgressStrip(
-          level: p.level,
+          level: p.xpLevel,
           levelProgress: p.levelProgress,
           xp: p.xp,
           streak: app.currentStreak,

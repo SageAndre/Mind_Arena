@@ -34,8 +34,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   final _results = <GameResult>[];
   _Stage _stage = _Stage.intro;
   int _roundIndex = 0;
-  int? _schoolRank;
+  int? _localRank;
   int? _nationRank;
+  final _clock = Stopwatch();
   XpReward? _reward;
   int _streakBefore = 0;
 
@@ -54,23 +55,22 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   Future<void> _submit() async {
     final xpBefore = _app.profile.xp;
     _streakBefore = _app.currentStreak;
-    await _app.completeDaily(_total);
+    _clock.stop();
+    await _app.completeDaily(_total, duration: _clock.elapsed);
     _reward = XpReward(before: xpBefore, after: _app.profile.xp);
     try {
-      final me = _app.profile;
-      final school = await _app.backend.leaderboard(
-        me: me,
-        scope: LeaderboardScope.school,
+      // Independent learners have no school board; use their region.
+      final local = await _app.leaderboard(
+        scope: _app.profile.hasSchool
+            ? LeaderboardScope.school
+            : LeaderboardScope.region,
         period: LeaderboardPeriod.today,
-        day: _app.today,
       );
-      final nation = await _app.backend.leaderboard(
-        me: me,
+      final nation = await _app.leaderboard(
         scope: LeaderboardScope.nation,
         period: LeaderboardPeriod.today,
-        day: _app.today,
       );
-      _schoolRank = school.myRank;
+      _localRank = local.myRank;
       _nationRank = nation.myRank;
     } catch (_) {
       // Ranking is a nice-to-have; the score is already saved.
@@ -171,7 +171,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         (Icons.leaderboard_rounded, 'Ranked'),
       ],
       startLabel: 'Start challenge',
-      onStart: () => setState(() => _stage = _Stage.playing),
+      onStart: () {
+        _clock.start();
+        setState(() => _stage = _Stage.playing);
+      },
       footer: Column(
         children: [
           for (final (i, r) in _plan.indexed)
@@ -271,8 +274,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       badges: ['🔥 $streak-day streak'],
       stats: [for (final r in _results) ResultStat(r.title, '${r.score}')],
       notes: [
-        if (_schoolRank != null && _schoolRank! > 0)
-          'You are #$_schoolRank in ${_app.profile.school} today'
+        if (_localRank != null && _localRank! > 0)
+          'You are #$_localRank in '
+              '${_app.profile.hasSchool ? _app.profile.school : '${_app.profile.region} region'} today'
               '${_nationRank != null && _nationRank! > 0 ? ' and #$_nationRank nationally' : ''}.',
       ],
       reward: _reward,

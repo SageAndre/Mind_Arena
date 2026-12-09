@@ -44,8 +44,11 @@ class _Root extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onboarded = AppScope.of(context).isOnboarded;
-    return onboarded ? const AppShell() : const OnboardingScreen();
+    final app = AppScope.of(context);
+    if (!app.isOnboarded) return const OnboardingScreen();
+    // Profiles from before level and subjects existed fill them in once.
+    if (app.needsDetails) return const OnboardingScreen(completing: true);
+    return const AppShell();
   }
 }
 

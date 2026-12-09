@@ -8,15 +8,21 @@
 --   * Students sign in anonymously (Authentication > Sign In / Providers >
 --     "Allow anonymous sign-ins" must be ON). Each device gets its own
 --     auth user; that user's id is the player id.
---   * Row level security: a student can read and write only their own rows.
+--   * Row level security: a student can read only their own rows, and can
+--     write only their public profile (nickname, school, region, level,
+--     subjects). XP, Daily Challenge scores and weekly points are written
+--     by the server in submit_activity(), never directly by the app.
+--   * A student's server history is never deleted by the app, so resetting
+--     progress on the phone can't be used to replay a Daily Challenge.
 --   * Schools are the BEC examination centres (the centres table below);
 --     subjects are the BGCSE subjects. Both are read-only to the app.
 --   * Nobody can list the players table. Boards are read through the
 --     leaderboard() function, which returns names, schools, regions and
 --     scores only (no ids), capped at 200 rows.
---   * Known limit: scores and XP are reported by the app, so a modified app
---     could submit inflated numbers. The CHECK constraints below cap them;
---     server-side scoring is a later step.
+--   * Known limit: game scores are still measured on the phone. The server
+--     rejects impossible scores and durations and caps XP and points per
+--     day, but cannot prove a score. Quizzes and duels become fully
+--     server-checked when questions move to the database.
 
 -- ---------------------------------------------------------------- tables
 
@@ -84,26 +90,16 @@ create policy "players: update own" on public.players
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()));
 
+-- No delete policy: the app cannot delete a player (see header).
 drop policy if exists "players: delete own" on public.players;
-create policy "players: delete own" on public.players
-  for delete to authenticated
-  using (id = (select auth.uid()));
 
 drop policy if exists "daily: read own" on public.daily_scores;
 create policy "daily: read own" on public.daily_scores
   for select to authenticated
   using (player_id = (select auth.uid()));
 
--- One score per player per day (the primary key), only for today (with a
--- day either side for time zones), and never edited afterwards: there is no
--- update or delete policy. Deleting the player removes their scores.
+-- Daily Challenge scores are written only by submit_activity() below.
 drop policy if exists "daily: submit own for today" on public.daily_scores;
-create policy "daily: submit own for today" on public.daily_scores
-  for insert to authenticated
-  with check (
-    player_id = (select auth.uid())
-    and day between current_date - 1 and current_date + 1
-  );
 
 -- ------------------------------------------------------ reference data
 
@@ -267,11 +263,305 @@ alter table public.players
 create index if not exists players_centre_code_idx
   on public.players (centre_code);
 
+-- -------------------------------------------- profile: level, subjects
+
+-- School is optional: independent learners have none (centre_code null too).
+alter table public.players alter column school drop not null;
+alter table public.players drop constraint if exists players_school_check;
+alter table public.players drop constraint if exists players_school_length;
+alter table public.players add constraint players_school_length
+  check (school is null or char_length(btrim(school)) between 1 and 80);
+
+alter table public.players
+  add column if not exists study_level text
+    check (study_level in ('form4', 'form5', 'retake', 'other'));
+alter table public.players
+  add column if not exists subjects text[] not null default '{}'
+    check (cardinality(subjects) <= 40);
+
+-- The app may write only these columns. XP is server-only.
+revoke insert, update, delete on public.players from anon, authenticated;
+grant insert (id, name, school, region, nation, centre_code, study_level,
+              subjects)
+  on public.players to authenticated;
+grant update (id, name, school, region, nation, centre_code, study_level,
+              subjects)
+  on public.players to authenticated;
+revoke insert, update, delete on public.daily_scores from anon, authenticated;
+
+-- ---------------------------------------------------- activity results
+
+-- Botswana date of a moment, and the Friday that starts its points week.
+create or replace function public.bw_date(ts timestamptz)
+returns date
+language sql
+stable
+set search_path = ''
+as $$
+  select (ts at time zone 'Africa/Gaborone')::date;
+$$;
+
+create or replace function public.points_week_start(d date)
+returns date
+language sql
+immutable
+set search_path = ''
+as $$
+  -- isodow: Monday 1 ... Friday 5 ... Sunday 7.
+  select d - ((extract(isodow from d)::integer + 2) % 7);
+$$;
+
+-- Every finished activity the app reports, accepted or not (rejections are
+-- kept so abuse can be spotted). Written only by submit_activity().
+create table if not exists public.activity_results (
+  id uuid primary key,  -- made on the phone, so retries are idempotent
+  player_id uuid not null references public.players (id) on delete cascade,
+  kind text not null check (kind in ('daily', 'practice', 'note', 'duel')),
+  activity_id text not null check (char_length(activity_id) <= 60),
+  score integer not null,
+  won boolean,
+  duration_ms integer not null,
+  played_at timestamptz not null,
+  played_on date not null,
+  week_start date not null,
+  accepted boolean not null,
+  reason text,
+  xp_awarded integer not null default 0,
+  points_awarded integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists activity_results_player_day_idx
+  on public.activity_results (player_id, played_on, kind);
+create index if not exists activity_results_week_idx
+  on public.activity_results (week_start, player_id) where accepted;
+create unique index if not exists activity_results_one_daily_idx
+  on public.activity_results (player_id, played_on)
+  where kind = 'daily' and accepted;
+create unique index if not exists activity_results_one_note_idx
+  on public.activity_results (player_id, activity_id)
+  where kind = 'note' and accepted;
+
+alter table public.activity_results enable row level security;
+drop policy if exists "results: read own" on public.activity_results;
+create policy "results: read own" on public.activity_results
+  for select to authenticated
+  using (player_id = (select auth.uid()));
+revoke insert, update, delete on public.activity_results
+  from anon, authenticated;
+
+-- Checks a finished activity and awards XP and weekly points. The rules
+-- mirror lib/core/scoring.dart; change both together.
+--
+--   XP:     Daily Challenge score/3 (once a day), practice score/10 (max
+--           600 a day), study guide 25 (once per guide), duel 150 win /
+--           50 loss (max 900 a day).
+--   Points: Daily Challenge score/10, practice score/50 (max 150 a day).
+--           Duels against simulated opponents earn no points.
+--
+-- Rejected: unknown activities, impossible scores or durations, results
+-- from the future or more than 48 hours old, a second Daily Challenge on
+-- the same day, a study guide already read.
+create or replace function public.submit_activity(
+  p_id uuid,
+  p_kind text,
+  p_activity_id text,
+  p_score integer,
+  p_duration_ms integer,
+  p_played_at timestamptz,
+  p_won boolean default null
+)
+returns table (
+  accepted boolean,
+  reason text,
+  xp_awarded integer,
+  points_awarded integer,
+  total_xp integer
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_day date;
+  v_week date;
+  v_max integer;
+  v_min_ms integer;
+  v_reason text;
+  v_ok boolean;
+  v_xp integer := 0;
+  v_points integer := 0;
+  v_used integer;
+  v_total integer;
+  v_prev public.activity_results%rowtype;
+begin
+  if v_uid is null then
+    raise exception 'not signed in' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.players pl where pl.id = v_uid) then
+    raise exception 'player profile missing' using errcode = 'P0002';
+  end if;
+
+  -- A retry of something already recorded returns the original outcome.
+  select * into v_prev from public.activity_results ar where ar.id = p_id;
+  if found then
+    select pl.xp into v_total from public.players pl where pl.id = v_uid;
+    if v_prev.player_id <> v_uid then
+      return query select false, 'bad_id'::text, 0, 0, v_total;
+    else
+      return query select v_prev.accepted, coalesce(v_prev.reason, 'duplicate'),
+        v_prev.xp_awarded, v_prev.points_awarded, v_total;
+    end if;
+    return;
+  end if;
+
+  select pl.xp into v_total from public.players pl where pl.id = v_uid;
+  if p_kind is null or p_kind not in ('daily', 'practice', 'note', 'duel')
+     or p_activity_id is null or p_played_at is null
+     or p_score is null or p_duration_ms is null then
+    return query select false, 'unknown_activity'::text, 0, 0, v_total;
+    return;
+  end if;
+
+  v_day := public.bw_date(p_played_at);
+  v_week := public.points_week_start(v_day);
+
+  -- Highest possible score and shortest believable time per activity.
+  if p_kind = 'daily' and p_activity_id = 'daily' then
+    v_max := 10000; v_min_ms := 60000;
+  elsif p_kind = 'practice' and p_activity_id = 'speed_math' then
+    v_max := 6000; v_min_ms := 40000;
+  elsif p_kind = 'practice' and p_activity_id = 'memory_grid' then
+    v_max := 1500; v_min_ms := 15000;
+  elsif p_kind = 'practice' and p_activity_id = 'stone_duel' then
+    v_max := 1050; v_min_ms := 10000;
+  elsif p_kind = 'practice' and p_activity_id in (
+    'learn_math', 'learn_science', 'learn_english', 'learn_geography',
+    'learn_history'
+  ) then
+    v_max := 500; v_min_ms := 8000;
+  elsif p_kind = 'note' and p_activity_id like 'note:%' then
+    v_max := 0; v_min_ms := 3000;
+  elsif p_kind = 'duel' and p_activity_id = 'duel_simulated'
+        and p_won is not null then
+    v_max := 5000; v_min_ms := 20000;
+  else
+    v_reason := 'unknown_activity';
+  end if;
+
+  if v_reason is null and (p_score < 0 or p_score > v_max) then
+    v_reason := 'impossible_score';
+  elsif v_reason is null and p_duration_ms < v_min_ms then
+    v_reason := 'too_fast';
+  elsif v_reason is null and p_played_at > now() + interval '10 minutes' then
+    v_reason := 'future';
+  elsif v_reason is null and p_played_at < now() - interval '48 hours' then
+    v_reason := 'too_old';
+  end if;
+
+  if v_reason is null then
+    if p_kind = 'daily' then
+      if exists (
+        select 1 from public.activity_results ar
+        where ar.player_id = v_uid and ar.kind = 'daily'
+          and ar.played_on = v_day and ar.accepted
+      ) then
+        v_reason := 'already_played';
+      else
+        v_xp := p_score / 3;
+        v_points := p_score / 10;
+      end if;
+    elsif p_kind = 'practice' then
+      select coalesce(sum(ar.xp_awarded), 0) into v_used
+      from public.activity_results ar
+      where ar.player_id = v_uid and ar.kind = 'practice'
+        and ar.played_on = v_day and ar.accepted;
+      v_xp := least(p_score / 10, greatest(0, 600 - v_used));
+      select coalesce(sum(ar.points_awarded), 0) into v_used
+      from public.activity_results ar
+      where ar.player_id = v_uid and ar.kind = 'practice'
+        and ar.played_on = v_day and ar.accepted;
+      v_points := least(p_score / 50, greatest(0, 150 - v_used));
+      if v_xp < p_score / 10 or v_points < p_score / 50 then
+        v_reason := 'daily_cap';
+      end if;
+    elsif p_kind = 'note' then
+      if exists (
+        select 1 from public.activity_results ar
+        where ar.player_id = v_uid and ar.kind = 'note'
+          and ar.activity_id = p_activity_id and ar.accepted
+      ) then
+        v_reason := 'already_read';
+      else
+        v_xp := 25;
+      end if;
+    elsif p_kind = 'duel' then
+      select coalesce(sum(ar.xp_awarded), 0) into v_used
+      from public.activity_results ar
+      where ar.player_id = v_uid and ar.kind = 'duel'
+        and ar.played_on = v_day and ar.accepted;
+      v_xp := least(case when p_won then 150 else 50 end,
+                    greatest(0, 900 - v_used));
+      if v_xp < (case when p_won then 150 else 50 end) then
+        v_reason := 'daily_cap';
+      end if;
+    end if;
+  end if;
+
+  -- 'daily_cap' still counts (with reduced rewards); everything else is
+  -- recorded as rejected and earns nothing.
+  v_ok := v_reason is null or v_reason = 'daily_cap';
+  if not v_ok then
+    v_xp := 0;
+    v_points := 0;
+  end if;
+
+  begin
+    insert into public.activity_results (
+      id, player_id, kind, activity_id, score, won, duration_ms, played_at,
+      played_on, week_start, accepted, reason, xp_awarded, points_awarded
+    ) values (
+      p_id, v_uid, left(p_kind, 20), left(p_activity_id, 60), p_score, p_won,
+      p_duration_ms, p_played_at, v_day, v_week, v_ok, v_reason, v_xp,
+      v_points
+    );
+  exception when unique_violation then
+    -- Two Daily Challenges (or the same guide) submitted at the same time.
+    select pl.xp into v_total from public.players pl where pl.id = v_uid;
+    return query select false, 'already_played'::text, 0, 0, v_total;
+    return;
+  end;
+
+  if v_ok and p_kind = 'daily' then
+    insert into public.daily_scores (player_id, day, score)
+    values (v_uid, v_day, p_score)
+    on conflict do nothing;
+  end if;
+
+  update public.players pl set xp = pl.xp + v_xp
+  where pl.id = v_uid
+  returning pl.xp into v_total;
+
+  return query select v_ok, v_reason, v_xp, v_points, v_total;
+end;
+$$;
+
+revoke all on function public.submit_activity(
+  uuid, text, text, integer, integer, timestamptz, boolean
+) from public, anon;
+grant execute on function public.submit_activity(
+  uuid, text, text, integer, integer, timestamptz, boolean
+) to authenticated;
+
 -- ----------------------------------------------------------- leaderboard
 
 -- Ranked board for the signed-in player.
 --   p_scope:  'school' | 'region' | 'nation'
---   p_period: 'today' (Daily Challenge score on p_day) | 'allTime' (XP)
+--   p_period: 'today'    Daily Challenge score on p_day
+--             'week'     weekly points, current week (Friday to Thursday)
+--             'lastWeek' weekly points, previous week
+--             'allTime'  XP (kept for older app versions)
 -- Returns the top p_limit players (max 200), plus the caller and the player
 -- directly ahead of them when they are further down. Ties share a rank.
 create or replace function public.leaderboard(
@@ -299,18 +589,31 @@ as $$
     from public.players p
     where p.id = (select auth.uid())
   ),
+  weekly as (
+    select ar.player_id, sum(ar.points_awarded)::integer as points
+    from public.activity_results ar
+    where p_period in ('week', 'lastWeek')
+      and ar.accepted
+      and ar.week_start = public.points_week_start(public.bw_date(now()))
+        - case when p_period = 'lastWeek' then 7 else 0 end
+    group by ar.player_id
+  ),
   pool as (
     select
       p.id,
       p.name,
       p.school,
       p.region,
-      case when p_period = 'today' then coalesce(d.score, 0) else p.xp end
-        as score
+      case p_period
+        when 'today' then coalesce(d.score, 0)
+        when 'allTime' then p.xp
+        else coalesce(w.points, 0)
+      end as score
     from public.players p
     cross join me
     left join public.daily_scores d
       on p_period = 'today' and d.player_id = p.id and d.day = p_day
+    left join weekly w on w.player_id = p.id
     where lower(p.nation) = lower(me.nation)
       and (
         p_scope = 'nation'

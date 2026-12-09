@@ -18,25 +18,43 @@ Future<AppState> _state() async {
 }
 
 void main() {
-  testWidgets('onboarding leads to the home screen', (tester) async {
+  Future<void> tapText(WidgetTester tester, String text) async {
+    final f = find.text(text);
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapKey(WidgetTester tester, Key key) async {
+    final f = find.byKey(key);
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  void phone(WidgetTester tester) {
     // Typical phone screen: 412 x 915 logical pixels.
     tester.view.physicalSize = const Size(1236, 2745);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+  }
 
+  testWidgets('sign-up at a school leads to the home screen', (tester) async {
+    phone(tester);
     final state = await _state();
     await tester.pumpWidget(MindArenaApp(state: state));
+    expect(find.text('STEP 1 OF 3'), findsOneWidget);
 
-    final enter = find.text('Enter the Arena');
-    expect(enter, findsOneWidget);
-    await tester.ensureVisible(enter);
-    await tester.pumpAndSettle();
-    await tester.tap(enter);
-    await tester.pump();
+    // Step 1: nickname and level are required.
+    await tapText(tester, 'Continue');
     expect(find.text('Required'), findsOneWidget);
-    expect(find.text('Choose your school'), findsOneWidget);
-
+    expect(find.text('Choose your level'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('name')), 'Amina Otieno');
+    await tapKey(tester, const Key('level-form5'));
+    await tapText(tester, 'Continue');
+    expect(find.text('STEP 2 OF 3'), findsOneWidget);
 
     String fieldText(String key) => tester
         .widget<TextField>(
@@ -48,9 +66,10 @@ void main() {
         .controller!
         .text;
 
-    // Type part of the name and pick the suggestion.
+    // Step 2: type part of the school name and pick the suggestion.
+    await tapText(tester, 'Continue');
+    expect(find.text('Choose your school'), findsOneWidget);
     final school = find.byKey(const Key('school'));
-    await tester.ensureVisible(school);
     await tester.tap(school);
     await tester.enterText(school, 'swan');
     await tester.pumpAndSettle();
@@ -74,17 +93,96 @@ void main() {
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(enter);
-    await tester.pumpAndSettle();
-    await tester.tap(enter);
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Continue');
+    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+
+    // Back keeps what was entered.
+    await tapText(tester, 'Back');
+    expect(fieldText('school'), 'Swaneng Hill School');
+    await tapText(tester, 'Continue');
+
+    // Step 3: at least one subject.
+    await tapText(tester, 'Enter the Arena');
+    expect(find.text('Choose at least one subject'), findsOneWidget);
+    await tapKey(tester, const Key('subject-mathematics'));
+    await tapKey(tester, const Key('subject-chemistry'));
+    expect(find.text('2 subjects chosen'), findsOneWidget);
+    await tapText(tester, 'Enter the Arena');
 
     // Greeting is time-of-day based ("Good morning, Amina", ...).
     expect(find.textContaining(', Amina'), findsOneWidget);
     expect(find.byKey(const Key('startDaily')), findsOneWidget);
-    expect(state.profile.school, 'Swaneng Hill School');
-    expect(state.profile.region, 'Central');
-    expect(state.profile.nation, 'Botswana');
+    final p = state.profile;
+    expect(p.school, 'Swaneng Hill School');
+    expect(p.region, 'Central');
+    expect(p.nation, 'Botswana');
+    expect(p.level, StudyLevel.form5);
+    expect(p.subjects, ['mathematics', 'chemistry']);
+  });
+
+  testWidgets('independent learners pick a region instead', (tester) async {
+    phone(tester);
+    final state = await _state();
+    await tester.pumpWidget(MindArenaApp(state: state));
+
+    await tester.enterText(find.byKey(const Key('name')), 'Kabelo');
+    await tapKey(tester, const Key('level-retake'));
+    await tapText(tester, 'Continue');
+    await tapText(tester, 'Independent');
+    expect(find.byKey(const Key('school')), findsNothing);
+
+    await tapText(tester, 'Continue');
+    expect(find.text('Choose your region'), findsOneWidget);
+    await tapKey(tester, const Key('regionPicker'));
+    await tester.tap(find.text('Kweneng').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Continue');
+    await tapKey(tester, const Key('subject-english'));
+    await tapText(tester, 'Enter the Arena');
+
+    final p = state.profile;
+    expect(p.hasSchool, isFalse);
+    expect(p.region, 'Kweneng');
+    expect(p.nation, 'Botswana');
+    expect(p.level, StudyLevel.retake);
+
+    // No school board for independent learners.
+    await tester.tap(find.byKey(const ValueKey('nav-Ranks')));
+    await tester.pumpAndSettle();
+    expect(find.text('School'), findsNothing);
+    expect(find.text('Kweneng'), findsWidgets);
+  });
+
+  testWidgets('older profiles are asked for level and subjects once', (
+    tester,
+  ) async {
+    phone(tester);
+    // A profile saved before level and subjects existed.
+    SharedPreferences.setMockInitialValues({
+      'profile.v1':
+          '{"name":"Thato","school":"Moeng College","region":"Central",'
+          '"nation":"Botswana","xp":1200,"dailyScores":{},"bestScores":{}}',
+    });
+    final state = AppState(
+      backend: MockBackend(latency: Duration.zero),
+      prefs: await SharedPreferences.getInstance(),
+    );
+    expect(state.needsDetails, isTrue);
+    await tester.pumpWidget(MindArenaApp(state: state));
+    expect(find.text('A few quick questions'), findsOneWidget);
+    expect(find.text('Mind Arena'), findsNothing, reason: 'no sign-up hero');
+
+    await tapKey(tester, const Key('level-form4'));
+    await tapText(tester, 'Continue');
+    // The saved school is recognised as BEC centre BW800.
+    expect(find.text('BEC centre BW800 · Moeng'), findsOneWidget);
+    await tapText(tester, 'Continue');
+    await tapKey(tester, const Key('subject-biology'));
+    await tapText(tester, 'Save and continue');
+
+    expect(state.needsDetails, isFalse);
+    expect(state.profile.xp, 1200, reason: 'progress kept');
+    expect(find.byKey(const Key('startDaily')), findsOneWidget);
   });
 
   testWidgets('a wrong trivia answer explains and teaches', (tester) async {

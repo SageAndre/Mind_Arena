@@ -100,6 +100,8 @@ void main() {
         school: 'Hilltop High',
         region: 'Central',
         nation: 'Kenya',
+        level: StudyLevel.form5,
+        subjects: ['mathematics', 'english'],
       );
     });
 

@@ -37,6 +37,7 @@ class _DuelScreenState extends State<DuelScreen> {
   DuelConnection? _conn;
   List<Question> _questions = const [];
   _Stage _stage = _Stage.searching;
+  final _clock = Stopwatch();
   String? _error;
 
   int _q = 0;
@@ -92,6 +93,11 @@ class _DuelScreenState extends State<DuelScreen> {
   }
 
   void _startQuestion(int i) {
+    if (i == 0) {
+      _clock
+        ..reset()
+        ..start();
+    }
     setState(() {
       _stage = _Stage.playing;
       _q = i;
@@ -158,7 +164,12 @@ class _DuelScreenState extends State<DuelScreen> {
       return;
     }
     final before = _app.profile.xp;
-    await _app.recordDuel(won: _myScore > _oppScore);
+    _clock.stop();
+    await _app.recordDuel(
+      won: _myScore > _oppScore,
+      score: _myScore,
+      duration: _clock.elapsed,
+    );
     _reward = XpReward(before: before, after: _app.profile.xp);
     if (mounted) setState(() => _stage = _Stage.finished);
   }
@@ -315,7 +326,7 @@ class _DuelScreenState extends State<DuelScreen> {
                   Expanded(
                     child: side(
                       _app.profile.name,
-                      'Lv ${_app.profile.level}',
+                      'Lv ${_app.profile.xpLevel}',
                       t.accent,
                       0,
                       true,

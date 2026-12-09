@@ -149,7 +149,7 @@ List<Achievement> achievementsFor(PlayerProfile p, {required int notesTotal}) {
       description: 'Reach level 5',
       icon: Icons.trending_up_rounded,
       color: Brand.indigo,
-      progress: p.level.clamp(0, 5),
+      progress: p.xpLevel.clamp(0, 5),
       target: 5,
     ),
   ];

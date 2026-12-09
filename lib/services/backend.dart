@@ -12,16 +12,22 @@ abstract class ArenaBackend {
   /// True when duel opponents are simulated on the device.
   bool get simulatedDuels;
 
-  /// Publishes the player's public details (name, school, region, nation,
-  /// XP) so they appear on the boards. Safe to call often.
+  /// Publishes the player's public details (nickname, school, region,
+  /// level, subjects) so they appear on the boards. Safe to call often. XP
+  /// is not sent: the server works it out from [submitActivity].
   Future<void> syncProfile(PlayerProfile me);
 
-  /// Removes everything the server holds about this player. Used when the
-  /// player resets their progress on this device.
-  Future<void> deletePlayer();
+  /// Reports a finished activity. The server checks it, awards XP and
+  /// weekly points (within daily caps) and returns what it awarded.
+  /// Submitting the same [ActivitySubmission.id] twice is safe.
+  Future<SubmissionResult> submitActivity(
+    PlayerProfile me,
+    ActivitySubmission activity,
+  );
 
-  /// Records the player's Daily Challenge score for [day].
-  Future<void> submitDailyScore(PlayerProfile me, String day, int score);
+  /// What the server holds for this player: XP and today's Daily Challenge
+  /// score. Null when the player has nothing stored online yet.
+  Future<ServerStanding?> fetchStanding(String day);
 
   /// Ranked entries for the given scope/period, highest score first. The
   /// current player is included (with [LeaderboardEntry.isMe]) if they have
@@ -69,4 +75,79 @@ abstract class DuelConnection {
   void sendAnswer(int index, {required bool correct, required int elapsedMs});
 
   void close();
+}
+
+enum ActivityKind { daily, practice, note, duel }
+
+/// One finished activity, queued on the phone until the server accepts it.
+class ActivitySubmission {
+  const ActivitySubmission({
+    required this.id,
+    required this.kind,
+    required this.activityId,
+    required this.score,
+    required this.duration,
+    required this.playedAt,
+    this.won,
+  });
+
+  /// Random id made on the phone, so a retry is never counted twice.
+  final String id;
+  final ActivityKind kind;
+
+  /// `daily`, a practice game id (e.g. `memory_grid`, `learn_math`),
+  /// `note:<note id>` or `duel_simulated`.
+  final String activityId;
+  final int score;
+  final Duration duration;
+  final DateTime playedAt;
+  final bool? won;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'kind': kind.name,
+    'activityId': activityId,
+    'score': score,
+    'durationMs': duration.inMilliseconds,
+    'playedAt': playedAt.toUtc().toIso8601String(),
+    'won': won,
+  };
+
+  factory ActivitySubmission.fromJson(Map<String, dynamic> j) =>
+      ActivitySubmission(
+        id: j['id'] as String,
+        kind: ActivityKind.values.byName(j['kind'] as String),
+        activityId: j['activityId'] as String,
+        score: j['score'] as int,
+        duration: Duration(milliseconds: j['durationMs'] as int),
+        playedAt: DateTime.parse(j['playedAt'] as String),
+        won: j['won'] as bool?,
+      );
+}
+
+class SubmissionResult {
+  const SubmissionResult({
+    required this.accepted,
+    this.reason,
+    this.xpAwarded = 0,
+    this.pointsAwarded = 0,
+    this.totalXp,
+  });
+
+  final bool accepted;
+
+  /// Why it was rejected or reduced, e.g. 'already_played', 'xp_cap'.
+  final String? reason;
+  final int xpAwarded;
+  final int pointsAwarded;
+
+  /// The player's XP on the server afterwards. Null when the backend does
+  /// not keep XP (offline preview).
+  final int? totalXp;
+}
+
+class ServerStanding {
+  const ServerStanding({required this.xp, this.todayScore});
+  final int xp;
+  final int? todayScore;
 }

@@ -70,11 +70,40 @@ enum LeaderboardScope {
 }
 
 enum LeaderboardPeriod {
+  /// Today's Daily Challenge scores.
   today('Today'),
-  allTime('All-time');
+
+  /// Weekly points (Daily Challenge, practice, duels). Weeks run Friday to
+  /// Thursday, Botswana time.
+  week('This week'),
+
+  /// Last week's final points, for the "last week's top 3" strip.
+  lastWeek('Last week');
 
   const LeaderboardPeriod(this.label);
   final String label;
+
+  /// The periods offered as tabs on the Rankings screen.
+  static const tabs = [today, week];
+}
+
+/// What the student is studying for. Required at sign-up because question
+/// selection and the Daily Challenge depend on the syllabus level.
+enum StudyLevel {
+  form4('Form 4'),
+  form5('Form 5'),
+  retake('Retaking BGCSE'),
+  other('Other');
+
+  const StudyLevel(this.label);
+  final String label;
+
+  static StudyLevel? byName(String? name) {
+    for (final l in values) {
+      if (l.name == name) return l;
+    }
+    return null;
+  }
 }
 
 class LeaderboardEntry {
@@ -123,6 +152,8 @@ class PlayerProfile {
     required this.school,
     required this.region,
     required this.nation,
+    this.level,
+    List<String>? subjects,
     this.xp = 0,
     this.streak = 0,
     this.lastDailyDay,
@@ -133,14 +164,22 @@ class PlayerProfile {
     this.duelsWon = 0,
     this.duelsPlayed = 0,
     Set<String>? notesRead,
-  }) : dailyScores = dailyScores ?? {},
+  }) : subjects = subjects ?? [],
+       dailyScores = dailyScores ?? {},
        bestScores = bestScores ?? {},
        notesRead = notesRead ?? {};
 
+  /// Nickname shown on leaderboards (not the student's full name).
   String name;
+
+  /// Official BEC centre name, or empty for independent learners.
   String school;
   String region;
   String nation;
+  StudyLevel? level;
+
+  /// BGCSE subject ids the student takes (see `data/bgcse_subjects.dart`).
+  List<String> subjects;
   int xp;
   int streak;
   String? lastDailyDay;
@@ -156,7 +195,13 @@ class PlayerProfile {
   static int levelFor(int xp) => 1 + xp ~/ xpPerLevel;
   static double levelProgressFor(int xp) => (xp % xpPerLevel) / xpPerLevel;
 
-  int get level => levelFor(xp);
+  bool get hasSchool => school.trim().isNotEmpty;
+
+  /// Profiles made before level and subjects were asked for need them
+  /// filled in once.
+  bool get needsDetails => level == null || subjects.isEmpty;
+
+  int get xpLevel => levelFor(xp);
   double get levelProgress => levelProgressFor(xp);
   double get accuracy =>
       questionsAnswered == 0 ? 0 : questionsCorrect / questionsAnswered;
@@ -166,6 +211,8 @@ class PlayerProfile {
     'school': school,
     'region': region,
     'nation': nation,
+    'level': level?.name,
+    'subjects': subjects,
     'xp': xp,
     'streak': streak,
     'lastDailyDay': lastDailyDay,
@@ -183,6 +230,8 @@ class PlayerProfile {
     school: j['school'] as String,
     region: j['region'] as String,
     nation: j['nation'] as String,
+    level: StudyLevel.byName(j['level'] as String?),
+    subjects: List<String>.from(j['subjects'] as List? ?? const []),
     xp: j['xp'] as int? ?? 0,
     streak: j['streak'] as int? ?? 0,
     lastDailyDay: j['lastDailyDay'] as String?,

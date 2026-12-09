@@ -18,6 +18,8 @@ class NoteScreen extends StatefulWidget {
 }
 
 class _NoteScreenState extends State<NoteScreen> {
+  /// Time spent on the guide, sent with "mark as read".
+  final _opened = Stopwatch()..start();
   final _scroll = ScrollController();
   final _progress = ValueNotifier<double>(0);
 
@@ -152,7 +154,10 @@ class _NoteScreenState extends State<NoteScreen> {
                     onPressed: read
                         ? null
                         : () async {
-                            await app.markNoteRead(note.id);
+                            await app.markNoteRead(
+                              note.id,
+                              duration: _opened.elapsed,
+                            );
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(

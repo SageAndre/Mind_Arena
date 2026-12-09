@@ -6,11 +6,12 @@ import 'backend.dart';
 import 'mock_backend.dart';
 
 /// [ArenaBackend] backed by Supabase (Postgres). See `supabase/schema.sql`
-/// for the tables, security rules and the `leaderboard` function.
+/// for the tables, security rules and server functions.
 ///
 /// Each device signs in anonymously the first time it goes online; that
-/// account owns the player's row. Live duels are not online yet, so they are
-/// delegated to [duels] (simulated on the device by default) and the UI
+/// account owns the player's row. The server, not the app, decides XP and
+/// weekly points (`submit_activity`). Live duels are not online yet, so they
+/// are delegated to [duels] (simulated on the device by default) and the UI
 /// labels them as such.
 class SupabaseBackend implements ArenaBackend {
   SupabaseBackend(this.client, {ArenaBackend? duels})
@@ -41,41 +42,87 @@ class SupabaseBackend implements ArenaBackend {
     }();
   }
 
+  /// Creates or updates the player's public row. XP is deliberately not
+  /// sent: only the server changes it.
   Future<String> _upsertPlayer(PlayerProfile me) async {
     final id = await _userId();
     await client.from('players').upsert({
       'id': id,
       'name': me.name,
-      'school': me.school,
+      'school': me.hasSchool ? me.school : null,
       'region': me.region,
       'nation': me.nation,
-      'centre_code': centreForSchool(me.school, me.region)?.code,
-      'xp': me.xp,
+      'centre_code': me.hasSchool
+          ? centreForSchool(me.school, me.region)?.code
+          : null,
+      'study_level': me.level?.name,
+      'subjects': me.subjects,
     });
     return id;
-  }
-
-  /// Inserts a Daily Challenge score. The first score each day is final, so
-  /// a duplicate is ignored rather than treated as an error.
-  Future<void> _insertDaily(String id, String day, int score) async {
-    try {
-      await client.from('daily_scores').insert({
-        'player_id': id,
-        'day': day,
-        'score': score,
-      });
-    } on PostgrestException catch (e) {
-      if (e.code != '23505') rethrow; // unique_violation: already submitted.
-    }
   }
 
   @override
   Future<void> syncProfile(PlayerProfile me) => _upsertPlayer(me);
 
   @override
-  Future<void> submitDailyScore(PlayerProfile me, String day, int score) async {
-    final id = await _upsertPlayer(me);
-    await _insertDaily(id, day, score);
+  Future<SubmissionResult> submitActivity(
+    PlayerProfile me,
+    ActivitySubmission a,
+  ) async {
+    await _upsertPlayer(me);
+    final List<dynamic> rows;
+    try {
+      rows = await client.rpc<List<dynamic>>(
+        'submit_activity',
+        params: {
+          'p_id': a.id,
+          'p_kind': a.kind.name,
+          'p_activity_id': a.activityId,
+          'p_score': a.score,
+          'p_duration_ms': a.duration.inMilliseconds,
+          'p_played_at': a.playedAt.toUtc().toIso8601String(),
+          'p_won': a.won,
+        },
+      );
+    } on PostgrestException catch (e) {
+      // Bad data (Postgres classes 22 and 23) will never be accepted, so
+      // report it as rejected instead of letting the app retry forever.
+      // Anything else (auth, network, server) is retried later.
+      final code = e.code ?? '';
+      if (code.startsWith('22') || code.startsWith('23')) {
+        return SubmissionResult(accepted: false, reason: 'invalid:$code');
+      }
+      rethrow;
+    }
+    final r = rows.cast<Map<String, dynamic>>().single;
+    return SubmissionResult(
+      accepted: r['accepted'] as bool,
+      reason: r['reason'] as String?,
+      xpAwarded: (r['xp_awarded'] as num).toInt(),
+      pointsAwarded: (r['points_awarded'] as num).toInt(),
+      totalXp: (r['total_xp'] as num?)?.toInt(),
+    );
+  }
+
+  @override
+  Future<ServerStanding?> fetchStanding(String day) async {
+    final id = await _userId();
+    final player = await client
+        .from('players')
+        .select('xp')
+        .eq('id', id)
+        .maybeSingle();
+    if (player == null) return null;
+    final daily = await client
+        .from('daily_scores')
+        .select('score')
+        .eq('player_id', id)
+        .eq('day', day)
+        .maybeSingle();
+    return ServerStanding(
+      xp: (player['xp'] as num).toInt(),
+      todayScore: (daily?['score'] as num?)?.toInt(),
+    );
   }
 
   @override
@@ -85,12 +132,7 @@ class SupabaseBackend implements ArenaBackend {
     required LeaderboardPeriod period,
     required String day,
   }) async {
-    final id = await _upsertPlayer(me);
-    // Catch up on a score saved while offline.
-    final mine = me.dailyScores[day];
-    if (period == LeaderboardPeriod.today && mine != null) {
-      await _insertDaily(id, day, mine);
-    }
+    await _upsertPlayer(me);
     final rows = await client.rpc<List<dynamic>>(
       'leaderboard',
       params: {'p_scope': scope.name, 'p_period': period.name, 'p_day': day},
@@ -99,7 +141,7 @@ class SupabaseBackend implements ArenaBackend {
       for (final r in rows.cast<Map<String, dynamic>>())
         LeaderboardEntry(
           name: r['name'] as String,
-          school: r['school'] as String,
+          school: r['school'] as String? ?? '',
           region: r['region'] as String,
           score: (r['score'] as num).toInt(),
           isMe: r['is_me'] as bool? ?? false,
@@ -107,13 +149,6 @@ class SupabaseBackend implements ArenaBackend {
           boardSize: (r['board_size'] as num).toInt(),
         ),
     ];
-  }
-
-  @override
-  Future<void> deletePlayer() async {
-    final id = client.auth.currentUser?.id;
-    if (id == null) return;
-    await client.from('players').delete().eq('id', id);
   }
 
   @override

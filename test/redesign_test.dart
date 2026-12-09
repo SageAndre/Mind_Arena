@@ -36,6 +36,8 @@ Future<AppState> _state({
       school: 'Hilltop International Secondary School',
       region: 'Central Highlands',
       nation: 'Kenya',
+      level: StudyLevel.form5,
+      subjects: ['mathematics', 'english'],
     );
   }
   return s;
@@ -132,13 +134,16 @@ void main() {
       },
     );
 
-    test('profile JSON format is unchanged', () async {
+    // Only additions (level, subjects); older saved profiles still load.
+    test('profile JSON format only gains fields', () async {
       final s = await _state();
       expect(s.profile.toJson().keys.toSet(), {
         'name',
         'school',
         'region',
         'nation',
+        'level',
+        'subjects',
         'xp',
         'streak',
         'lastDailyDay',
@@ -173,6 +178,9 @@ void main() {
           await s.recordVisit('learn:math');
           await s.recordVisit('game:speed_math');
           await s.recordVisit('note:active-recall');
+          // Let queued results reach the (mock) server before the UI runs
+          // on fake time.
+          await s.syncWithServer();
           return s;
         }))!;
 

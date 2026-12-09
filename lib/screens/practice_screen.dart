@@ -57,12 +57,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
   int? _previousBest;
   XpReward? _reward;
   int _attempt = 0;
+  final _clock = Stopwatch();
 
   Future<void> _finish(GameResult r) async {
     final app = AppScope.read(context);
     final before = app.profile.xp;
     final prev = app.profile.bestScores[r.gameId];
-    final best = await app.recordPractice(r.gameId, r.score);
+    _clock.stop();
+    final best = await app.recordPractice(
+      r.gameId,
+      r.score,
+      duration: _clock.elapsed,
+    );
     if (!mounted) return;
     setState(() {
       _result = r;
@@ -74,6 +80,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _start() => setState(() {
+    _clock
+      ..reset()
+      ..start();
     _stage = _Stage.playing;
     _attempt++;
   });

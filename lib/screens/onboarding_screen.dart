@@ -1,221 +1,505 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/catalog.dart';
+import '../core/models.dart';
 import '../core/theme.dart';
 import '../data/bec_centres.dart';
+import '../data/bgcse_subjects.dart';
 import '../services/app_state.dart';
 import '../widgets/art.dart';
 import '../widgets/ui.dart';
 
-/// Collects the player's name and BGCSE examination centre, which decide
-/// their school, region and national leaderboards. Also reused to edit the
-/// profile.
+/// Sign-up in three steps: nickname and level, where the student studies
+/// (a BEC centre, or independently with a region), and their subjects.
+///
+/// [editing] shows every section on one page to edit an existing profile;
+/// [completing] walks an older profile through the steps it is missing.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, this.editing = false});
+  const OnboardingScreen({
+    super.key,
+    this.editing = false,
+    this.completing = false,
+  });
 
   final bool editing;
+  final bool completing;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const _stepCount = 3;
+  static const _practiceIcon = Icons.auto_stories_rounded;
+
   final _form = GlobalKey<FormState>();
   late final AppState _app = AppScope.read(context);
-  late final _name = TextEditingController(text: _app.profileOrNull?.name);
-  late ExamCentre? _centre = switch (_app.profileOrNull) {
-    final p? => centreForSchool(p.school, p.region),
-    null => null,
+  late final PlayerProfile? _existing = _app.profileOrNull;
+
+  late final _name = TextEditingController(text: _existing?.name);
+  final _nation = TextEditingController(text: bgcseNation);
+  late StudyLevel? _level = _existing?.level;
+  late bool _independent = _existing != null && !_existing.hasSchool;
+  late ExamCentre? _centre = switch (_existing) {
+    final p? when p.hasSchool => centreForSchool(p.school, p.region),
+    _ => null,
   };
+  late String? _region = switch (_existing) {
+    final p? when !p.hasSchool && bgcseRegions.contains(p.region) => p.region,
+    _ => null,
+  };
+  late final Set<String> _subjects = {...?_existing?.subjects};
+
+  int _step = 0;
+  bool _showErrors = false;
   bool _saving = false;
 
   @override
   void dispose() {
     _name.dispose();
+    _nation.dispose();
     super.dispose();
   }
 
-  String? _required(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'Required' : null;
+  // ------------------------------------------------------------ validation
+
+  static final _nicknamePattern = RegExp(r"^[A-Za-z0-9 ._'-]{3,20}$");
+
+  String? _nicknameError(String? v) {
+    final text = v?.trim() ?? '';
+    if (text.isEmpty) return 'Required';
+    if (!_nicknamePattern.hasMatch(text)) {
+      return 'Use 3–20 letters or numbers';
+    }
+    return null;
+  }
+
+  bool _stepValid(int step) => switch (step) {
+    0 => _nicknameError(_name.text) == null && _level != null,
+    1 => _independent ? _region != null : _centre != null,
+    _ => _subjects.isNotEmpty,
+  };
+
+  /// Validates the visible fields; shows errors for the non-text choices.
+  bool _validate(Iterable<int> steps) {
+    final formOk = _form.currentState!.validate();
+    final ok = steps.every(_stepValid);
+    if (!ok) setState(() => _showErrors = true);
+    return formOk && ok;
+  }
+
+  // ------------------------------------------------------------ actions
+
+  void _next() {
+    if (!_validate([_step])) return;
+    if (_step + 1 < _stepCount) {
+      setState(() {
+        _step++;
+        _showErrors = false;
+      });
+    } else {
+      _submit();
+    }
+  }
+
+  void _back() => setState(() {
+    _step--;
+    _showErrors = false;
+  });
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (widget.editing && !_validate([0, 1, 2])) return;
     setState(() => _saving = true);
-    final centre = _centre!;
-    final args = (
-      name: _name.text,
-      school: centre.name,
-      region: centre.region,
-      nation: bgcseNation,
-    );
-    if (widget.editing) {
+    final school = _independent ? '' : _centre!.name;
+    final region = _independent ? _region! : _centre!.region;
+    final subjects = [
+      for (final s in bgcseSubjects)
+        if (_subjects.contains(s.id)) s.id,
+    ];
+    if (_existing != null) {
       await _app.updateProfile(
-        name: args.name,
-        school: args.school,
-        region: args.region,
-        nation: args.nation,
+        name: _name.text,
+        school: school,
+        region: region,
+        nation: bgcseNation,
+        level: _level,
+        subjects: subjects,
       );
-      if (mounted) Navigator.pop(context);
+      if (widget.editing && mounted) Navigator.pop(context);
     } else {
       await _app.createProfile(
-        name: args.name,
-        school: args.school,
-        region: args.region,
-        nation: args.nation,
+        name: _name.text,
+        school: school,
+        region: region,
+        nation: bgcseNation,
+        level: _level,
+        subjects: subjects,
       );
     }
   }
 
-  Widget _field({
-    required Key key,
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    TextInputAction action = TextInputAction.next,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.m),
-      child: TextFormField(
-        key: key,
-        controller: controller,
-        decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
+  // ------------------------------------------------------------ sections
+
+  Widget _sectionTitle(String title, String caption) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.l),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: context.type.titleLarge),
+        const SizedBox(height: Space.xs),
+        Text(caption, style: context.type.bodySmall),
+      ],
+    ),
+  );
+
+  Widget _errorText(String text) => Padding(
+    padding: const EdgeInsets.only(top: Space.s, left: Space.s),
+    child: Text(
+      text,
+      style: context.type.bodySmall!.copyWith(
+        color: Theme.of(context).colorScheme.error,
+      ),
+    ),
+  );
+
+  Widget _aboutSection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _sectionTitle(
+        'About you',
+        'Your nickname is what other students see on the leaderboards.',
+      ),
+      TextFormField(
+        key: const Key('name'),
+        controller: _name,
+        decoration: const InputDecoration(
+          labelText: 'Nickname',
+          prefixIcon: Icon(Icons.person_outline_rounded),
+          helperText: 'Shown on leaderboards. Don\'t use your full name.',
+          helperMaxLines: 2,
+        ),
         textCapitalization: TextCapitalization.words,
-        textInputAction: action,
-        validator: _required,
+        textInputAction: TextInputAction.done,
+        maxLength: 20,
+        validator: _nicknameError,
+      ),
+      const SizedBox(height: Space.l),
+      Text('What are you studying for?', style: context.type.titleSmall),
+      const SizedBox(height: Space.s),
+      Wrap(
+        spacing: Space.s,
+        runSpacing: Space.s,
+        children: [
+          for (final l in StudyLevel.values)
+            ChoiceChip(
+              key: Key('level-${l.name}'),
+              label: Text(l.label),
+              selected: _level == l,
+              onSelected: (_) => setState(() => _level = l),
+            ),
+        ],
+      ),
+      if (_showErrors && _level == null) _errorText('Choose your level'),
+    ],
+  );
+
+  Widget _whereSection() {
+    final t = context.arena;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle(
+          'Where you study',
+          'Your school and region decide which leaderboards you appear on. '
+              'No school? You can still compete in your region and nationally.',
+        ),
+        SegmentedTabs<bool>(
+          values: const [false, true],
+          labelOf: (independent) => independent ? 'Independent' : 'At a school',
+          selected: _independent,
+          onChanged: (v) => setState(() => _independent = v),
+        ),
+        const SizedBox(height: Space.l),
+        if (!_independent)
+          _SchoolFields(
+            initialSchool: _centre?.name ?? _existing?.school,
+            initialCentre: _centre,
+            onChanged: (c) => setState(() => _centre = c),
+            onSubmitted: widget.editing ? () {} : _next,
+          )
+        else ...[
+          DropdownButtonFormField<String>(
+            key: const Key('regionPicker'),
+            initialValue: _region,
+            decoration: const InputDecoration(
+              labelText: 'Region',
+              prefixIcon: Icon(Icons.map_outlined),
+            ),
+            items: [
+              for (final r in bgcseRegions)
+                DropdownMenuItem(value: r, child: Text(r)),
+            ],
+            onChanged: (r) => setState(() => _region = r),
+            validator: (r) => r == null ? 'Choose your region' : null,
+          ),
+          const SizedBox(height: Space.m),
+          _AutoFilled(
+            key: const Key('nation'),
+            controller: _nation,
+            label: 'Country',
+            icon: Icons.flag_outlined,
+          ),
+          const SizedBox(height: Space.m),
+          Text(
+            'You can add your school later from your profile.',
+            style: context.type.bodySmall!.copyWith(color: t.textMuted),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _subjectsSection() {
+    final t = context.arena;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle(
+          'Your subjects',
+          'Pick every BGCSE subject you are taking.',
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.m),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'Subjects marked '),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Icon(_practiceIcon, size: 16, color: t.accent),
+                ),
+                const TextSpan(
+                  text:
+                      ' already have practice questions; more are being '
+                      'written.',
+                ),
+              ],
+            ),
+            style: context.type.bodySmall,
+          ),
+        ),
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          children: [
+            for (final s in bgcseSubjects)
+              FilterChip(
+                key: Key('subject-${s.id}'),
+                label: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(s.name, overflow: TextOverflow.ellipsis),
+                    ),
+                    if (s.practice != null) ...[
+                      const SizedBox(width: 6),
+                      Icon(
+                        _practiceIcon,
+                        size: 16,
+                        semanticLabel: 'practice available',
+                      ),
+                    ],
+                  ],
+                ),
+                selected: _subjects.contains(s.id),
+                onSelected: (on) => setState(
+                  () => on ? _subjects.add(s.id) : _subjects.remove(s.id),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.m),
+        Text(
+          _subjects.isEmpty
+              ? 'No subjects chosen yet'
+              : '${_subjects.length} '
+                    '${_subjects.length == 1 ? 'subject' : 'subjects'} chosen',
+          style: context.type.bodySmall!.copyWith(color: t.textMuted),
+        ),
+        if (_showErrors && _subjects.isEmpty)
+          _errorText('Choose at least one subject'),
+      ],
+    );
+  }
+
+  Widget _hero() {
+    final t = context.arena;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Space.xl),
+        const Center(child: BrandMark(size: 72)),
+        const SizedBox(height: Space.xl),
+        Text(
+          'Mind Arena',
+          textAlign: TextAlign.center,
+          style: context.type.displaySmall,
+        ),
+        const SizedBox(height: Space.s),
+        Text(
+          'THINK. TRAIN. MASTER.',
+          textAlign: TextAlign.center,
+          style: context.type.labelMedium!.copyWith(
+            color: t.accent,
+            letterSpacing: 3,
+          ),
+        ),
+        const SizedBox(height: Space.l),
+        Text(
+          'Train your brain every day. Learn from every mistake. Rise up '
+          'the rankings in your school, region and nation.',
+          textAlign: TextAlign.center,
+          style: context.type.bodyLarge!.copyWith(color: t.textMuted),
+        ),
+        const SizedBox(height: Space.xxl),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ArtTile(kind: ArtKind.math, color: Brand.indigo, size: 48),
+            SizedBox(width: Space.s),
+            ArtTile(kind: ArtKind.memoryGrid, color: Brand.teal, size: 48),
+            SizedBox(width: Space.s),
+            ArtTile(kind: ArtKind.speedMath, color: Brand.coral, size: 48),
+            SizedBox(width: Space.s),
+            ArtTile(kind: ArtKind.stoneDuel, color: Brand.amber, size: 48),
+          ],
+        ),
+        const SizedBox(height: Space.xxxl),
+      ],
+    );
+  }
+
+  Widget _stepHeader() {
+    final t = context.arena;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.completing && _step == 0) ...[
+            Text('A few quick questions', style: context.type.headlineSmall),
+            const SizedBox(height: Space.xs),
+            Text(
+              'Mind Arena now matches practice to your BGCSE level and '
+              'subjects. This takes under a minute.',
+              style: context.type.bodyMedium!.copyWith(color: t.textMuted),
+            ),
+            const SizedBox(height: Space.l),
+          ],
+          Text(
+            'STEP ${_step + 1} OF $_stepCount',
+            style: context.type.labelSmall!.copyWith(
+              color: t.accent,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: Space.s),
+          ProgressBar(value: (_step + 1) / _stepCount, height: 6),
+        ],
       ),
     );
   }
 
+  Widget _primaryButton(String label, VoidCallback onPressed) => FilledButton(
+    onPressed: _saving ? null : onPressed,
+    child: _saving
+        ? const SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: Colors.white,
+            ),
+          )
+        : Text(label),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final t = context.arena;
-    return Scaffold(
-      appBar: widget.editing ? AppBar(title: const Text('Edit profile')) : null,
-      body: SafeArea(
-        child: Form(
-          key: _form,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              Space.xxl,
-              Space.xxl,
-              Space.xxl,
-              Space.xxl,
-            ),
-            children: [
-              ContentWidth(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!widget.editing) ...[
-                        const SizedBox(height: Space.xl),
-                        const Center(child: BrandMark(size: 72)),
-                        const SizedBox(height: Space.xl),
-                        Text(
-                          'Mind Arena',
-                          textAlign: TextAlign.center,
-                          style: context.type.displaySmall,
-                        ),
-                        const SizedBox(height: Space.s),
-                        Text(
-                          'THINK. TRAIN. MASTER.',
-                          textAlign: TextAlign.center,
-                          style: context.type.labelMedium!.copyWith(
-                            color: t.accent,
-                            letterSpacing: 3,
-                          ),
-                        ),
-                        const SizedBox(height: Space.l),
-                        Text(
-                          'Train your brain every day. Learn from every '
-                          'mistake. Rise up the rankings in your school, '
-                          'region and nation.',
-                          textAlign: TextAlign.center,
-                          style: context.type.bodyLarge!.copyWith(
-                            color: t.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: Space.xxl),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            ArtTile(
-                              kind: ArtKind.math,
-                              color: Brand.indigo,
-                              size: 48,
-                            ),
-                            SizedBox(width: Space.s),
-                            ArtTile(
-                              kind: ArtKind.memoryGrid,
-                              color: Brand.teal,
-                              size: 48,
-                            ),
-                            SizedBox(width: Space.s),
-                            ArtTile(
-                              kind: ArtKind.speedMath,
-                              color: Brand.coral,
-                              size: 48,
-                            ),
-                            SizedBox(width: Space.s),
-                            ArtTile(
-                              kind: ArtKind.stoneDuel,
-                              color: Brand.amber,
-                              size: 48,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: Space.xxxl),
-                        Text(
-                          'Set up your profile',
-                          style: context.type.titleLarge,
-                        ),
-                        const SizedBox(height: Space.xs),
-                        Text(
-                          'Choose the BGCSE examination centre you write '
-                          'at. It decides your school and region '
-                          'leaderboards.',
-                          style: context.type.bodySmall,
-                        ),
-                        const SizedBox(height: Space.l),
-                      ] else ...[
-                        Text(
-                          'Changing your examination centre moves you to '
-                          'different leaderboards.',
-                          style: context.type.bodySmall,
-                        ),
-                        const SizedBox(height: Space.l),
-                      ],
-                      _field(
-                        key: const Key('name'),
-                        controller: _name,
-                        label: 'Your name',
-                        icon: Icons.person_outline_rounded,
-                      ),
-                      _SchoolFields(
-                        initialSchool: _app.profileOrNull?.school,
-                        initialCentre: _centre,
-                        onChanged: (c) => _centre = c,
-                        onSubmitted: _submit,
-                      ),
-                      const SizedBox(height: Space.l),
-                      FilledButton(
-                        onPressed: _saving ? null : _submit,
-                        child: _saving
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(widget.editing ? 'Save' : 'Enter the Arena'),
-                      ),
-                    ],
-                  ),
+    final last = _step == _stepCount - 1;
+    final List<Widget> content;
+    if (widget.editing) {
+      content = [
+        _aboutSection(),
+        const Divider(height: Space.xxxl),
+        _whereSection(),
+        const Divider(height: Space.xxxl),
+        _subjectsSection(),
+        const SizedBox(height: Space.xl),
+        _primaryButton('Save', _submit),
+      ];
+    } else {
+      content = [
+        if (_step == 0 && !widget.completing) _hero(),
+        _stepHeader(),
+        switch (_step) {
+          0 => _aboutSection(),
+          1 => _whereSection(),
+          _ => _subjectsSection(),
+        },
+        const SizedBox(height: Space.xl),
+        Row(
+          children: [
+            if (_step > 0) ...[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _saving ? null : _back,
+                  child: const Text('Back'),
                 ),
               ),
+              const SizedBox(width: Space.m),
             ],
+            Expanded(
+              flex: 2,
+              child: _primaryButton(
+                last
+                    ? (widget.completing
+                          ? 'Save and continue'
+                          : 'Enter the Arena')
+                    : 'Continue',
+                _next,
+              ),
+            ),
+          ],
+        ),
+      ];
+    }
+    return PopScope(
+      // Back on steps 2–3 goes to the previous step, not out of sign-up.
+      canPop: widget.editing || _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _step > 0) _back();
+      },
+      child: Scaffold(
+        appBar: widget.editing
+            ? AppBar(title: const Text('Edit profile'))
+            : null,
+        body: SafeArea(
+          child: Form(
+            key: _form,
+            child: ListView(
+              padding: const EdgeInsets.all(Space.xxl),
+              children: [
+                ContentWidth(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: content,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

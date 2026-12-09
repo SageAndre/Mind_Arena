@@ -87,8 +87,22 @@ Online features go through the `ArenaBackend` interface in
 - **Offline preview.** `flutter run --dart-define=USE_SUPABASE=false` uses
   `MockBackend`, which generates rival players on the device; the UI labels
   them as simulated (`simulatedRankings`). Tests use it too.
-- **Known limit.** Scores and XP are reported by the app, so the database
-  caps them but cannot prove them yet.
+- **Server scoring.** Every finished activity goes to the
+  `submit_activity()` database function, which checks it (known activity,
+  possible score, believable duration, not a second Daily Challenge) and
+  awards XP and weekly points within daily caps. The app shows XP
+  instantly, then adopts the server's figure. Offline results queue on the
+  phone (`pending.v1`) and are sent later (up to 48 hours). Rules live in
+  `lib/core/scoring.dart` and the SQL function; change both together.
+- **Boards.** "Today" ranks the Daily Challenge; "This week" ranks weekly
+  points, which reset Friday 00:00 Botswana time, with last week's top 3
+  kept. Independent learners (no school) appear on region and national
+  boards.
+- **Reset progress** clears the phone only. The server keeps XP, Daily
+  Challenge scores and points, and restores them after sign-up, so a reset
+  can't replay today's Daily Challenge.
+- **Known limit.** Game scores are measured on the phone, so the server can
+  reject impossible ones and cap rewards but cannot prove a score.
 
 ## Open decisions
 

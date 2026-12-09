@@ -541,3 +541,17 @@ List<ExamCentre> searchCentres(String query) {
         c,
   ];
 }
+
+/// Regions used by the BEC centres, for students who are not at a centre.
+/// Kept identical to the centre regions so region boards line up.
+const bgcseRegions = [
+  'Central',
+  'Ghanzi',
+  'Kgalagadi',
+  'Kgatleng',
+  'Kweneng',
+  'North East',
+  'North West',
+  'South East',
+  'Southern',
+];

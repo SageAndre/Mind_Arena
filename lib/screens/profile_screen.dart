@@ -17,10 +17,12 @@ class ProfileScreen extends StatelessWidget {
     final app = AppScope.read(context);
     final ok = await confirmAction(
       context,
-      title: 'Reset all progress?',
+      title: 'Reset progress on this phone?',
       message:
-          'This deletes your profile, XP, streak and scores on this '
-          'device. It cannot be undone.',
+          'This clears your profile, streak, best scores and stats on this '
+          'phone, and you set up your profile again. Your XP, Daily '
+          'Challenge scores and weekly points are saved online and stay '
+          'with your account.',
       confirmLabel: 'Reset',
       destructive: true,
     );
@@ -61,7 +63,17 @@ class ProfileScreen extends StatelessWidget {
                     style: context.type.headlineSmall,
                   ),
                   const SizedBox(height: 2),
-                  _IconLine(icon: Icons.school_rounded, text: p.school),
+                  _IconLine(
+                    icon: Icons.school_rounded,
+                    text: p.hasSchool ? p.school : 'Independent learner',
+                  ),
+                  if (p.level != null)
+                    _IconLine(
+                      icon: Icons.menu_book_rounded,
+                      text:
+                          '${p.level!.label} · ${p.subjects.length} '
+                          '${p.subjects.length == 1 ? 'subject' : 'subjects'}',
+                    ),
                   _IconLine(
                     icon: Icons.place_rounded,
                     text: '${p.region}, ${p.nation}',
@@ -78,7 +90,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: Space.xl),
         // Level.
-        _LevelPanel(xp: p.xp, level: p.level, progress: p.levelProgress),
+        _LevelPanel(xp: p.xp, level: p.xpLevel, progress: p.levelProgress),
         // Progress stats.
         const SectionHeader('Progress', top: Space.xxl),
         _StatsGrid(
@@ -208,7 +220,7 @@ class ProfileScreen extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.person_outline_rounded),
                 title: const Text('Edit profile'),
-                subtitle: const Text('Name, school, region and country'),
+                subtitle: const Text('Nickname, level, school and subjects'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _editProfile(context),
               ),
@@ -220,7 +232,7 @@ class ProfileScreen extends StatelessWidget {
                   style: context.type.titleMedium!.copyWith(color: t.wrongInk),
                 ),
                 subtitle: const Text(
-                  'Delete this device\'s profile and scores',
+                  'Start again on this phone. Online scores are kept.',
                 ),
                 onTap: () => _confirmReset(context),
               ),

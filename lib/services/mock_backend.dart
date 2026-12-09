@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import '../core/models.dart';
+import '../core/scoring.dart';
 import 'backend.dart';
 
 /// In-memory stand-in for the real server. It generates a believable
@@ -13,6 +14,14 @@ class MockBackend implements ArenaBackend {
   final Duration latency;
   final Map<String, int> _myDailyScores = {};
 
+  /// Weekly points by week start ('yyyy-mm-dd').
+  final Map<String, int> _myPoints = {};
+
+  /// XP and points already earned per (day, kind), for the daily caps.
+  final Map<String, int> _xpToday = {};
+  final Map<String, int> _pointsToday = {};
+  final Set<String> _seen = {};
+
   @override
   bool get simulatedRankings => true;
 
@@ -23,7 +32,63 @@ class MockBackend implements ArenaBackend {
   Future<void> syncProfile(PlayerProfile me) async {}
 
   @override
-  Future<void> deletePlayer() async => _myDailyScores.clear();
+  Future<ServerStanding?> fetchStanding(String day) async => null;
+
+  @override
+  Future<SubmissionResult> submitActivity(
+    PlayerProfile me,
+    ActivitySubmission a,
+  ) async {
+    await Future<void>.delayed(latency);
+    if (!_seen.add(a.id)) {
+      return const SubmissionResult(accepted: true, reason: 'duplicate');
+    }
+    final day = dayKey(a.playedAt.toLocal());
+    if (a.kind == ActivityKind.daily) {
+      if (_myDailyScores.containsKey(day)) {
+        return const SubmissionResult(
+          accepted: false,
+          reason: 'already_played',
+        );
+      }
+      _myDailyScores[day] = a.score;
+    }
+    int capped(Map<String, int> used, int amount, int? cap) {
+      if (cap == null) return amount;
+      final key = '$day|${a.kind.name}';
+      final got = min(amount, max(0, cap - (used[key] ?? 0)));
+      used[key] = (used[key] ?? 0) + got;
+      return got;
+    }
+
+    final (xp, points) = switch (a.kind) {
+      ActivityKind.daily => (Xp.forDaily(a.score), Points.forDaily(a.score)),
+      ActivityKind.practice => (
+        capped(_xpToday, Xp.forPractice(a.score), Xp.practiceDailyCap),
+        capped(
+          _pointsToday,
+          Points.forPractice(a.score),
+          Points.practiceDailyCap,
+        ),
+      ),
+      ActivityKind.note => (Xp.noteRead, 0),
+      ActivityKind.duel => (
+        capped(
+          _xpToday,
+          a.won == true ? Xp.duelWin : Xp.duelLoss,
+          Xp.duelDailyCap,
+        ),
+        Points.simulatedDuel,
+      ),
+    };
+    final week = dayKey(weekStart(a.playedAt.toLocal()));
+    _myPoints[week] = (_myPoints[week] ?? 0) + points;
+    return SubmissionResult(
+      accepted: true,
+      xpAwarded: xp,
+      pointsAwarded: points,
+    );
+  }
 
   static const _firstNames = [
     'Amina',
@@ -159,15 +224,11 @@ class MockBackend implements ArenaBackend {
     return (base + rng.nextInt(600) - 300).clamp(150, 3000).round();
   }
 
-  int _rivalAllTime(_Rival r) {
-    final rng = Random(r.id * 7919);
-    return (r.skill * 6000 + rng.nextInt(1500)).round();
-  }
-
-  @override
-  Future<void> submitDailyScore(PlayerProfile me, String day, int score) async {
-    await Future<void>.delayed(latency);
-    _myDailyScores[day] = max(_myDailyScores[day] ?? 0, score);
+  int _rivalWeekly(_Rival r, String week) {
+    final rng = Random(Object.hash(r.id, week, 'w') & 0x7fffffff);
+    // ~20% of players have a quiet week.
+    if (rng.nextDouble() < 0.2) return 0;
+    return (r.skill * 1800 + rng.nextInt(500) - 250).clamp(20, 2600).round();
   }
 
   @override
@@ -178,6 +239,9 @@ class MockBackend implements ArenaBackend {
     required String day,
   }) async {
     await Future<void>.delayed(latency);
+    final today = DateTime.parse(day);
+    final week = dayKey(weekStart(today));
+    final lastWeek = dayKey(weekStart(today).subtract(const Duration(days: 7)));
     final rivals = _population(me).where(
       (r) => switch (scope) {
         LeaderboardScope.school => r.school == me.school,
@@ -192,15 +256,20 @@ class MockBackend implements ArenaBackend {
           name: r.name,
           school: r.school,
           region: r.region,
-          score: period == LeaderboardPeriod.today
-              ? _rivalDailyScore(r, day)
-              : _rivalAllTime(r),
+          score: switch (period) {
+            LeaderboardPeriod.today => _rivalDailyScore(r, day),
+            LeaderboardPeriod.week => _rivalWeekly(r, week),
+            LeaderboardPeriod.lastWeek => _rivalWeekly(r, lastWeek),
+          },
         ),
     ].where((e) => e.score > 0).toList();
 
-    final myScore = period == LeaderboardPeriod.today
-        ? (_myDailyScores[day] ?? me.dailyScores[day] ?? 0)
-        : me.xp;
+    final myScore = switch (period) {
+      LeaderboardPeriod.today =>
+        _myDailyScores[day] ?? me.dailyScores[day] ?? 0,
+      LeaderboardPeriod.week => _myPoints[week] ?? 0,
+      LeaderboardPeriod.lastWeek => _myPoints[lastWeek] ?? 0,
+    };
     if (myScore > 0) {
       entries.add(
         LeaderboardEntry(
