@@ -1,0 +1,285 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/catalog.dart';
+import '../core/models.dart';
+import '../core/theme.dart';
+import '../widgets/art.dart';
+
+/// Shows a question and its options. When [selected] is non-null the answer
+/// is revealed (use -1 for "time ran out").
+class QuestionCard extends StatelessWidget {
+  const QuestionCard({
+    super.key,
+    required this.question,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final Question question;
+  final int? selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final s = question.subject;
+    final revealed = selected != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            ArtTile(kind: s.art, color: s.color, size: 28, radius: 8),
+            const SizedBox(width: Space.s),
+            Text(
+              s.label.toUpperCase(),
+              style: context.type.labelMedium!.copyWith(color: t.ink(s.color)),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.m),
+        Text(question.prompt, style: context.type.headlineSmall),
+        const SizedBox(height: Space.xxl),
+        for (var i = 0; i < question.options.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.m),
+            child: _OptionTile(
+              label: question.options[i],
+              letter: String.fromCharCode(65 + i),
+              state: !revealed
+                  ? _OptionState.idle
+                  : i == question.answerIndex
+                  ? _OptionState.correct
+                  : i == selected
+                  ? _OptionState.wrong
+                  : _OptionState.dimmed,
+              onTap: revealed ? null : () => onSelect(i),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+enum _OptionState { idle, correct, wrong, dimmed }
+
+class _OptionTile extends StatefulWidget {
+  const _OptionTile({
+    required this.label,
+    required this.letter,
+    required this.state,
+    required this.onTap,
+  });
+
+  final String label;
+  final String letter;
+  final _OptionState state;
+  final VoidCallback? onTap;
+
+  @override
+  State<_OptionTile> createState() => _OptionTileState();
+}
+
+class _OptionTileState extends State<_OptionTile> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final (bg, border, badgeBg, badgeFg) = switch (widget.state) {
+      _OptionState.idle => (t.surface, t.border, t.surfaceAlt, t.text),
+      _OptionState.correct => (
+        t.tint(t.correct, 1.1),
+        t.correct,
+        t.correct,
+        Colors.white,
+      ),
+      _OptionState.wrong => (
+        t.tint(t.wrong, 1.1),
+        t.wrong,
+        t.wrong,
+        Colors.white,
+      ),
+      _OptionState.dimmed => (t.surface, t.border, t.surfaceAlt, t.textMuted),
+    };
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 250),
+      opacity: widget.state == _OptionState.dimmed ? 0.55 : 1,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 120),
+        scale: _down ? 0.98 : 1,
+        child: Semantics(
+          button: widget.onTap != null,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: widget.onTap == null
+                ? null
+                : (_) => setState(() => _down = true),
+            onTapUp: widget.onTap == null
+                ? null
+                : (_) => setState(() => _down = false),
+            onTapCancel: () => setState(() => _down = false),
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              constraints: const BoxConstraints(minHeight: 60),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.l,
+                vertical: 14,
+              ),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(Radii.md),
+                border: Border.all(color: border, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: switch (widget.state) {
+                      _OptionState.correct => const Icon(
+                        Icons.check_rounded,
+                        size: 20,
+                        color: Colors.white,
+                      ),
+                      _OptionState.wrong => const Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: Colors.white,
+                      ),
+                      _ => Text(
+                        widget.letter,
+                        style: context.type.titleSmall!.copyWith(
+                          color: badgeFg,
+                        ),
+                      ),
+                    },
+                  ),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Text(
+                      widget.label,
+                      style: context.type.bodyLarge!.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The teaching panel shown after an answer.
+class ExplanationPanel extends StatelessWidget {
+  const ExplanationPanel({
+    super.key,
+    required this.question,
+    required this.correct,
+    this.timedOut = false,
+  });
+
+  final Question question;
+  final bool correct;
+  final bool timedOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final color = correct ? t.correct : t.wrong;
+    final ink = correct ? t.correctInk : t.wrongInk;
+    final heading = correct
+        ? 'Correct!'
+        : timedOut
+        ? 'Time\'s up. The answer is "${question.answer}"'
+        : 'Not quite. The answer is "${question.answer}"';
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - v)),
+          child: child,
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(Space.l),
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(Radii.lg),
+          border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  correct
+                      ? Icons.check_circle_rounded
+                      : timedOut
+                      ? Icons.timer_off_rounded
+                      : Icons.info_rounded,
+                  color: ink,
+                  size: 22,
+                ),
+                const SizedBox(width: Space.s),
+                Expanded(
+                  child: Text(
+                    heading,
+                    style: context.type.titleMedium!.copyWith(color: ink),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.s),
+            Text(question.explanation, style: context.type.bodyMedium),
+            if (!correct) ...[
+              const SizedBox(height: Space.m),
+              Container(
+                padding: const EdgeInsets.all(Space.m),
+                decoration: BoxDecoration(
+                  color: t.tint(t.warning, 1.1),
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.lightbulb_rounded,
+                      color: t.warningInk,
+                      size: 20,
+                    ),
+                    const SizedBox(width: Space.s),
+                    Expanded(
+                      child: Text(
+                        'Study tip: ${question.tip}',
+                        style: context.type.bodyMedium!.copyWith(color: t.text),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

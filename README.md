@@ -1,0 +1,101 @@
+# Mind Arena
+
+A daily brain-training and learning app for students. Each day players get a
+challenge that mixes **trivia, a mini-game and a strategy duel**. Scores rank
+them against their **school, region and nation**. A learning mode turns every
+wrong answer into a lesson, and study-skill notes teach how to revise and how
+to approach exam questions.
+
+**Stack:** Flutter (Dart 3.14), `material_ui`, `shared_preferences`, bundled
+Manrope font (OFL, `assets/fonts/`).
+**Platforms:** Android, iOS.
+
+## Features (prototype)
+
+| Area | What's there |
+| --- | --- |
+| Daily Challenge | 3 rounds (Knowledge Sprint trivia → Speed Maths *or* Memory Grid → Stone Duel). The same set for everyone each day, seeded by date. Only the first attempt counts. Builds a streak. |
+| Learn | Untimed subject quizzes (the BGCSE subjects Mathematics, Science Double Award, English, Geography and Social Studies). Every answer shows an explanation; wrong answers add a study tip. 6 study-skills notes. |
+| Arena | Live 1v1 trivia duel (matchmaking, speed-based scoring) and practice versions of each mini-game with personal bests. |
+| Ranks | Leaderboards by School / Region / National, Today and All-time. |
+| Profile | Level, XP, streak, accuracy, duel record, profile edit and reset. |
+
+## Running
+
+```sh
+flutter pub get
+flutter run          # on an Android emulator / iOS simulator / device
+flutter test         # unit + widget tests
+flutter analyze
+```
+
+## Structure
+
+```text
+lib/
+├── main.dart                 # entry point; picks the backend
+├── app.dart                  # MaterialApp, onboarding gate, bottom-nav shell
+├── core/
+│   ├── theme.dart            # design tokens, light + dark themes (context.arena)
+│   ├── catalog.dart          # game/subject presentation (titles, colours, art)
+│   ├── progress.dart         # achievements, streaks, skills (derived, not stored)
+│   └── models.dart, daily.dart
+├── data/                     # bundled question bank and study notes
+├── games/                    # trivia, speed maths, memory grid, stone duel
+├── screens/                  # home, learn, arena, duel, ranks, profile…
+├── services/
+│   ├── backend.dart          # ArenaBackend interface (server contract)
+│   ├── mock_backend.dart     # simulated players, rankings and matchmaking
+│   └── app_state.dart        # profile, XP, streaks, persistence
+└── widgets/
+    ├── ui.dart               # Panel, Tag, rings, bars, tabs, empty/error states
+    ├── art.dart              # original illustrations drawn in code
+    ├── common.dart           # activity intro, countdown, results + XP/level-up
+    └── nav_bar.dart          # floating bottom navigation
+test/                         # logic, widget and redesign (layout sweep) tests
+```
+
+## Design system
+
+Colours, spacing and radii live in `lib/core/theme.dart`. Read theme-aware
+colours with `context.arena` (e.g. `context.arena.surface`) rather than
+hard-coding them, so every screen works in light and dark. `ink(color)` returns
+a text-safe variant of any brand colour (4.5:1 contrast). The appearance choice
+is stored under the `settings.themeMode` preference; recently opened activities
+under `recent.v1`. The profile format (`profile.v1`) is unchanged.
+
+## Backend status
+
+Online features go through the `ArenaBackend` interface in
+`lib/services/backend.dart`.
+
+- **Supabase (default).** `SupabaseBackend` stores players and Daily
+  Challenge scores in Postgres and reads ranked boards from the
+  `leaderboard()` database function. Connection settings are in
+  `lib/services/supabase_config.dart` (publishable key only; never the
+  secret/service_role key). Each device signs in anonymously.
+- **Database setup.** Paste `supabase/schema.sql` into the Supabase SQL
+  Editor and run it, and turn on *Authentication > Sign In / Providers >
+  Allow anonymous sign-ins*. The file is safe to re-run.
+- **Schools are BEC examination centres.** Registration picks from
+  `lib/data/bec_centres.dart`; the same list is seeded into the `centres`
+  table, along with the BGCSE `subjects`. The profile still stores the
+  centre's name and region, and the backend adds the centre code so school
+  boards match on code.
+- **Duels are still simulated** on the device (`simulatedDuels`), and the UI
+  says so. Live matchmaking is a later step (Supabase Realtime).
+- **Offline preview.** `flutter run --dart-define=USE_SUPABASE=false` uses
+  `MockBackend`, which generates rival players on the device; the UI labels
+  them as simulated (`simulatedRankings`). Tests use it too.
+- **Known limit.** Scores and XP are reported by the app, so the database
+  caps them but cannot prove them yet.
+
+## Open decisions
+
+- Account recovery (anonymous accounts are tied to one device).
+- Question content for the remaining BGCSE subjects.
+- Question content source: curriculum alignment, number of subjects, review
+  process.
+- Privacy for minors: what's shown on public leaderboards (full name vs
+  nickname) and parental/school consent.
+- Licence.
