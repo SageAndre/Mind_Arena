@@ -378,7 +378,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ArtTile(kind: ArtKind.math, color: Brand.indigo, size: 48),
+            ArtTile(kind: ArtKind.math, color: Brand.blue, size: 48),
             SizedBox(width: Space.s),
             ArtTile(kind: ArtKind.memoryGrid, color: Brand.teal, size: 48),
             SizedBox(width: Space.s),

@@ -3,16 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../core/motion.dart';
 import '../core/theme.dart';
 
+/// The navigation glyphs, drawn as thin line icons.
+enum NavGlyph { home, book, bolt, bars, person }
+
 class NavItem {
-  const NavItem(this.label, this.icon, this.activeIcon);
+  const NavItem(this.label, this.glyph);
   final String label;
-  final IconData icon;
-  final IconData activeIcon;
+  final NavGlyph glyph;
 }
 
-/// Floating bottom navigation. The active destination expands into a tinted
-/// pill with its label; the others show icons only, with labels kept for
-/// screen readers.
+/// Flat bottom navigation across the full width. Every destination shows
+/// its outline icon; the active one turns accent and shows its label
+/// underneath. Labels of the others are kept for screen readers.
 class ArenaNavBar extends StatelessWidget {
   const ArenaNavBar({
     super.key,
@@ -29,48 +31,23 @@ class ArenaNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arena;
     final bottom = MediaQuery.paddingOf(context).bottom;
-    // A soft fade of the page background behind the bar, so scrolled
-    // content doesn't show through below and around it.
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [t.background.withValues(alpha: 0), t.background],
-          stops: const [0, 0.45],
-        ),
+        color: t.isDark ? const Color(0xFF0E1C3D) : t.surface,
+        border: Border(top: BorderSide(color: t.border)),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          Space.l,
-          Space.l,
-          Space.l,
-          bottom > 0 ? bottom : Space.l,
-        ),
+        padding: EdgeInsets.only(bottom: bottom),
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Container(
-              height: 68,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(Radii.xl),
-                border: Border.all(color: t.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: t.shadow,
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SizedBox(
+              height: kNavBarHeight,
               child: Row(
                 children: [
                   for (var i = 0; i < items.length; i++)
                     Expanded(
-                      flex: i == selected ? 5 : 3,
                       child: _NavButton(
                         key: ValueKey('nav-${items[i].label}'),
                         item: items[i],
@@ -109,49 +86,118 @@ class _NavButton extends StatelessWidget {
       button: true,
       label: item.label,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: InkResponse(
         onTap: onTap,
-        child: Center(
-          child: AnimatedContainer(
-            duration: Motion.duration(context, Motion.standard),
-            curve: Curves.easeOutCubic,
-            height: 46,
-            padding: EdgeInsets.symmetric(horizontal: active ? 12 : 0),
-            decoration: BoxDecoration(
-              color: active ? t.tint(t.accent, 1.1) : Colors.transparent,
-              borderRadius: BorderRadius.circular(Radii.lg),
+        radius: 36,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Glyph(glyph: item.glyph, color: fg),
+            AnimatedSize(
+              duration: Motion.duration(context, Motion.standard),
+              curve: Motion.ease,
+              child: active
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
+                        style: context.type.titleSmall!.copyWith(color: fg),
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(active ? item.activeIcon : item.icon, color: fg, size: 24),
-                Flexible(
-                  child: AnimatedSize(
-                    duration: Motion.duration(context, Motion.standard),
-                    curve: Curves.easeOutCubic,
-                    child: active
-                        ? Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: Text(
-                              item.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.fade,
-                              softWrap: false,
-                              style: context.type.titleSmall!.copyWith(
-                                color: fg,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _Glyph extends StatelessWidget {
+  const _Glyph({required this.glyph, required this.color});
+  final NavGlyph glyph;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 28,
+    child: CustomPaint(painter: _GlyphPainter(glyph, color)),
+  );
+}
+
+class _GlyphPainter extends CustomPainter {
+  _GlyphPainter(this.glyph, this.color);
+  final NavGlyph glyph;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Drawn on a 24-unit grid, scaled to the box.
+    final k = size.width / 24;
+    canvas.scale(k);
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    switch (glyph) {
+      case NavGlyph.home:
+        canvas.drawPath(
+          Path()
+            ..moveTo(4, 10.5)
+            ..lineTo(12, 3.8)
+            ..lineTo(20, 10.5)
+            ..lineTo(20, 20)
+            ..lineTo(4, 20)
+            ..close(),
+          p,
+        );
+      case NavGlyph.book:
+        canvas.drawPath(
+          Path()
+            ..moveTo(12, 6.5)
+            ..cubicTo(9.5, 4.8, 6, 4.6, 3, 5.2)
+            ..lineTo(3, 18.6)
+            ..cubicTo(6, 18, 9.5, 18.3, 12, 20)
+            ..cubicTo(14.5, 18.3, 18, 18, 21, 18.6)
+            ..lineTo(21, 5.2)
+            ..cubicTo(18, 4.6, 14.5, 4.8, 12, 6.5)
+            ..lineTo(12, 20),
+          p,
+        );
+      case NavGlyph.bolt:
+        canvas.drawPath(
+          Path()
+            ..moveTo(13.5, 2.5)
+            ..lineTo(4.5, 13.5)
+            ..lineTo(11.5, 13.5)
+            ..lineTo(10.5, 21.5)
+            ..lineTo(19.5, 10.5)
+            ..lineTo(12.5, 10.5)
+            ..close(),
+          p,
+        );
+      case NavGlyph.bars:
+        canvas.drawLine(const Offset(6, 20), const Offset(6, 13), p);
+        canvas.drawLine(const Offset(12, 20), const Offset(12, 5), p);
+        canvas.drawLine(const Offset(18, 20), const Offset(18, 10), p);
+      case NavGlyph.person:
+        canvas.drawCircle(const Offset(12, 8), 4, p);
+        canvas.drawPath(
+          Path()
+            ..moveTo(4.5, 20.5)
+            ..cubicTo(5.5, 16.5, 8.5, 14.5, 12, 14.5)
+            ..cubicTo(15.5, 14.5, 18.5, 16.5, 19.5, 20.5),
+          p,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter old) =>
+      old.glyph != glyph || old.color != color;
 }

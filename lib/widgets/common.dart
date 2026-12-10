@@ -502,7 +502,7 @@ class _XpPanel extends StatelessWidget {
                       Transform.scale(scale: s, child: child),
                   child: const Tag(
                     'LEVEL UP',
-                    color: Brand.indigo,
+                    color: Brand.blue,
                     icon: Icons.arrow_upward_rounded,
                     solid: true,
                   ),
@@ -646,7 +646,7 @@ class _BurstPainter extends CustomPainter {
   _BurstPainter(this.t);
   final double t;
 
-  static const _colors = [Brand.indigo, Brand.coral, Brand.amber, Brand.teal];
+  static const _colors = [Brand.blue, Brand.coral, Brand.amber, Brand.teal];
 
   @override
   void paint(Canvas canvas, Size size) {

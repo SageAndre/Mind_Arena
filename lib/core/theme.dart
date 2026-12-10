@@ -7,8 +7,14 @@ import 'package:material_ui/material_ui.dart';
 /// dark (surfaces, text, borders, the accent tone) lives in [ArenaTokens],
 /// read with `context.arena`.
 abstract final class Brand {
-  static const indigo = Color(0xFF6255E8);
-  static const indigoBright = Color(0xFF897AFF);
+  static const blue = Color(0xFF1F6FE5);
+  static const blueBright = Color(0xFF5C9DF8);
+
+  /// Deep navy for the strongest fills (the player's own row, the duel tile).
+  static const navy = Color(0xFF0C3B8C);
+
+  /// Pale sky blue for illustration shapes and second place.
+  static const ice = Color(0xFF9ECFFF);
   static const coral = Color(0xFFF27679);
   static const amber = Color(0xFFF5B942);
   static const teal = Color(0xFF36B99A);
@@ -44,8 +50,11 @@ abstract final class Radii {
   static const xl = 28.0;
 }
 
-/// Height reserved under scrolling content for the floating navigation bar.
-const double kNavClearance = 104;
+/// Height of the bottom navigation bar, above the system inset.
+const double kNavBarHeight = 72;
+
+/// Height reserved under scrolling content for the navigation bar.
+const double kNavClearance = kNavBarHeight + Space.xxl;
 
 /// Widest a page's content column grows on tablets and desktops.
 const double kMaxContentWidth = 720;
@@ -69,6 +78,11 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
     required this.warning,
     required this.warningInk,
     required this.shadow,
+    required this.tileBlue,
+    required this.tileCyan,
+    required this.deep,
+    required this.hero,
+    required this.heroBand,
   });
 
   final bool isDark;
@@ -97,6 +111,20 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
   final Color warningInk;
   final Color shadow;
 
+  /// Calm card fills; neighbouring cards alternate between the two.
+  final Color tileBlue;
+  final Color tileCyan;
+
+  /// Navy fill for emphasised rows and tiles; carries white text.
+  final Color deep;
+
+  /// Illustrated hero cards: the picture area and the darker caption band.
+  final Color hero;
+  final Color heroBand;
+
+  /// One of the two tile fills, alternating by [index].
+  Color tile(int index) => index.isEven ? tileBlue : tileCyan;
+
   /// A soft wash of [c] for backgrounds of tinted elements.
   Color tint(Color c, [double strength = 1]) =>
       c.withValues(alpha: (isDark ? 0.20 : 0.12) * strength);
@@ -123,33 +151,38 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
 
   static const light = ArenaTokens(
     isDark: false,
-    background: Color(0xFFF5F6FA),
+    background: Color(0xFFF2F7FE),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFEEEFF5),
-    border: Color(0xFFE7E8F0),
-    text: Color(0xFF20243A),
-    textMuted: Color(0xFF676C7F),
-    accent: Brand.indigo,
-    accentFill: Brand.indigo,
+    surfaceAlt: Color(0xFFE2ECFA),
+    border: Color(0xFFDCE6F5),
+    text: Color(0xFF0F1D3A),
+    textMuted: Color(0xFF4F5D78),
+    accent: Color(0xFF1A63D6),
+    accentFill: Color(0xFF1A63D6),
     correct: Brand.teal,
     correctInk: Color(0xFF187B63),
     wrong: Brand.coral,
     wrongInk: Color(0xFFBF3D41),
     warning: Brand.amber,
     warningInk: Color(0xFF916309),
-    shadow: Color(0x14202442),
+    shadow: Color(0x140F1D3A),
+    tileBlue: Color(0xFFDDEAFD),
+    tileCyan: Color(0xFFD8EEFA),
+    deep: Brand.navy,
+    hero: Brand.blue,
+    heroBand: Color(0xFF1556C0),
   );
 
   static const dark = ArenaTokens(
     isDark: true,
-    background: Color(0xFF17182B),
-    surface: Color(0xFF24263F),
-    surfaceAlt: Color(0xFF2D2F4B),
-    border: Color(0xFF353750),
-    text: Color(0xFFF6F5FC),
-    textMuted: Color(0xFFA9ABC0),
-    accent: Brand.indigoBright,
-    accentFill: Color(0xFF7062F2),
+    background: Color(0xFF0A1530),
+    surface: Color(0xFF172A50),
+    surfaceAlt: Color(0xFF22375F),
+    border: Color(0xFF243660),
+    text: Color(0xFFF2F6FF),
+    textMuted: Color(0xFFA9B6CE),
+    accent: Brand.blueBright,
+    accentFill: Color(0xFF2370E3),
     correct: Brand.teal,
     correctInk: Color(0xFF5ED3B4),
     wrong: Brand.coral,
@@ -157,6 +190,11 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
     warning: Brand.amber,
     warningInk: Color(0xFFF7C866),
     shadow: Color(0x40000000),
+    tileBlue: Color(0xFF172D58),
+    tileCyan: Color(0xFF12324F),
+    deep: Color(0xFF0F3D92),
+    hero: Color(0xFF1C5BC8),
+    heroBand: Color(0xFF153F8E),
   );
 
   @override
@@ -183,6 +221,11 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
       warning: l(warning, other.warning),
       warningInk: l(warningInk, other.warningInk),
       shadow: l(shadow, other.shadow),
+      tileBlue: l(tileBlue, other.tileBlue),
+      tileCyan: l(tileCyan, other.tileCyan),
+      deep: l(deep, other.deep),
+      hero: l(hero, other.hero),
+      heroBand: l(heroBand, other.heroBand),
     );
   }
 }
@@ -224,11 +267,11 @@ TextTheme _textTheme(ArenaTokens t) {
     displayMedium: s(44, FontWeight.w800, height: 1.05, spacing: -1.2),
     displaySmall: s(34, FontWeight.w800, height: 1.1, spacing: -0.8),
     // Page titles.
-    headlineMedium: s(30, FontWeight.w800, height: 1.15, spacing: -0.6),
+    headlineMedium: s(34, FontWeight.w800, height: 1.12, spacing: -0.8),
     headlineSmall: s(24, FontWeight.w800, height: 1.2, spacing: -0.4),
     // Section headings and card titles.
-    titleLarge: s(20, FontWeight.w700, spacing: -0.2),
-    titleMedium: s(16, FontWeight.w700),
+    titleLarge: s(21, FontWeight.w800, spacing: -0.3),
+    titleMedium: s(17, FontWeight.w800, spacing: -0.1),
     titleSmall: s(14, FontWeight.w700),
     bodyLarge: s(16, FontWeight.w500, height: 1.55),
     bodyMedium: s(15, FontWeight.w500, height: 1.45),
@@ -250,7 +293,7 @@ ThemeData buildArenaTheme(Brightness brightness) {
     primary: t.accentFill,
     onPrimary: Colors.white,
     secondary: Brand.amber,
-    onSecondary: const Color(0xFF20243A),
+    onSecondary: const Color(0xFF0F1D3A),
     tertiary: Brand.teal,
     onTertiary: Colors.white,
     error: t.wrongInk,
@@ -268,8 +311,11 @@ ThemeData buildArenaTheme(Brightness brightness) {
     shadow: t.shadow,
   );
 
-  final buttonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(Radii.md),
+  // Buttons are pills, matching the search field and segmented tabs.
+  const buttonShape = StadiumBorder();
+  final field = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(100),
+    borderSide: BorderSide(color: t.isDark ? Colors.transparent : t.border),
   );
 
   return ThemeData(
@@ -368,14 +414,8 @@ ThemeData buildArenaTheme(Brightness brightness) {
         fontWeight: FontWeight.w700,
       ),
       prefixIconColor: t.textMuted,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
-        borderSide: BorderSide(color: t.border, width: 1.5),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
-        borderSide: BorderSide(color: t.border, width: 1.5),
-      ),
+      border: field,
+      enabledBorder: field,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Radii.md),
         borderSide: BorderSide(color: t.accent, width: 2),

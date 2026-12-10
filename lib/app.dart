@@ -82,15 +82,11 @@ class _AppShellState extends State<AppShell>
   ];
 
   static const _items = [
-    NavItem('Home', Icons.home_outlined, Icons.home_rounded),
-    NavItem('Learn', Icons.auto_stories_outlined, Icons.auto_stories_rounded),
-    NavItem(
-      'Arena',
-      Icons.sports_esports_outlined,
-      Icons.sports_esports_rounded,
-    ),
-    NavItem('Ranks', Icons.leaderboard_outlined, Icons.leaderboard_rounded),
-    NavItem('Profile', Icons.person_outline_rounded, Icons.person_rounded),
+    NavItem('Home', NavGlyph.home),
+    NavItem('Learn', NavGlyph.book),
+    NavItem('Arena', NavGlyph.bolt),
+    NavItem('Ranks', NavGlyph.bars),
+    NavItem('Profile', NavGlyph.person),
   ];
 
   void _goTo(int i) {

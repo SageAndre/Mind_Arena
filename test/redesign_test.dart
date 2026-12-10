@@ -220,11 +220,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-Profile')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Dark'),
+      find.text('Appearance'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(find.text('Dark'));
+    await tester.ensureVisible(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();

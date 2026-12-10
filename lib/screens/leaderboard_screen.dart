@@ -15,7 +15,7 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   LeaderboardScope _scope = LeaderboardScope.school;
-  LeaderboardPeriod _period = LeaderboardPeriod.today;
+  LeaderboardPeriod _period = LeaderboardPeriod.week;
   Future<List<LeaderboardEntry>>? _future;
   Future<List<LeaderboardEntry>>? _lastWeek;
   String? _loadedFor;
@@ -77,11 +77,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           onRefresh: _refresh,
           children: [
             PageHeader(
-              eyebrow: 'Rankings',
-              title: scopeName,
-              subtitle: _period == LeaderboardPeriod.today
-                  ? 'Today\'s Daily Challenge scores'
-                  : 'Points this week · resets Friday',
+              title: 'Ranks',
+              trailing: _PeriodPicker(
+                selected: _period,
+                onChanged: (v) => _change(period: v),
+              ),
             ),
             SegmentedTabs<LeaderboardScope>(
               values: [
@@ -94,26 +94,24 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             ),
             const SizedBox(height: Space.m),
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(
-                  width: 220,
-                  child: SegmentedTabs<LeaderboardPeriod>(
-                    compact: true,
-                    values: LeaderboardPeriod.tabs,
-                    labelOf: (s) => s.label,
-                    selected: _period,
-                    onChanged: (s) => _change(period: s),
+                Icon(
+                  Icons.place_rounded,
+                  size: 16,
+                  color: context.arena.textMuted,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    scopeName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.bodySmall,
                   ),
                 ),
               ],
             ),
-            if (app.backend.simulatedRankings) ...[
-              const SizedBox(height: Space.m),
-              const SimulatedNotice(
-                'Preview mode: other players on these boards are simulated '
-                'on this device until online rankings are connected.',
-              ),
-            ],
             const SizedBox(height: Space.xl),
             if (loading)
               const LoadingState(label: 'Loading rankings…')
@@ -126,6 +124,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               )
             else ...[
               ..._board(context, snap.data!),
+              const SizedBox(height: Space.l),
+              Text(
+                _period == LeaderboardPeriod.today
+                    ? 'Today\'s Daily Challenge scores'
+                    : 'Resets Friday',
+                textAlign: TextAlign.center,
+                style: context.type.bodySmall,
+              ),
+              if (app.backend.simulatedRankings) ...[
+                const SizedBox(height: Space.l),
+                const SimulatedNotice(
+                  'Preview mode: other players on these boards are simulated '
+                  'on this device until online rankings are connected.',
+                ),
+              ],
               if (_lastWeek != null)
                 _LastWeekTop(
                   future: _lastWeek!,
@@ -158,12 +171,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final podium = entries.take(3).toList();
     final rest = entries.skip(3).toList();
     return [
-      _YourPosition(
-        entries: entries,
-        myIndex: myIndex,
-        isToday: _period == LeaderboardPeriod.today,
-      ),
-      const SizedBox(height: Space.xl),
+      if (myIndex < 0) ...[
+        _JoinPrompt(isToday: _period == LeaderboardPeriod.today),
+        const SizedBox(height: Space.xl),
+      ] else
+        const SizedBox(height: Space.l),
       if (podium.length == 3)
         _Podium(entries: podium)
       else
@@ -174,128 +186,82 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             showSchool: showSchool,
             showRegion: showRegion,
           ),
-      if (rest.isNotEmpty) ...[
-        const SizedBox(height: Space.l),
-        Panel(
-          padding: const EdgeInsets.symmetric(vertical: Space.xs),
-          child: Column(
-            children: [
-              for (final (i, e) in rest.indexed)
-                _RankRow(
-                  rank: entries.rankAt(i + 3),
-                  entry: e,
-                  showSchool: showSchool,
-                  showRegion: showRegion,
-                ),
-            ],
-          ),
+      for (final (i, e) in rest.indexed)
+        _RankRow(
+          rank: entries.rankAt(i + 3),
+          entry: e,
+          showSchool: showSchool,
+          showRegion: showRegion,
         ),
-      ],
     ];
   }
 }
 
-class _YourPosition extends StatelessWidget {
-  const _YourPosition({
-    required this.entries,
-    required this.myIndex,
-    required this.isToday,
-  });
-
-  final List<LeaderboardEntry> entries;
-  final int myIndex;
+/// Shown when the player is not on the board yet.
+class _JoinPrompt extends StatelessWidget {
+  const _JoinPrompt({required this.isToday});
   final bool isToday;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
-    if (myIndex < 0) {
-      return Panel(
-        color: t.tint(t.accent, 0.6),
-        borderColor: t.accent.withValues(alpha: 0.3),
-        child: Row(
-          children: [
-            Icon(Icons.flag_rounded, color: t.accent),
-            const SizedBox(width: Space.m),
-            Expanded(
-              child: Text(
-                isToday
-                    ? 'Play today\'s Daily Challenge to get on the board.'
-                    : 'Play the Daily Challenge or practise to earn '
-                          'points this week.',
-                style: context.type.bodyMedium,
-              ),
-            ),
-            if (isToday)
-              TextButton(
-                onPressed: () => openDaily(context),
-                child: const Text('Play'),
-              ),
-          ],
-        ),
-      );
-    }
-    final me = entries[myIndex];
-    final rank = entries.rankAt(myIndex);
-    // The server always returns the player just ahead of us, so the entry
-    // above ours is the one to catch even when the list skips ranks.
-    final ahead = myIndex > 0 ? entries[myIndex - 1] : null;
-    final aheadRank = myIndex > 0 ? entries.rankAt(myIndex - 1) : null;
-    final gap = ahead == null ? null : ahead.score - me.score;
     return Panel(
-      color: t.accentFill,
-      borderColor: Colors.transparent,
+      color: t.tileBlue,
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'YOUR RANK',
-                style: context.type.labelSmall!.copyWith(
-                  color: Colors.white.withValues(alpha: 0.75),
-                  letterSpacing: 1,
-                ),
-              ),
-              Text(
-                '#$rank',
-                style: context.type.displaySmall!.copyWith(color: Colors.white),
-              ),
-            ],
-          ),
-          const SizedBox(width: Space.l),
+          Icon(Icons.flag_rounded, color: t.accent),
+          const SizedBox(width: Space.m),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${me.score} points · of ${entries.boardSize}',
-                  style: context.type.titleMedium!.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  gap == null
-                      ? 'You\'re top of this board.'
-                      : gap == 0
-                      ? 'Tied with #$aheadRank.'
-                      : '$gap points behind #$aheadRank',
-                  style: context.type.bodySmall!.copyWith(
-                    color: Colors.white.withValues(alpha: 0.8),
-                  ),
-                ),
-              ],
+            child: Text(
+              isToday
+                  ? 'Play today\'s Daily Challenge to get on the board.'
+                  : 'Play the Daily Challenge or practise to earn '
+                        'points this week.',
+              style: context.type.bodyMedium,
             ),
           ),
-          Icon(
-            gap == null
-                ? Icons.emoji_events_rounded
-                : Icons.trending_up_rounded,
-            color: Brand.amber,
-            size: 28,
-          ),
+          if (isToday)
+            TextButton(
+              onPressed: () => openDaily(context),
+              child: const Text('Play'),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// "This week" / "Today", tappable to switch the board's period.
+class _PeriodPicker extends StatelessWidget {
+  const _PeriodPicker({required this.selected, required this.onChanged});
+  final LeaderboardPeriod selected;
+  final ValueChanged<LeaderboardPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    return PopupMenuButton<LeaderboardPeriod>(
+      key: const Key('period'),
+      tooltip: 'Choose period',
+      initialValue: selected,
+      onSelected: onChanged,
+      position: PopupMenuPosition.under,
+      itemBuilder: (_) => [
+        for (final v in LeaderboardPeriod.tabs)
+          PopupMenuItem(value: v, child: Text(v.label)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.s),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              selected.label,
+              style: context.type.titleSmall!.copyWith(color: t.textMuted),
+            ),
+            Icon(Icons.expand_more_rounded, size: 20, color: t.textMuted),
+          ],
+        ),
       ),
     );
   }
@@ -305,29 +271,29 @@ class _Podium extends StatelessWidget {
   const _Podium({required this.entries});
   final List<LeaderboardEntry> entries;
 
-  static const _medals = [
-    Color(0xFFF5B942),
-    Color(0xFFB8BDD0),
-    Color(0xFFD9925B),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final t = context.arena;
     // Display order: 2nd, 1st, 3rd.
     const order = [1, 0, 2];
-    const heights = [86.0, 112.0, 68.0];
+    const heights = [112.0, 150.0, 90.0];
+    final fills = [t.accentFill, Brand.ice, const Color(0xFFFFC857)];
+    final inks = [Colors.white, Brand.navy, const Color(0xFF3A2A00)];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (final (slot, i) in order.indexed)
+        for (final (slot, i) in order.indexed) ...[
+          if (slot > 0) const SizedBox(width: Space.s),
           Expanded(
             child: _PodiumColumn(
               rank: entries.rankAt(i),
               entry: entries[i],
-              medal: _medals[i],
+              fill: fills[i],
+              ink: inks[i],
               height: heights[slot],
             ),
           ),
+        ],
       ],
     );
   }
@@ -337,88 +303,75 @@ class _PodiumColumn extends StatelessWidget {
   const _PodiumColumn({
     required this.rank,
     required this.entry,
-    required this.medal,
+    required this.fill,
+    required this.ink,
     required this.height,
   });
 
   final int rank;
   final LeaderboardEntry entry;
-  final Color medal;
+  final Color fill;
+  final Color ink;
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
-    final first = rank == 1;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+    final name = entry.isMe ? 'You' : entry.name;
+    final initial = entry.name.trim().isEmpty
+        ? '?'
+        : entry.name.trim()[0].toUpperCase();
+    return Semantics(
+      label: 'Rank $rank, $name, ${entry.score} points',
+      excludeSemantics: true,
       child: Column(
         children: [
-          if (first)
-            const Icon(
-              Icons.emoji_events_rounded,
-              color: Brand.amber,
-              size: 26,
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: entry.isMe ? t.deep : t.surface,
+              shape: BoxShape.circle,
             ),
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.bottomCenter,
-            children: [
-              InitialsAvatar(
-                name: entry.name,
-                size: first ? 68 : 56,
-                ring: true,
-                color: entry.isMe ? t.accent : medal,
+            child: Text(
+              initial,
+              style: context.type.titleLarge!.copyWith(
+                color: entry.isMe ? Colors.white : t.text,
               ),
-              Positioned(
-                bottom: -8,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: medal,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: t.background, width: 2),
-                  ),
-                  child: Text(
-                    '$rank',
-                    style: context.type.labelSmall!.copyWith(
-                      color: const Color(0xFF20243A),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: Space.m),
+          const SizedBox(height: Space.s),
           Text(
-            entry.isMe ? 'You' : entry.name,
+            name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: context.type.titleSmall,
           ),
-          Text(
-            '${entry.score}',
-            style: context.type.labelSmall!.copyWith(color: t.text),
-          ),
-          const SizedBox(height: Space.s),
+          const SizedBox(height: Space.m),
           Container(
             height: height,
+            width: double.infinity,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: entry.isMe ? t.tint(t.accent, 1.6) : t.tint(medal, 1.4),
+              color: fill,
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(Radii.md),
+                top: Radius.circular(Radii.lg),
               ),
             ),
-            alignment: Alignment.topCenter,
-            padding: const EdgeInsets.only(top: Space.s),
-            child: Text(
-              '$rank',
-              style: context.type.headlineSmall!.copyWith(
-                color: t.ink(entry.isMe ? t.accent : medal),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$rank',
+                  style: context.type.headlineMedium!.copyWith(color: ink),
+                ),
+                Text(
+                  '${entry.score}',
+                  style: context.type.titleSmall!.copyWith(color: ink),
+                ),
+              ],
             ),
           ),
         ],
@@ -443,54 +396,53 @@ class _RankRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
+    final me = entry.isMe;
+    final fg = me ? Colors.white : t.text;
     final sub = [
       if (showSchool) entry.school.isEmpty ? 'Independent' : entry.school,
       if (showRegion) entry.region,
     ].join(' · ');
+    final figures = const [FontFeature.tabularFigures()];
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: 2),
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
-      decoration: entry.isMe
-          ? BoxDecoration(
-              color: t.tint(t.accent, 0.9),
-              borderRadius: BorderRadius.circular(Radii.md),
-              border: Border.all(color: t.accent.withValues(alpha: 0.6)),
-            )
-          : null,
+      margin: const EdgeInsets.only(top: Space.m),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.xxl,
+        vertical: Space.l,
+      ),
+      decoration: BoxDecoration(
+        color: me ? t.deep : t.surface,
+        borderRadius: BorderRadius.circular(Radii.lg),
+      ),
       child: Row(
         children: [
           SizedBox(
-            width: 36,
+            width: 48,
             child: Text(
               '$rank',
               style: context.type.titleSmall!.copyWith(
-                color: entry.isMe ? t.accent : t.textMuted,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                color: fg,
+                fontFeatures: figures,
               ),
             ),
           ),
-          InitialsAvatar(
-            name: entry.name,
-            size: 38,
-            color: entry.isMe ? t.accent : null,
-          ),
-          const SizedBox(width: Space.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  entry.isMe ? '${entry.name} (you)' : entry.name,
+                  me ? 'You' : entry.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.type.titleSmall,
+                  style: context.type.titleMedium!.copyWith(color: fg),
                 ),
                 if (sub.isNotEmpty)
                   Text(
                     sub,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.type.labelSmall,
+                    style: context.type.labelSmall!.copyWith(
+                      color: me ? Colors.white.withValues(alpha: 0.8) : null,
+                    ),
                   ),
               ],
             ),
@@ -498,8 +450,9 @@ class _RankRow extends StatelessWidget {
           const SizedBox(width: Space.s),
           Text(
             '${entry.score}',
-            style: context.type.titleSmall!.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+            style: context.type.titleMedium!.copyWith(
+              color: fg,
+              fontFeatures: figures,
             ),
           ),
         ],

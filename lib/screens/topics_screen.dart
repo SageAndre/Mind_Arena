@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/catalog.dart';
 import '../core/motion.dart';
 import '../core/mastery.dart';
 import '../core/theme.dart';
@@ -53,6 +54,15 @@ class TopicsScreen extends StatelessWidget {
                   total: cover.total,
                   overall: overall,
                 ),
+                if (subject.practice case final quiz?) ...[
+                  const SizedBox(height: Space.m),
+                  FilledButton.icon(
+                    key: const Key('subjectQuiz'),
+                    onPressed: () => openSubjectPractice(context, quiz),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text('Quick quiz · $subjectQuizQuestions questions'),
+                  ),
+                ],
                 if (weak.isNotEmpty) ...[
                   const SectionHeader(
                     'Work on next',

@@ -120,7 +120,11 @@ class SectionHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: top, bottom: Space.m),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        // A trailing button lines up with a one-line title; with a caption
+        // it sits at the bottom, beside the caption.
+        crossAxisAlignment: caption == null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Column(
@@ -188,7 +192,8 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// The standard bordered surface. Use sparingly: not every section needs one.
+/// The standard card: a borderless rounded surface. Pass [borderColor] for
+/// an outline.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -196,7 +201,7 @@ class Panel extends StatelessWidget {
     this.padding = const EdgeInsets.all(Space.l),
     this.color,
     this.borderColor,
-    this.radius = Radii.lg,
+    this.radius = Radii.xl,
     this.onTap,
   });
 
@@ -217,7 +222,9 @@ class Panel extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        side: BorderSide(color: borderColor ?? t.border),
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor!),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -450,7 +457,7 @@ class InitialsAvatar extends StatelessWidget {
   final bool ring;
 
   static const _palette = [
-    Brand.indigo,
+    Brand.blue,
     Brand.teal,
     Brand.coral,
     Brand.sky,
@@ -523,12 +530,12 @@ class SegmentedTabs<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arena;
     final index = values.indexOf(selected);
-    final h = compact ? 38.0 : 46.0;
+    final h = compact ? 40.0 : 52.0;
     return Container(
       height: h,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: t.surfaceAlt,
+        color: t.surface,
         borderRadius: BorderRadius.circular(h),
       ),
       child: LayoutBuilder(
@@ -545,15 +552,8 @@ class SegmentedTabs<T> extends StatelessWidget {
                 bottom: 0,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: t.surface,
+                    color: t.accentFill,
                     borderRadius: BorderRadius.circular(h),
-                    boxShadow: [
-                      BoxShadow(
-                        color: t.shadow,
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -579,7 +579,7 @@ class SegmentedTabs<T> extends StatelessWidget {
                                           : context.type.labelLarge!)
                                       .copyWith(
                                         color: v == selected
-                                            ? t.text
+                                            ? Colors.white
                                             : t.textMuted,
                                       ),
                               child: Text(
