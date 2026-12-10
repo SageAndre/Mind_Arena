@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -661,7 +662,7 @@ class _SchoolInputState extends State<_SchoolInput> {
       Scrollable.ensureVisible(
         context,
         alignment: 0.1,
-        duration: const Duration(milliseconds: 250),
+        duration: Motion.duration(context, Motion.standard),
         curve: Curves.easeOutCubic,
       );
     });

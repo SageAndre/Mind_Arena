@@ -306,11 +306,20 @@ class _SubjectCard extends StatelessWidget {
         children: [
           ArtTile(kind: subject.art, color: c, size: 52),
           const SizedBox(height: Space.l),
-          Text(
-            subject.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.type.titleMedium,
+          // Two lines are always reserved for the name, so "Human & Social
+          // Biology" fits and cards in a row stay the same height.
+          SizedBox(
+            height:
+                MediaQuery.textScalerOf(context)
+                    .scale(context.type.titleMedium!.fontSize!) *
+                context.type.titleMedium!.height! *
+                2,
+            child: Text(
+              subject.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.type.titleMedium,
+            ),
           ),
           const SizedBox(height: 2),
           Text(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -58,7 +59,7 @@ class ScoreChip extends StatelessWidget {
           Icon(icon, size: 18, color: t.warningInk),
           const SizedBox(width: 4),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
+            duration: Motion.duration(context, Motion.standard),
             transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
             child: Text(
               '$score',
@@ -295,7 +296,7 @@ class ResultsView extends StatelessWidget {
                       const SizedBox(height: Space.l),
                       TweenAnimationBuilder<int>(
                         tween: IntTween(begin: 0, end: score),
-                        duration: const Duration(milliseconds: 1000),
+                        duration: Motion.duration(context, Motion.fill),
                         curve: Curves.easeOutCubic,
                         builder: (context, v, _) => Text(
                           '$v',
@@ -495,7 +496,7 @@ class _XpPanel extends StatelessWidget {
               if (r.leveledUp)
                 TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0.4, end: 1),
-                  duration: const Duration(milliseconds: 700),
+                  duration: Motion.duration(context, Motion.gentle),
                   curve: Curves.elasticOut,
                   builder: (context, s, child) =>
                       Transform.scale(scale: s, child: child),
@@ -536,7 +537,7 @@ class _AnimatedLevelBar extends StatelessWidget {
     final t = context.arena;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: from, end: to),
-      duration: const Duration(milliseconds: 1100),
+      duration: Motion.duration(context, Motion.fill),
       curve: Curves.easeOutCubic,
       builder: (context, v, _) => ClipRRect(
         borderRadius: BorderRadius.circular(8),
@@ -625,6 +626,8 @@ class _CelebrationBurstState extends State<CelebrationBurst>
 
   @override
   Widget build(BuildContext context) {
+    // Pure decoration: left out when the phone asks for less motion.
+    if (Motion.reduced(context)) return SizedBox.square(dimension: widget.size);
     return IgnorePointer(
       child: SizedBox.square(
         dimension: widget.size,
@@ -887,7 +890,7 @@ class QuestionProgress extends StatelessWidget {
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: Motion.duration(context, Motion.standard),
                 height: 6,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/ui.dart';
@@ -193,7 +194,7 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
               const Spacer(),
               Center(
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
+                  duration: Motion.duration(context, Motion.standard),
                   padding: const EdgeInsets.symmetric(
                     horizontal: Space.m,
                     vertical: 6,
@@ -217,7 +218,7 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
                 value: '$_pile',
                 excludeSemantics: true,
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
+                  duration: Motion.duration(context, Motion.standard),
                   transitionBuilder: (c, a) =>
                       ScaleTransition(scale: a, child: c),
                   child: Text(
@@ -249,7 +250,7 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
                       TweenAnimationBuilder<double>(
                         key: ValueKey('stone$i'),
                         tween: Tween(begin: 0, end: 1),
-                        duration: const Duration(milliseconds: 300),
+                        duration: Motion.duration(context, Motion.standard),
                         curve: Curves.easeOutBack,
                         builder: (context, v, child) =>
                             Transform.scale(scale: v, child: child),
@@ -271,7 +272,7 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
               ),
               const Spacer(),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
+                duration: Motion.duration(context, Motion.standard),
                 child: Text(
                   _log,
                   key: ValueKey(_log),

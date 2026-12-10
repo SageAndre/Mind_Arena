@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Mind Arena design tokens.
@@ -278,10 +279,21 @@ ThemeData buildArenaTheme(Brightness brightness) {
     dividerColor: t.border,
     splashFactory: InkSparkle.splashFactory,
     extensions: [t],
-    pageTransitionsTheme: const PageTransitionsTheme(
+    // Screens slide in along one horizontal axis, so going deeper and
+    // coming back read as opposite directions. iOS and macOS are left out
+    // so they keep the platform transition and swipe-back gesture.
+    pageTransitionsTheme: PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        for (final p in [
+          TargetPlatform.android,
+          TargetPlatform.windows,
+          TargetPlatform.linux,
+          TargetPlatform.fuchsia,
+        ])
+          p: SharedAxisPageTransitionsBuilder(
+            transitionType: SharedAxisTransitionType.horizontal,
+            fillColor: t.background,
+          ),
       },
     ),
     appBarTheme: AppBarTheme(

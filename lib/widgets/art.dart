@@ -118,6 +118,22 @@ class _ArtPainter extends CustomPainter {
         _geography(canvas);
       case ArtKind.history:
         _history(canvas);
+      case ArtKind.chemistry:
+        _chemistry(canvas);
+      case ArtKind.physics:
+        _physics(canvas);
+      case ArtKind.biology:
+        _biology(canvas);
+      case ArtKind.health:
+        _health(canvas);
+      case ArtKind.computing:
+        _computing(canvas);
+      case ArtKind.commerce:
+        _commerce(canvas);
+      case ArtKind.accounting:
+        _accounting(canvas);
+      case ArtKind.business:
+        _business(canvas);
       case ArtKind.speedMath:
         _speedMath(canvas);
       case ArtKind.memoryGrid:
@@ -250,6 +266,190 @@ class _ArtPainter extends CustomPainter {
       );
     }
     c.drawRRect(rr(10, 82, 80, 8, 3), fill(deep));
+  }
+
+  void _chemistry(Canvas c) {
+    // A conical flask with liquid and rising bubbles.
+    final glass = Path()
+      ..moveTo(40, 12)
+      ..lineTo(60, 12)
+      ..lineTo(60, 38)
+      ..lineTo(86, 84)
+      ..quadraticBezierTo(90, 92, 80, 92)
+      ..lineTo(20, 92)
+      ..quadraticBezierTo(10, 92, 14, 84)
+      ..lineTo(40, 38)
+      ..close();
+    c.drawPath(glass, fill(light));
+    c.save();
+    c.clipPath(glass);
+    c.drawRect(const Rect.fromLTWH(0, 60, 100, 40), fill(color));
+    c.restore();
+    c.drawRRect(rr(34, 8, 32, 8, 4), fill(deep));
+    c.drawCircle(const Offset(42, 76), 5, fill(white.withValues(alpha: 0.75)));
+    c.drawCircle(const Offset(58, 68), 3.5, fill(white.withValues(alpha: 0.6)));
+    c.drawCircle(const Offset(74, 30), 6, fill(color));
+    c.drawCircle(const Offset(84, 16), 4, fill(light));
+  }
+
+  void _physics(Canvas c) {
+    // A horseshoe magnet with a wave of field lines.
+    final arc = Rect.fromCircle(center: const Offset(42, 50), radius: 24);
+    c.drawArc(
+      arc,
+      math.pi / 2,
+      math.pi,
+      false,
+      stroke(color, 18)..strokeCap = StrokeCap.butt,
+    );
+    c.drawRRect(rr(42, 17, 22, 18, 3), fill(deep));
+    c.drawRRect(rr(42, 65, 22, 18, 3), fill(light));
+    c.drawRect(const Rect.fromLTWH(38, 17, 6, 18), fill(color));
+    c.drawRect(const Rect.fromLTWH(38, 65, 6, 18), fill(color));
+    final wave = Path()..moveTo(70, 34);
+    for (var i = 0; i < 2; i++) {
+      final y = 34.0 + i * 16;
+      wave.quadraticBezierTo(80, y + 4, 74, y + 8);
+      wave.quadraticBezierTo(68, y + 12, 78, y + 16);
+    }
+    c.drawPath(wave, stroke(color, 4));
+    c.drawCircle(const Offset(88, 24), 5, fill(light));
+    c.drawCircle(const Offset(88, 78), 4, fill(deep));
+  }
+
+  void _biology(Canvas c) {
+    // A leaf with its veins and a small cell.
+    final leaf = Path()
+      ..moveTo(16, 86)
+      ..cubicTo(10, 40, 46, 10, 88, 12)
+      ..cubicTo(90, 54, 60, 90, 16, 86)
+      ..close();
+    c.drawPath(leaf, fill(color));
+    final vein = stroke(white.withValues(alpha: 0.7), 3.5);
+    c.drawLine(const Offset(18, 84), const Offset(80, 20), vein);
+    for (final (x, y, dx, dy) in [
+      (38.0, 64.0, -4.0, -20.0),
+      (52.0, 50.0, -2.0, -22.0),
+      (38.0, 64.0, 20.0, 6.0),
+      (52.0, 50.0, 22.0, 4.0),
+    ]) {
+      c.drawLine(Offset(x, y), Offset(x + dx, y + dy), vein..strokeWidth = 2.5);
+    }
+    c.drawCircle(const Offset(80, 78), 12, fill(light));
+    c.drawCircle(const Offset(80, 78), 5, fill(deep));
+  }
+
+  void _health(Canvas c) {
+    // A heart crossed by a pulse line.
+    final heart = Path()
+      ..moveTo(50, 88)
+      ..cubicTo(14, 62, 6, 40, 16, 26)
+      ..cubicTo(26, 12, 44, 14, 50, 30)
+      ..cubicTo(56, 14, 74, 12, 84, 26)
+      ..cubicTo(94, 40, 86, 62, 50, 88)
+      ..close();
+    c.drawPath(heart, fill(color));
+    c.drawCircle(const Offset(30, 32), 6, fill(white.withValues(alpha: 0.35)));
+    final pulse = Path()
+      ..moveTo(4, 54)
+      ..lineTo(32, 54)
+      ..lineTo(40, 40)
+      ..lineTo(50, 68)
+      ..lineTo(58, 48)
+      ..lineTo(64, 54)
+      ..lineTo(96, 54);
+    c.drawPath(pulse, stroke(white, 5));
+    c.drawPath(pulse, stroke(deep, 2.5));
+  }
+
+  void _computing(Canvas c) {
+    // A monitor showing code brackets.
+    c.drawRRect(rr(8, 14, 84, 58, 8), fill(color));
+    c.drawRRect(rr(15, 21, 70, 44, 4), fill(light));
+    final code = stroke(deep, 5);
+    c.drawPath(
+      Path()
+        ..moveTo(38, 32)
+        ..lineTo(28, 43)
+        ..lineTo(38, 54),
+      code,
+    );
+    c.drawPath(
+      Path()
+        ..moveTo(62, 32)
+        ..lineTo(72, 43)
+        ..lineTo(62, 54),
+      code,
+    );
+    c.drawLine(const Offset(54, 30), const Offset(46, 56), stroke(color, 4));
+    c.drawRRect(rr(42, 72, 16, 10, 2), fill(deep));
+    c.drawRRect(rr(26, 82, 48, 7, 3.5), fill(deep));
+  }
+
+  void _commerce(Canvas c) {
+    // A shopping bag with a price tag.
+    c.drawPath(
+      Path()
+        ..moveTo(36, 30)
+        ..cubicTo(36, 8, 64, 8, 64, 30),
+      stroke(deep, 6),
+    );
+    c.drawRRect(rr(16, 28, 68, 62, 10), fill(color));
+    c.drawRRect(rr(16, 28, 68, 12, 6), fill(light));
+    c.drawCircle(const Offset(36, 34), 4, fill(deep));
+    c.drawCircle(const Offset(64, 34), 4, fill(deep));
+    final tag = Path()
+      ..moveTo(58, 56)
+      ..lineTo(84, 56)
+      ..lineTo(94, 68)
+      ..lineTo(84, 80)
+      ..lineTo(58, 80)
+      ..close();
+    c.drawPath(tag, fill(white.withValues(alpha: 0.92)));
+    c.drawCircle(const Offset(84, 68), 3.5, fill(color));
+    c.drawRRect(rr(63, 65, 14, 6, 3), fill(deep));
+  }
+
+  void _accounting(Canvas c) {
+    // A calculator beside a stack of coins.
+    c.drawRRect(rr(10, 8, 54, 84, 9), fill(color));
+    c.drawRRect(rr(18, 16, 38, 18, 4), fill(light));
+    c.drawRRect(rr(38, 22, 14, 6, 3), fill(deep));
+    for (var r = 0; r < 3; r++) {
+      for (var k = 0; k < 3; k++) {
+        c.drawRRect(
+          rr(18 + k * 13.5, 42 + r * 15, 11, 11, 3),
+          fill(white.withValues(alpha: k == 2 && r == 2 ? 0.95 : 0.55)),
+        );
+      }
+    }
+    for (var i = 0; i < 4; i++) {
+      final y = 84.0 - i * 9;
+      c.drawOval(
+        Rect.fromLTWH(66, y - 6, 28, 12),
+        fill(i.isEven ? deep : light),
+      );
+    }
+    c.drawOval(const Rect.fromLTWH(66, 51, 28, 12), fill(color));
+  }
+
+  void _business(Canvas c) {
+    // A briefcase with a rising bar chart above it.
+    for (final (x, h) in [(56.0, 14.0), (68.0, 22.0), (80.0, 32.0)]) {
+      c.drawRRect(rr(x, 40 - h, 9, h, 3), fill(x == 80 ? color : light));
+    }
+    c.drawPath(
+      Path()
+        ..moveTo(52, 24)
+        ..lineTo(66, 14)
+        ..lineTo(76, 18)
+        ..lineTo(92, 4),
+      stroke(deep, 3.5),
+    );
+    c.drawRRect(rr(30, 40, 30, 14, 6), stroke(deep, 6));
+    c.drawRRect(rr(8, 48, 84, 44, 9), fill(color));
+    c.drawRRect(rr(8, 62, 84, 5, 2), fill(deep));
+    c.drawRRect(rr(42, 58, 16, 13, 3), fill(light));
   }
 
   void _speedMath(Canvas c) {

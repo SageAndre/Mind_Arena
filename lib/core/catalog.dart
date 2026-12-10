@@ -12,6 +12,14 @@ enum ArtKind {
   english,
   geography,
   history,
+  chemistry,
+  physics,
+  biology,
+  health,
+  computing,
+  commerce,
+  accounting,
+  business,
   speedMath,
   memoryGrid,
   stoneDuel,
@@ -129,15 +137,15 @@ extension SubjectStyle on Subject {
     Subject.english => ArtKind.english,
     Subject.geography => ArtKind.geography,
     Subject.history => ArtKind.history,
-    Subject.scienceSingle ||
-    Subject.chemistry ||
-    Subject.physics ||
-    Subject.biology ||
-    Subject.socialBiology => ArtKind.science,
-    Subject.computerStudies ||
-    Subject.commerce ||
-    Subject.accounting ||
-    Subject.businessStudies => ArtKind.quiz,
+    Subject.scienceSingle => ArtKind.science,
+    Subject.chemistry => ArtKind.chemistry,
+    Subject.physics => ArtKind.physics,
+    Subject.biology => ArtKind.biology,
+    Subject.socialBiology => ArtKind.health,
+    Subject.computerStudies => ArtKind.computing,
+    Subject.commerce => ArtKind.commerce,
+    Subject.accounting => ArtKind.accounting,
+    Subject.businessStudies => ArtKind.business,
   };
 
   String get blurb => switch (this) {

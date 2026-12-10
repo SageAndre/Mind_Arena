@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/progress.dart';
@@ -201,7 +202,7 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.palette_outlined, color: t.textMuted),
+                        Icon(Icons.palette_rounded, color: t.textMuted),
                         const SizedBox(width: Space.m),
                         Text('Appearance', style: context.type.titleMedium),
                       ],
@@ -315,7 +316,11 @@ class _LevelPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$xp XP', style: context.type.titleLarge),
+                CountUp(
+                  value: xp,
+                  format: (v) => '$v XP',
+                  style: context.type.titleLarge,
+                ),
                 const SizedBox(height: 2),
                 Text(
                   '${PlayerProfile.xpPerLevel - into} XP to level ${level + 1}',
@@ -640,7 +645,10 @@ class _HistoryChart extends StatelessWidget {
                                       begin: 0,
                                       end: (score / maxScore) * chartH,
                                     ),
-                                    duration: const Duration(milliseconds: 700),
+                                    duration: Motion.duration(
+                                      context,
+                                      Motion.gentle,
+                                    ),
                                     curve: Curves.easeOutCubic,
                                     builder: (context, h, _) => Container(
                                       height: h < 4 ? 4 : h,

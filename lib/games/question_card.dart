@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -59,7 +62,12 @@ class QuestionCard extends StatelessWidget {
                   : i == selected
                   ? _OptionState.wrong
                   : _OptionState.dimmed,
-              onTap: revealed ? null : () => onSelect(i),
+              onTap: revealed
+                  ? null
+                  : () {
+                      Motion.answerTick(correct: i == question.answerIndex);
+                      onSelect(i);
+                    },
             ),
           ),
       ],
@@ -86,8 +94,51 @@ class _OptionTile extends StatefulWidget {
   State<_OptionTile> createState() => _OptionTileState();
 }
 
-class _OptionTileState extends State<_OptionTile> {
+class _OptionTileState extends State<_OptionTile>
+    with SingleTickerProviderStateMixin {
   bool _down = false;
+
+  /// Plays once when the tile is marked: a shake for a wrong choice, a
+  /// small pop for the right answer.
+  late final AnimationController _mark = AnimationController(
+    vsync: this,
+    duration: Motion.gentle,
+  );
+
+  @override
+  void didUpdateWidget(_OptionTile old) {
+    super.didUpdateWidget(old);
+    final marked =
+        widget.state == _OptionState.correct ||
+        widget.state == _OptionState.wrong;
+    if (marked && old.state != widget.state && !Motion.reduced(context)) {
+      _mark.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _mark.dispose();
+    super.dispose();
+  }
+
+  Widget _feedback(Widget child) => AnimatedBuilder(
+    animation: _mark,
+    child: child,
+    builder: (context, child) {
+      final v = _mark.value;
+      if (v == 0 || v == 1) return child!;
+      if (widget.state == _OptionState.wrong) {
+        // Three quick swings that die away.
+        final dx = math.sin(v * math.pi * 6) * 7 * (1 - v);
+        return Transform.translate(offset: Offset(dx, 0), child: child);
+      }
+      return Transform.scale(
+        scale: 1 + 0.035 * math.sin(v * math.pi),
+        child: child,
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -108,78 +159,80 @@ class _OptionTileState extends State<_OptionTile> {
       ),
       _OptionState.dimmed => (t.surface, t.border, t.surfaceAlt, t.textMuted),
     };
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 250),
-      opacity: widget.state == _OptionState.dimmed ? 0.55 : 1,
-      child: AnimatedScale(
-        duration: const Duration(milliseconds: 120),
-        scale: _down ? 0.98 : 1,
-        child: Semantics(
-          button: widget.onTap != null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: widget.onTap == null
-                ? null
-                : (_) => setState(() => _down = true),
-            onTapUp: widget.onTap == null
-                ? null
-                : (_) => setState(() => _down = false),
-            onTapCancel: () => setState(() => _down = false),
-            onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-              constraints: const BoxConstraints(minHeight: 60),
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.l,
-                vertical: 14,
-              ),
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(Radii.md),
-                border: Border.all(color: border, width: 1.5),
-              ),
-              child: Row(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: badgeBg,
-                      borderRadius: BorderRadius.circular(10),
+    return _feedback(
+      AnimatedOpacity(
+        duration: Motion.duration(context, Motion.standard),
+        opacity: widget.state == _OptionState.dimmed ? 0.55 : 1,
+        child: AnimatedScale(
+          duration: Motion.duration(context, Motion.quick),
+          scale: _down ? 0.98 : 1,
+          child: Semantics(
+            button: widget.onTap != null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: widget.onTap == null
+                  ? null
+                  : (_) => setState(() => _down = true),
+              onTapUp: widget.onTap == null
+                  ? null
+                  : (_) => setState(() => _down = false),
+              onTapCancel: () => setState(() => _down = false),
+              onTap: widget.onTap,
+              child: AnimatedContainer(
+                duration: Motion.duration(context, Motion.standard),
+                curve: Curves.easeOut,
+                constraints: const BoxConstraints(minHeight: 60),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.l,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  border: Border.all(color: border, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: Motion.duration(context, Motion.standard),
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: switch (widget.state) {
+                        _OptionState.correct => const Icon(
+                          Icons.check_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                        _OptionState.wrong => const Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                        _ => Text(
+                          widget.letter,
+                          style: context.type.titleSmall!.copyWith(
+                            color: badgeFg,
+                          ),
+                        ),
+                      },
                     ),
-                    child: switch (widget.state) {
-                      _OptionState.correct => const Icon(
-                        Icons.check_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                      _OptionState.wrong => const Icon(
-                        Icons.close_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                      _ => Text(
-                        widget.letter,
-                        style: context.type.titleSmall!.copyWith(
-                          color: badgeFg,
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Text(
+                        widget.label,
+                        style: context.type.bodyLarge!.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
                         ),
                       ),
-                    },
-                  ),
-                  const SizedBox(width: Space.m),
-                  Expanded(
-                    child: Text(
-                      widget.label,
-                      style: context.type.bodyLarge!.copyWith(
-                        fontWeight: FontWeight.w600,
-                        height: 1.35,
-                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -214,7 +267,7 @@ class ExplanationPanel extends StatelessWidget {
         : 'Not quite. The answer is "${question.answer}"';
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 350),
+      duration: Motion.duration(context, Motion.standard),
       curve: Curves.easeOutCubic,
       builder: (context, v, child) => Opacity(
         opacity: v,

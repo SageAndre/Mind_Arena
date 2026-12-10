@@ -1,5 +1,7 @@
+import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/motion.dart';
 import 'core/theme.dart';
 import 'screens/arena_screen.dart';
 import 'screens/home_screen.dart';
@@ -63,9 +65,11 @@ class _AppShellState extends State<AppShell>
     with SingleTickerProviderStateMixin {
   int _tab = 0;
 
+  // Drives the fade-through between tabs. Pages stay alive in the
+  // IndexedStack, so each keeps its scroll position.
   late final AnimationController _fade = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 260),
+    duration: Motion.standard,
     value: 1,
   );
 
@@ -91,8 +95,13 @@ class _AppShellState extends State<AppShell>
 
   void _goTo(int i) {
     if (i == _tab) return;
+    Motion.selectionTick();
     setState(() => _tab = i);
-    _fade.forward(from: 0);
+    if (Motion.reduced(context)) {
+      _fade.value = 1;
+    } else {
+      _fade.forward(from: 0);
+    }
   }
 
   @override
@@ -107,8 +116,10 @@ class _AppShellState extends State<AppShell>
       goTo: _goTo,
       child: Scaffold(
         extendBody: true,
-        body: FadeTransition(
-          opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+        body: FadeThroughTransition(
+          animation: _fade,
+          secondaryAnimation: kAlwaysDismissedAnimation,
+          fillColor: Colors.transparent,
           child: IndexedStack(index: _tab, children: _pages),
         ),
         bottomNavigationBar: ArenaNavBar(

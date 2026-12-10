@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/ui.dart';
@@ -199,7 +200,7 @@ class _MemoryGridGameState extends State<MemoryGridGame> {
               ),
               const SizedBox(height: Space.s),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
+                duration: Motion.duration(context, Motion.standard),
                 child: Text(
                   status,
                   key: ValueKey(status),
@@ -236,7 +237,10 @@ class _MemoryGridGameState extends State<MemoryGridGame> {
                             key: ValueKey('tile$i'),
                             onTap: () => _tap(i),
                             child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
+                              duration: Motion.duration(
+                                context,
+                                Motion.standard,
+                              ),
                               curve: Curves.easeOut,
                               decoration: BoxDecoration(
                                 color: _tileColor(t, i),

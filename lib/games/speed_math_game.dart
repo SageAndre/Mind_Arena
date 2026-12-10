@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/ui.dart';
@@ -130,7 +131,7 @@ class _SpeedMathGameState extends State<SpeedMathGame> {
               Row(
                 children: [
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
+                    duration: Motion.duration(context, Motion.standard),
                     transitionBuilder: (c, a) =>
                         ScaleTransition(scale: a, child: c),
                     child: Tag(
@@ -168,7 +169,7 @@ class _SpeedMathGameState extends State<SpeedMathGame> {
                   borderRadius: BorderRadius.circular(Radii.xl),
                 ),
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
+                  duration: Motion.duration(context, Motion.standard),
                   transitionBuilder: (child, a) => FadeTransition(
                     opacity: a,
                     child: SlideTransition(
@@ -237,7 +238,7 @@ class _AnswerButton extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '$value',
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: Motion.duration(context, Motion.quick),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: wrong ? t.tint(t.wrong, 1.6) : t.surface,

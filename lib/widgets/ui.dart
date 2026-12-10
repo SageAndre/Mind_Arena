@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/theme.dart';
 
 /// Centres page content and caps its width on tablets and wide screens.
@@ -21,6 +22,8 @@ class ContentWidth extends StatelessWidget {
 }
 
 /// Scrollable tab page with consistent gutters and room for the nav bar.
+/// Sections arrive with a short staggered entrance the first time the page
+/// is shown.
 class TabPage extends StatelessWidget {
   const TabPage({super.key, required this.children, this.onRefresh});
   final List<Widget> children;
@@ -35,7 +38,13 @@ class TabPage extends StatelessWidget {
         Space.page,
         kNavClearance + MediaQuery.paddingOf(context).bottom,
       ),
-      children: [for (final c in children) ContentWidth(child: c)],
+      children: [
+        for (final (i, c) in children.indexed)
+          Reveal(
+            index: i,
+            child: ContentWidth(child: c),
+          ),
+      ],
     );
     if (onRefresh == null) return list;
     return RefreshIndicator(onRefresh: onRefresh!, child: list);
@@ -170,8 +179,8 @@ class _PressableState extends State<Pressable> {
         onTap: widget.onTap,
         child: AnimatedScale(
           scale: _down ? 0.97 : 1,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
+          duration: Motion.duration(context, Motion.quick),
+          curve: Motion.ease,
           child: widget.child,
         ),
       ),
@@ -334,8 +343,8 @@ class ProgressRing extends StatelessWidget {
       dimension: size,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: (value ?? 0).clamp(0, 1)),
-        duration: const Duration(milliseconds: 900),
-        curve: Curves.easeOutCubic,
+        duration: Motion.duration(context, Motion.fill),
+        curve: Motion.ease,
         builder: (context, v, child) => CustomPaint(
           painter: _RingPainter(v, color, track, stroke),
           child: child,
@@ -401,8 +410,8 @@ class ProgressBar extends StatelessWidget {
         height: height,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: value.clamp(0, 1)),
-          duration: const Duration(milliseconds: 800),
-          curve: Curves.easeOutCubic,
+          duration: Motion.duration(context, Motion.fill),
+          curve: Motion.ease,
           builder: (context, v, _) => Stack(
             fit: StackFit.expand,
             children: [
@@ -528,7 +537,7 @@ class SegmentedTabs<T> extends StatelessWidget {
           return Stack(
             children: [
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 260),
+                duration: Motion.duration(context, Motion.standard),
                 curve: Curves.easeOutCubic,
                 left: w * index,
                 width: w,
@@ -560,7 +569,10 @@ class SegmentedTabs<T> extends StatelessWidget {
                           onTap: () => onChanged(v),
                           child: Center(
                             child: AnimatedDefaultTextStyle(
-                              duration: const Duration(milliseconds: 200),
+                              duration: Motion.duration(
+                                context,
+                                Motion.standard,
+                              ),
                               style:
                                   (compact
                                           ? context.type.titleSmall!

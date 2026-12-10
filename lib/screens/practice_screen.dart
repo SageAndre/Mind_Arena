@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/catalog.dart';
 import '../services/app_state.dart';
 import '../widgets/common.dart';
@@ -108,7 +109,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               title: _stage == _Stage.playing ? Text(s.title) : null,
             ),
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
+        duration: Motion.duration(context, Motion.standard),
         switchInCurve: Curves.easeOutCubic,
         transitionBuilder: (child, a) => FadeTransition(
           opacity: a,
@@ -135,7 +136,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 Icons.emoji_events_rounded,
                 best == null ? 'No best yet' : 'Best $best',
               ),
-              (Icons.shield_outlined, 'Practice · no ranking impact'),
+              (Icons.shield_rounded, 'Practice · no ranking impact'),
             ],
             startLabel: 'Start',
             onStart: _start,

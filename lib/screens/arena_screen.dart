@@ -118,17 +118,16 @@ class _DuelHero extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: -24,
-            top: -10,
-            child: Opacity(
-              opacity: 0.95,
-              child: const ArenaArt(
-                kind: ArtKind.liveDuel,
-                color: Brand.coral,
-                size: 150,
-                onDark: true,
-              ),
+          // Whole composition inside the card: cropping it cut the second
+          // player's circle in half.
+          const Positioned(
+            right: Space.s,
+            top: Space.s,
+            child: ArenaArt(
+              kind: ArtKind.liveDuel,
+              color: Brand.coral,
+              size: 128,
+              onDark: true,
             ),
           ),
           Padding(
@@ -375,7 +374,7 @@ class _PersonalBests extends StatelessWidget {
     if (!any) {
       return Panel(
         child: EmptyState(
-          icon: Icons.emoji_events_outlined,
+          icon: Icons.emoji_events_rounded,
           title: 'No personal bests yet',
           message: 'Play any quick game and your best score will appear here.',
           action: FilledButton(

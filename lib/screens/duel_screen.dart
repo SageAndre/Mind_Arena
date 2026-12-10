@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/models.dart';
 import '../core/catalog.dart';
 import '../core/theme.dart';
@@ -207,7 +208,7 @@ class _DuelScreenState extends State<DuelScreen> {
                 title: const Text('Live Duel'),
               ),
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
+          duration: Motion.duration(context, Motion.standard),
           child: KeyedSubtree(
             key: ValueKey(_stage),
             child: switch (_stage) {
@@ -357,7 +358,7 @@ class _DuelScreenState extends State<DuelScreen> {
                 const Tag(
                   'Simulated opponent',
                   color: Brand.coral,
-                  icon: Icons.smart_toy_outlined,
+                  icon: Icons.smart_toy_rounded,
                 ),
               ],
               const SizedBox(height: Space.xxl),
@@ -586,7 +587,7 @@ class _ScoreSide extends StatelessWidget {
           style: context.type.labelSmall!.copyWith(color: t.ink(color)),
         ),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
+          duration: Motion.duration(context, Motion.standard),
           transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
           child: Text(
             '$score',

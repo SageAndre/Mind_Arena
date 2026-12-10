@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/catalog.dart';
 import '../core/daily.dart';
 import '../core/models.dart';
@@ -123,7 +124,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                 centerTitle: true,
               ),
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 320),
+          duration: Motion.duration(context, Motion.standard),
           transitionBuilder: (child, a) =>
               FadeTransition(opacity: a, child: child),
           child: switch (_stage) {
@@ -386,7 +387,7 @@ class _RoundSteps extends StatelessWidget {
           for (var i = 0; i < count; i++) ...[
             if (i > 0) const SizedBox(width: 6),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
+              duration: Motion.duration(context, Motion.standard),
               width: i == current && completed <= i ? 28 : 10,
               height: 10,
               decoration: BoxDecoration(

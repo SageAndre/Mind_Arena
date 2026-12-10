@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/mastery.dart';
 import '../core/theme.dart';
 import '../data/exam_subjects.dart';
@@ -209,39 +210,75 @@ class _ModuleCard extends StatelessWidget {
   }
 }
 
-/// A topic and, folded away, its sub-topics.
-class _TopicTree extends StatelessWidget {
+/// A topic and, folded away, its sub-topics. The fold-out arrow sits in
+/// its own column after the practise button, so buttons line up down the
+/// whole syllabus whether or not a row folds out.
+class _TopicTree extends StatefulWidget {
   const _TopicTree({required this.topic, required this.today});
 
   final SyllabusTopic topic;
   final String today;
 
   @override
+  State<_TopicTree> createState() => _TopicTreeState();
+}
+
+class _TopicTreeState extends State<_TopicTree> {
+  // Remembered while scrolling away and back, like an ExpansionTile.
+  late bool _open =
+      PageStorage.maybeOf(context)?.readState(context, identifier: _key)
+          as bool? ??
+      false;
+
+  String get _key => 'topic-open-${widget.topic.id}';
+
+  void _toggle() {
+    Motion.selectionTick();
+    setState(() => _open = !_open);
+    PageStorage.maybeOf(context)?.writeState(context, _open, identifier: _key);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final log = AppScope.of(context).mastery;
+    final topic = widget.topic;
     final subs = childrenOf(topic.id);
     final row = TopicRow(
       topic: topic,
-      mastery: log.of(topic.id, today: today),
+      mastery: log.of(topic.id, today: widget.today),
+      inTree: true,
+      expandable: subs.isNotEmpty,
+      expanded: _open,
+      onToggle: subs.isEmpty ? null : _toggle,
     );
     if (subs.isEmpty) return row;
-    return Theme(
-      // No divider lines from the expansion tile.
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        key: PageStorageKey(topic.id),
-        tilePadding: const EdgeInsets.only(right: Space.s),
-        childrenPadding: const EdgeInsets.only(left: Space.l),
-        title: row,
-        children: [
-          for (final s in subs)
-            TopicRow(
-              topic: s,
-              mastery: log.of(s.id, today: today),
-              dense: true,
-            ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        AnimatedSize(
+          duration: Motion.duration(context, Motion.standard),
+          curve: Motion.ease,
+          alignment: Alignment.topCenter,
+          child: !_open
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(left: Space.l),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final s in subs)
+                        TopicRow(
+                          topic: s,
+                          mastery: log.of(s.id, today: widget.today),
+                          dense: true,
+                          inTree: true,
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }
@@ -256,6 +293,10 @@ class TopicRow extends StatelessWidget {
     this.dense = false,
     this.heading = false,
     this.showPath = false,
+    this.inTree = false,
+    this.expandable = false,
+    this.expanded = false,
+    this.onToggle,
   });
 
   final SyllabusTopic topic;
@@ -265,6 +306,18 @@ class TopicRow extends StatelessWidget {
 
   /// Show the module and topic above the name (used outside the tree).
   final bool showPath;
+
+  /// Part of a syllabus tree: keeps an empty arrow column so its buttons
+  /// line up with rows that fold out.
+  final bool inTree;
+
+  /// Has sub-topics that fold out; [onToggle] opens or closes them.
+  final bool expandable;
+  final bool expanded;
+  final VoidCallback? onToggle;
+
+  /// Width of each trailing column (practise, fold-out arrow).
+  static const _column = 44.0;
 
   @override
   Widget build(BuildContext context) {
@@ -340,15 +393,38 @@ class TopicRow extends StatelessWidget {
               ],
             ),
           ),
-          if (hasQuestions)
-            IconButton(
-              key: Key('practise-${topic.id}'),
-              tooltip: 'Practise ${topic.name}',
-              icon: Icon(Icons.play_circle_fill_rounded, color: t.accent),
-              onPressed: () => openTopicPractice(context, topic),
+          SizedBox(
+            width: _column,
+            child: hasQuestions
+                ? IconButton(
+                    key: Key('practise-${topic.id}'),
+                    tooltip: 'Practise ${topic.name}',
+                    icon: Icon(Icons.play_circle_fill_rounded, color: t.accent),
+                    onPressed: () => openTopicPractice(context, topic),
+                  )
+                : null,
+          ),
+          if (expandable)
+            SizedBox(
+              width: _column,
+              child: IconButton(
+                key: Key('expand-${topic.id}'),
+                tooltip: expanded ? 'Hide sub-topics' : 'Show sub-topics',
+                onPressed: onToggle,
+                icon: AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: Motion.duration(context, Motion.standard),
+                  curve: Motion.ease,
+                  child: Icon(
+                    Icons.expand_more_rounded,
+                    color: t.textMuted,
+                    semanticLabel: expanded ? 'expanded' : 'collapsed',
+                  ),
+                ),
+              ),
             )
-          else
-            const SizedBox(width: Space.xxl),
+          else if (inTree)
+            const SizedBox(width: _column),
         ],
       ),
     );

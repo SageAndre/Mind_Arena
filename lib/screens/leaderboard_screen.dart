@@ -145,7 +145,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     if (entries.isEmpty) {
       return [
         EmptyState(
-          icon: Icons.leaderboard_outlined,
+          icon: Icons.leaderboard_rounded,
           title: 'No scores yet',
           message: 'Be the first on this board.',
           action: FilledButton(

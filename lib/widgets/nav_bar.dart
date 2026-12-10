@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/theme.dart';
 
 class NavItem {
@@ -113,7 +114,7 @@ class _NavButton extends StatelessWidget {
         onTap: onTap,
         child: Center(
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
+            duration: Motion.duration(context, Motion.standard),
             curve: Curves.easeOutCubic,
             height: 46,
             padding: EdgeInsets.symmetric(horizontal: active ? 12 : 0),
@@ -128,7 +129,7 @@ class _NavButton extends StatelessWidget {
                 Icon(active ? item.activeIcon : item.icon, color: fg, size: 24),
                 Flexible(
                   child: AnimatedSize(
-                    duration: const Duration(milliseconds: 280),
+                    duration: Motion.duration(context, Motion.standard),
                     curve: Curves.easeOutCubic,
                     child: active
                         ? Padding(
