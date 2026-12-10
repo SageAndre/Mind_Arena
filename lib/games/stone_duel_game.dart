@@ -174,11 +174,15 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
             children: [
               Row(
                 children: [
-                  Text(
-                    'Round ${_round + 1} / ${widget.rounds}',
-                    style: context.type.titleSmall,
+                  Expanded(
+                    child: Text(
+                      'Round ${_round + 1} / ${widget.rounds}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleSmall,
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: Space.s),
                   Tag(
                     'Wins: $_wins',
                     color: Brand.amber,
@@ -298,13 +302,19 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
                           key: ValueKey('take$n'),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 64),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.s,
+                            ),
                             backgroundColor: Brand.amber,
                             foregroundColor: const Color(0xFF20243A),
                           ),
                           onPressed: _playerTurn && n <= _pile
                               ? () => _take(n)
                               : null,
-                          child: Text('Take $n'),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('Take $n'),
+                          ),
                         ),
                       ),
                     ],

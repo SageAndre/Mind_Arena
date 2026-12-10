@@ -244,7 +244,7 @@ extension ArenaContext on BuildContext {
   TextTheme get type => Theme.of(this).textTheme;
 }
 
-const _font = 'Manrope';
+const _font = 'Barlow';
 
 TextTheme _textTheme(ArenaTokens t) {
   TextStyle s(
@@ -260,26 +260,31 @@ TextTheme _textTheme(ArenaTokens t) {
     height: height,
     letterSpacing: spacing,
     color: color ?? t.text,
+    // Scores and counts line up in columns.
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
+  // Barlow is narrow and DIN-like: sizes run a step larger than a wide
+  // grotesk would need, weights stay at 400–700 so it reads light and
+  // precise, and capitals get open tracking.
   return TextTheme(
     // Hero numbers (scores, levels).
-    displayLarge: s(56, FontWeight.w800, height: 1.05, spacing: -1.5),
-    displayMedium: s(44, FontWeight.w800, height: 1.05, spacing: -1.2),
-    displaySmall: s(34, FontWeight.w800, height: 1.1, spacing: -0.8),
+    displayLarge: s(60, FontWeight.w700, height: 1.0, spacing: -0.5),
+    displayMedium: s(48, FontWeight.w700, height: 1.0, spacing: -0.4),
+    displaySmall: s(38, FontWeight.w700, height: 1.05, spacing: -0.3),
     // Page titles.
-    headlineMedium: s(34, FontWeight.w800, height: 1.12, spacing: -0.8),
-    headlineSmall: s(24, FontWeight.w800, height: 1.2, spacing: -0.4),
+    headlineMedium: s(36, FontWeight.w700, height: 1.1, spacing: -0.2),
+    headlineSmall: s(27, FontWeight.w700, height: 1.15),
     // Section headings and card titles.
-    titleLarge: s(21, FontWeight.w800, spacing: -0.3),
-    titleMedium: s(17, FontWeight.w800, spacing: -0.1),
-    titleSmall: s(14, FontWeight.w700),
-    bodyLarge: s(16, FontWeight.w500, height: 1.55),
-    bodyMedium: s(15, FontWeight.w500, height: 1.45),
-    bodySmall: s(13, FontWeight.w500, height: 1.4, color: t.textMuted),
-    labelLarge: s(15, FontWeight.w700),
-    // Eyebrows / overlines.
-    labelMedium: s(12, FontWeight.w800, spacing: 0.9, color: t.textMuted),
-    labelSmall: s(11, FontWeight.w700, spacing: 0.4, color: t.textMuted),
+    titleLarge: s(22, FontWeight.w600, height: 1.2),
+    titleMedium: s(18, FontWeight.w600, height: 1.25),
+    titleSmall: s(15, FontWeight.w600, height: 1.25),
+    bodyLarge: s(17, FontWeight.w400, height: 1.5),
+    bodyMedium: s(16, FontWeight.w400, height: 1.45),
+    bodySmall: s(14, FontWeight.w400, height: 1.4, color: t.textMuted),
+    labelLarge: s(16, FontWeight.w600, spacing: 0.2),
+    // Eyebrows / overlines (usually upper case).
+    labelMedium: s(13, FontWeight.w600, spacing: 1.4, color: t.textMuted),
+    labelSmall: s(12, FontWeight.w500, spacing: 0.4, color: t.textMuted),
   );
 }
 

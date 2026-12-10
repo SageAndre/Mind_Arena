@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/catalog.dart';
 import '../core/theme.dart';
+import '../data/exam_subjects.dart';
 import '../services/app_state.dart';
+import '../widgets/art.dart';
 import '../widgets/scenes.dart';
+import '../widgets/shell_scope.dart';
 import '../widgets/ui.dart';
 import 'launch.dart';
 
-/// Arena: a duel, the quick games with personal bests, and the duel record.
+/// Arena: duels, the daily competition, quick games with personal bests,
+/// subject drills and the duel record.
 class ArenaScreen extends StatelessWidget {
   const ArenaScreen({super.key});
 
@@ -19,27 +23,38 @@ class ArenaScreen extends StatelessWidget {
     final rate = p.duelsPlayed == 0
         ? null
         : (p.duelsWon / p.duelsPlayed * 100).round();
+    final drills = subjectsMineFirst(p.subjects);
     return TabPage(
       children: [
-        const PageHeader(title: 'Arena'),
+        const PageHeader(
+          title: 'Arena',
+          subtitle: 'Duel other players, or sharpen a skill in a quick game.',
+        ),
         HeroCard(
           scene: const DuelScene(),
-          title: 'Duel',
+          title: '1v1 trivia duel',
           subtitle: app.backend.simulatedDuels
               ? 'Simulated rival'
-              : '5 questions, 1 v 1',
+              : 'Live opponent',
           action: HeroButton(
             key: const Key('findMatch'),
             label: 'Find match',
             onPressed: () => openDuel(context),
           ),
+          footer: Text(
+            app.backend.simulatedDuels
+                ? '5 questions. Same questions for both players. Faster '
+                      'correct answers score more. Preview mode: opponents '
+                      'are simulated on this device until online play is '
+                      'connected.'
+                : '5 questions. Same questions for both players. Faster '
+                      'correct answers score more.',
+            style: context.type.bodySmall!.copyWith(
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
         ),
-        const SectionHeader('Games'),
-        for (final (i, g) in practiceGames.indexed) ...[
-          if (i > 0) const SizedBox(height: Space.m),
-          _GameRow(index: i, game: g, best: p.bestScores[g.id]),
-        ],
-        const SizedBox(height: Space.xl),
+        const SizedBox(height: Space.m),
         Row(
           children: [
             _RecordTile(value: '${p.duelsWon}', label: 'wins'),
@@ -52,7 +67,93 @@ class ArenaScreen extends StatelessWidget {
             ),
           ],
         ),
+        const SectionHeader('Daily competition'),
+        _DailyCompetition(played: app.playedDailyToday, score: app.todayScore),
+        const SectionHeader(
+          'Games',
+          caption: 'Each one trains a different skill',
+        ),
+        for (final (i, g) in practiceGames.indexed) ...[
+          if (i > 0) const SizedBox(height: Space.m),
+          _GameRow(index: i, game: g, best: p.bestScores[g.id]),
+        ],
+        const SectionHeader(
+          'Practice arena',
+          caption: 'Five-question subject drills, explained as you go',
+        ),
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: drills.length,
+            separatorBuilder: (_, _) => const SizedBox(width: Space.s),
+            itemBuilder: (context, i) {
+              final s = drills[i];
+              return ActionChip(
+                avatar: ArenaArt(kind: s.art, color: s.color, size: 20),
+                label: Text(s.label),
+                labelStyle: context.type.titleSmall,
+                side: BorderSide.none,
+                backgroundColor: context.arena.surface,
+                shape: const StadiumBorder(),
+                onPressed: () => openSubjectPractice(context, s),
+              );
+            },
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _DailyCompetition extends StatelessWidget {
+  const _DailyCompetition({required this.played, required this.score});
+  final bool played;
+  final int? score;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    return Panel(
+      onTap: played
+          ? () => ShellScope.maybeOf(context)?.goTo(Tabs.rankings)
+          : () => openDaily(context),
+      child: Row(
+        children: [
+          ArtDisc(kind: ArtKind.daily, color: t.accent, size: 56),
+          const SizedBox(width: Space.l),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Daily Challenge', style: context.type.titleMedium),
+                const SizedBox(height: 2),
+                Text(
+                  played
+                      ? 'You scored $score today. See how you rank.'
+                      : 'Same 3 rounds for everyone today. Only your first '
+                            'attempt counts.',
+                  style: context.type.bodySmall,
+                ),
+                const SizedBox(height: Space.s),
+                played
+                    ? Tag(
+                        'Completed',
+                        color: t.correct,
+                        icon: Icons.check_rounded,
+                      )
+                    : Tag(
+                        'Open now',
+                        color: t.accent,
+                        icon: Icons.schedule_rounded,
+                      ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: t.textMuted),
+        ],
+      ),
     );
   }
 }
@@ -67,41 +168,75 @@ class _GameRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
+    final max = game.maxScore;
+    final bestText = best == null
+        ? 'not played yet'
+        : max == null
+        ? 'best $best, no score cap'
+        : 'best $best of $max';
     return Pressable(
       key: ValueKey('game-${game.id}'),
       onTap: () => openGame(context, game),
       semanticLabel:
           '${game.title}, ${game.skill.toLowerCase()} game, '
-          '${best == null ? 'not played yet' : 'best $best'}',
+          '${game.length}, $bestText',
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.xl,
-            vertical: Space.l,
-          ),
+          padding: const EdgeInsets.all(Space.l),
           decoration: BoxDecoration(
             color: t.tile(index),
             borderRadius: BorderRadius.circular(Radii.xl),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ArtDisc(kind: game.art, color: game.color, size: 52),
+              ArtDisc(kind: game.art, color: game.color, size: 56),
               const SizedBox(width: Space.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            game.skill.toUpperCase(),
+                            style: context.type.labelSmall!.copyWith(
+                              color: t.accent,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          best == null ? 'New' : _grouped(best!),
+                          style: context.type.titleMedium!.copyWith(
+                            color: best == null ? t.accent : t.text,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        if (best != null && max != null)
+                          Text(
+                            ' / ${_grouped(max)}',
+                            style: context.type.labelSmall,
+                          ),
+                      ],
+                    ),
                     Text(game.title, style: context.type.titleMedium),
-                    Text(game.length, style: context.type.bodySmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${game.tagline} · ${game.length}',
+                      style: context.type.bodySmall,
+                    ),
+                    if (best != null && max != null) ...[
+                      const SizedBox(height: Space.s),
+                      ProgressBar(
+                        value: best! / max,
+                        color: t.accentFill,
+                        trackColor: t.isDark ? t.background : t.surface,
+                        height: 6,
+                      ),
+                    ],
                   ],
-                ),
-              ),
-              const SizedBox(width: Space.m),
-              Text(
-                best == null ? 'New' : _grouped(best!),
-                style: context.type.titleMedium!.copyWith(
-                  color: best == null ? t.accent : t.textMuted,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -144,7 +279,7 @@ class _RecordTile extends StatelessWidget {
   }
 }
 
-/// 2450 → "2 450": a thin space between thousands, as the design shows.
+/// 2450 → "2 450": a thin space between thousands.
 String _grouped(int n) {
   final s = n.toString();
   final out = StringBuffer();

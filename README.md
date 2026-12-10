@@ -7,7 +7,7 @@ wrong answer into a lesson, and study-skill notes teach how to revise and how
 to approach exam questions.
 
 **Stack:** Flutter (Dart 3.14), `material_ui`, `shared_preferences`, bundled
-Manrope font (OFL, `assets/fonts/`).
+Barlow font (OFL, `assets/fonts/`).
 **Platforms:** Android, iOS.
 
 ## Features (prototype)

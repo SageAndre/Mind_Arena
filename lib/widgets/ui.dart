@@ -498,9 +498,9 @@ class InitialsAvatar extends StatelessWidget {
         child: Text(
           _initials,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Barlow',
             color: Colors.white,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: size * (ring ? 0.30 : 0.36),
           ),
         ),

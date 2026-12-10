@@ -330,12 +330,16 @@ class HeroCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.action,
+    this.footer,
   });
 
   final Widget scene;
   final String title;
   final String subtitle;
   final Widget action;
+
+  /// Extra detail under the title row, inside the band.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -357,30 +361,39 @@ class HeroCard extends StatelessWidget {
               Space.xl,
               Space.xl,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: context.type.titleLarge!.copyWith(
-                          color: Colors.white,
-                        ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: context.type.titleLarge!.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            style: context.type.bodyMedium!.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: context.type.bodyMedium!.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: Space.m),
+                    action,
+                  ],
                 ),
-                const SizedBox(width: Space.m),
-                action,
+                if (footer != null) ...[
+                  const SizedBox(height: Space.l),
+                  footer!,
+                ],
               ],
             ),
           ),
@@ -401,8 +414,8 @@ class HeroButton extends StatelessWidget {
     style: FilledButton.styleFrom(
       backgroundColor: Colors.white,
       foregroundColor: Brand.navy,
-      minimumSize: const Size(96, 52),
-      padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
+      minimumSize: const Size(88, 52),
+      padding: const EdgeInsets.symmetric(horizontal: Space.l),
       textStyle: context.type.titleMedium,
     ),
     onPressed: onPressed,
@@ -424,7 +437,15 @@ class NextTile extends StatelessWidget {
     required this.onTap,
     this.footer,
     this.semanticLabel,
+    this.eyebrow,
+    this.compact = false,
   });
+
+  /// Small uppercase line above the title.
+  final String? eyebrow;
+
+  /// Tighter padding and a smaller disc, for horizontal strips.
+  final bool compact;
 
   /// Position among neighbouring tiles, which alternate fills.
   final int index;
@@ -445,9 +466,9 @@ class NextTile extends StatelessWidget {
     final t = context.arena;
     return Pressable(
       onTap: onTap,
-      semanticLabel: semanticLabel ?? [title, ?subtitle].join(', '),
+      semanticLabel: semanticLabel ?? [?eyebrow, title, ?subtitle].join(', '),
       child: Container(
-        padding: const EdgeInsets.all(Space.xl),
+        padding: EdgeInsets.all(compact ? Space.m : Space.xl),
         decoration: BoxDecoration(
           color: t.tile(index),
           borderRadius: BorderRadius.circular(Radii.xl),
@@ -456,9 +477,19 @@ class NextTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ArtDisc(kind: art, color: color, size: 52),
-              const SizedBox(height: Space.xl),
+              ArtDisc(kind: art, color: color, size: compact ? 44 : 52),
+              SizedBox(height: compact ? Space.s : Space.xl),
               const Spacer(),
+              if (eyebrow != null)
+                Text(
+                  eyebrow!.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.labelSmall!.copyWith(
+                    color: t.accent,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               Text(
                 title,
                 maxLines: 2,
@@ -469,7 +500,7 @@ class NextTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  maxLines: 1,
+                  maxLines: compact ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.type.bodySmall,
                 ),
@@ -481,4 +512,35 @@ class NextTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A translucent white chip for hero bands.
+class HeroChip extends StatelessWidget {
+  const HeroChip({super.key, required this.label, required this.icon});
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(100),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: Colors.white),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.type.labelSmall!.copyWith(color: Colors.white),
+          ),
+        ),
+      ],
+    ),
+  );
 }

@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/catalog.dart';
+import '../core/daily.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../data/exam_subjects.dart';
+import '../data/question_bank.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
+import '../widgets/art.dart';
 import '../widgets/scenes.dart';
 import '../widgets/ui.dart';
 import 'launch.dart';
@@ -36,40 +39,36 @@ class _LearnScreenState extends State<LearnScreen> {
     final p = app.profile;
     final searching = _query.isNotEmpty;
 
-    // The student's own syllabi; profiles without subjects get the general
-    // practice subjects instead.
+    final featured = subjectOfTheDay(
+      app.todaySeed,
+      mine: practiceSubjectsFor(p.subjects),
+    );
     final mySyllabi = [for (final id in p.subjects) ?examSubjectById(id)];
-    final minePractice = {for (final s in mySyllabi) ?s.practice};
-    final others = [
-      for (final s in Subject.values)
-        if (!minePractice.contains(s) &&
-            (mySyllabi.isNotEmpty || !Subject.general.contains(s)))
-          s,
-    ];
+    // Every practice subject, the student's own first.
+    final subjects = subjectsMineFirst(p.subjects);
     final comingSoon = [
       for (final s in mySyllabi)
-        if (s.practice == null && app.mastery.coverage(s.code).total == 0)
-          s.label,
+        if (s.practice == null) s.label,
     ];
-
-    final cards = <Widget>[
-      if (mySyllabi.isEmpty)
-        for (final s in Subject.general)
-          _PracticeCard(subject: s, best: p.bestScores[s.practiceId])
-      else
-        for (final s in mySyllabi)
-          _SyllabusCard(subject: s, coverage: app.mastery.coverage(s.code)),
+    final recentSubjects = [
+      for (final id in app.recentActivities)
+        for (final s in Subject.values)
+          if (s.activityId == id) s,
     ];
 
     return TabPage(
       children: [
-        const PageHeader(title: 'Learn'),
+        const PageHeader(
+          title: 'Learn',
+          subtitle:
+              'Untimed practice where every answer teaches you something.',
+        ),
         TextField(
           controller: _search,
           onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'Search',
+            hintText: 'Search subjects and study skills',
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: searching
                 ? IconButton(
@@ -86,36 +85,84 @@ class _LearnScreenState extends State<LearnScreen> {
         if (searching)
           ..._results(context, p)
         else ...[
-          const SectionHeader('Your subjects', top: Space.xxl),
-          _TileGrid(children: cards),
+          const SizedBox(height: Space.xl),
+          _FeaturedSubject(
+            subject: featured,
+            best: p.bestScores[featured.practiceId],
+          ),
+          if (recentSubjects.isNotEmpty) ...[
+            const SectionHeader('Recently practised'),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                for (final s in recentSubjects)
+                  ActionChip(
+                    avatar: ArenaArt(kind: s.art, color: s.color, size: 20),
+                    label: Text(s.label),
+                    labelStyle: context.type.titleSmall,
+                    side: BorderSide.none,
+                    backgroundColor: context.arena.surface,
+                    shape: const StadiumBorder(),
+                    onPressed: () => openSubjectPractice(context, s),
+                  ),
+              ],
+            ),
+          ],
+          if (mySyllabi.isNotEmpty) ...[
+            const SectionHeader(
+              'Your subjects',
+              caption:
+                  'Your score on every syllabus topic, and what to work on',
+            ),
+            _TileGrid(
+              children: [
+                for (final s in mySyllabi)
+                  _SyllabusCard(
+                    subject: s,
+                    coverage: app.mastery.coverage(s.code),
+                    weak: app.mastery.weakest([
+                      s.code,
+                    ], today: app.today).length,
+                  ),
+              ],
+            ),
+          ],
+          SectionHeader(
+            'Quizzes',
+            caption:
+                'Bars show your best quiz score out of $subjectQuizMaxScore',
+          ),
           if (comingSoon.isNotEmpty) ...[
-            const SizedBox(height: Space.m),
             Text(
               'Questions for ${_listNames(comingSoon)} are being written.',
               style: context.type.bodySmall,
             ),
+            const SizedBox(height: Space.m),
           ],
-          const SizedBox(height: Space.l),
-          _StudySkillsBar(read: p.notesRead.length, total: studyNotes.length),
-          if (others.isNotEmpty) ...[
-            const SectionHeader(
-              'More subjects',
-              caption: 'Bars show your best quiz score',
+          _TileGrid(
+            children: [
+              for (final s in subjects)
+                _PracticeCard(subject: s, best: p.bestScores[s.practiceId]),
+            ],
+          ),
+          SectionHeader(
+            'Study skills',
+            caption: 'Short guides on how to revise and sit exams',
+            trailing: Tag(
+              '${p.notesRead.length}/${studyNotes.length} read',
+              color: Brand.amber,
+              icon: Icons.menu_book_rounded,
             ),
-            _TileGrid(
-              children: [
-                for (final s in others)
-                  _PracticeCard(subject: s, best: p.bestScores[s.practiceId]),
-              ],
-            ),
-          ],
+          ),
+          _NoteList(notes: studyNotes, read: p.notesRead),
         ],
       ],
     );
   }
 
   List<Widget> _results(BuildContext context, PlayerProfile p) {
-    final subjects = Subject.values
+    final subjects = subjectsMineFirst(p.subjects)
         .where((s) => _matches(s.label) || _matches(s.blurb))
         .toList();
     final notes = studyNotes
@@ -204,44 +251,71 @@ class _TileIndex extends InheritedWidget {
   bool updateShouldNotify(_TileIndex old) => old.index != index;
 }
 
-/// One of the student's syllabus subjects: topic coverage, opening the
-/// topic list (which also starts a quick quiz).
+/// One of the student's syllabus subjects: topic coverage and topics to
+/// work on, opening the topic list (which also starts a quick quiz).
 class _SyllabusCard extends StatelessWidget {
-  const _SyllabusCard({required this.subject, required this.coverage});
+  const _SyllabusCard({
+    required this.subject,
+    required this.coverage,
+    required this.weak,
+  });
 
   final ExamSubject subject;
   final ({int practised, int total}) coverage;
+  final int weak;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
     final practice = subject.practice;
     final (:practised, :total) = coverage;
+    final detail = '$practised of $total topics';
     return NextTile(
       key: Key('syllabus-${subject.id}'),
       index: _TileIndex.of(context),
       art: practice?.art ?? ArtKind.quiz,
       color: practice?.color ?? Brand.blue,
       title: subject.label,
-      subtitle: null,
-      semanticLabel: '${subject.label}, $practised of $total topics practised',
+      subtitle: detail,
+      semanticLabel: [
+        subject.label,
+        '$detail practised',
+        if (weak > 0) '$weak to work on',
+      ].join(', '),
       onTap: total > 0
           ? () => openTopics(context, subject)
           : practice != null
           ? () => openSubjectPractice(context, practice)
           : null,
-      footer: ProgressBar(
-        value: total == 0 ? 0 : practised / total,
-        color: t.accentFill,
-        trackColor: t.isDark ? t.background : t.surface,
-        height: 10,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProgressBar(
+            value: total == 0 ? 0 : practised / total,
+            color: t.accentFill,
+            trackColor: t.isDark ? t.background : t.surface,
+            height: 10,
+          ),
+          if (weak > 0) ...[
+            const SizedBox(height: Space.s),
+            Row(
+              children: [
+                Icon(Icons.flag_rounded, size: 14, color: t.wrongInk),
+                const SizedBox(width: 4),
+                Text(
+                  '$weak to work on',
+                  style: context.type.labelSmall!.copyWith(color: t.wrongInk),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-/// A practice subject outside the student's syllabi: best quiz score,
-/// starting a quiz.
+/// A practice subject: question count and best quiz score, starting a quiz.
 class _PracticeCard extends StatelessWidget {
   const _PracticeCard({required this.subject, required this.best});
 
@@ -252,107 +326,103 @@ class _PracticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arena;
     final value = (best ?? 0) / subjectQuizMaxScore;
+    final status = best == null
+        ? 'Not started'
+        : 'Best quiz ${(value * 100).round()}%';
+    final count = '${questionsFor(subject).length} questions';
     return NextTile(
       index: _TileIndex.of(context),
       art: subject.art,
       color: subject.color,
       title: subject.label,
-      subtitle: null,
-      semanticLabel: best == null
-          ? '${subject.label}, not started'
-          : '${subject.label}, best quiz ${(value * 100).round()}%',
+      subtitle: count,
+      semanticLabel: '${subject.label}, $count, $status',
       onTap: () => openSubjectPractice(context, subject),
-      footer: ProgressBar(
-        value: value,
-        color: t.accentFill,
-        trackColor: t.isDark ? t.background : t.surface,
-        height: 10,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProgressBar(
+            value: value,
+            color: t.accentFill,
+            trackColor: t.isDark ? t.background : t.surface,
+            height: 10,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            status,
+            style: context.type.labelSmall!.copyWith(
+              color: best == null ? t.textMuted : t.text,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _StudySkillsBar extends StatelessWidget {
-  const _StudySkillsBar({required this.read, required this.total});
-  final int read;
-  final int total;
+/// Today's featured subject, on a tinted card.
+class _FeaturedSubject extends StatelessWidget {
+  const _FeaturedSubject({required this.subject, required this.best});
+  final Subject subject;
+  final int? best;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
     return Pressable(
-      key: const Key('studySkills'),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => const StudySkillsScreen()),
-      ),
-      semanticLabel: 'Study skills, $total guides, $read read',
-      child: ExcludeSemantics(
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.xxl,
-            vertical: Space.xl,
-          ),
-          decoration: BoxDecoration(
-            color: t.deep,
-            borderRadius: BorderRadius.circular(Radii.xl),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Study skills',
-                  style: context.type.titleLarge!.copyWith(color: Colors.white),
-                ),
-              ),
-              Text(
-                '$total guides',
-                style: context.type.bodyMedium!.copyWith(
-                  color: Colors.white.withValues(alpha: 0.85),
-                ),
-              ),
-            ],
-          ),
+      onTap: () => openSubjectPractice(context, subject),
+      semanticLabel: 'Subject of the day: ${subject.label}',
+      child: Container(
+        padding: const EdgeInsets.all(Space.xl),
+        decoration: BoxDecoration(
+          color: t.tileCyan,
+          borderRadius: BorderRadius.circular(Radii.xl),
         ),
-      ),
-    );
-  }
-}
-
-/// The study-skills guides, opened from Learn.
-class StudySkillsScreen extends StatelessWidget {
-  const StudySkillsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppScope.of(context).profile;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Study skills')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          Space.page,
-          Space.s,
-          Space.page,
-          Space.xxl,
-        ),
-        children: [
-          ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Short guides on how to revise and sit exams. '
-                  '${p.notesRead.length} of ${studyNotes.length} read.',
-                  style: context.type.bodyMedium!.copyWith(
-                    color: context.arena.textMuted,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'SUBJECT OF THE DAY',
+                    style: context.type.labelSmall!.copyWith(
+                      color: t.accent,
+                      letterSpacing: 1.2,
+                    ),
                   ),
-                ),
-                const SizedBox(height: Space.l),
-                _NoteList(notes: studyNotes, read: p.notesRead),
-              ],
+                  const SizedBox(height: Space.s),
+                  Text(subject.label, style: context.type.headlineSmall),
+                  const SizedBox(height: Space.xs),
+                  Text(subject.blurb, style: context.type.bodySmall),
+                  const SizedBox(height: Space.l),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: t.accent,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          best == null
+                              ? 'Start a $subjectQuizQuestions-question quiz'
+                              : 'Best $best · try to beat it',
+                          style: context.type.titleSmall!.copyWith(
+                            color: t.accent,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: Space.m),
+            ArtDisc(kind: subject.art, color: subject.color, size: 96),
+          ],
+        ),
       ),
     );
   }

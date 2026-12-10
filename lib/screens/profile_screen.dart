@@ -8,7 +8,6 @@ import '../core/theme.dart';
 import '../data/exam_subjects.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
-import '../widgets/art.dart';
 import '../widgets/scenes.dart';
 import '../widgets/ui.dart';
 import 'onboarding_screen.dart';
@@ -42,11 +41,6 @@ class ProfileScreen extends StatelessWidget {
     ),
   );
 
-  void _openBadges(BuildContext context) => Navigator.push(
-    context,
-    MaterialPageRoute<void>(builder: (_) => const BadgesScreen()),
-  );
-
   void _chooseAppearance(BuildContext context) => showModalBottomSheet<void>(
     context: context,
     builder: (_) => const _AppearanceSheet(),
@@ -58,81 +52,108 @@ class ProfileScreen extends StatelessWidget {
     final p = app.profile;
     final t = context.arena;
     final achievements = achievementsFor(p, notesTotal: studyNotes.length);
-    // Earned badges first, then the closest to being earned.
-    final shown = [...achievements]
-      ..sort((a, b) {
-        if (a.earned != b.earned) return a.earned ? -1 : 1;
-        return b.fraction.compareTo(a.fraction);
-      });
+    final earned = achievements.where((a) => a.earned).length;
+    final longest = longestStreak(p.dailyScores.keys);
+    // The student's subjects (or the general ones), plus any other subject
+    // they have already scored in.
+    final mine = practiceSubjectsFor(p.subjects);
+    final shown = mine.isEmpty ? Subject.general : mine;
+    final meterSubjects = [
+      for (final s in subjectsMineFirst(p.subjects))
+        if (shown.contains(s) || p.bestScores[s.practiceId] != null) s,
+    ];
 
     return TabPage(
       children: [
-        _Header(profile: p),
-        const SizedBox(height: Space.xl),
-        Row(
-          children: [
-            _StatTile(
-              index: 0,
-              value: '${app.currentStreak}',
-              label: 'day streak',
+        _Header(profile: p, onEdit: () => _editProfile(context)),
+        const SectionHeader('Progress', top: Space.xxl),
+        _StatGrid(
+          items: [
+            ('${app.currentStreak}', 'Day streak', 'Longest: $longest'),
+            ('${p.dailyScores.length}', 'Daily challenges', 'Completed'),
+            (
+              p.questionsAnswered == 0 ? '–' : '${(p.accuracy * 100).round()}%',
+              'Accuracy',
+              '${p.questionsCorrect} of ${p.questionsAnswered} correct',
             ),
-            const SizedBox(width: Space.m),
-            _StatTile(
-              index: 1,
-              value: p.questionsAnswered == 0
-                  ? '–'
-                  : '${(p.accuracy * 100).round()}%',
-              label: 'accuracy',
+            (
+              '${p.duelsWon}–${p.duelsPlayed - p.duelsWon}',
+              'Duel record',
+              '${p.duelsPlayed} played',
             ),
-            const SizedBox(width: Space.m),
-            _StatTile(index: 0, value: '${p.duelsWon}', label: 'duel wins'),
           ],
         ),
         SectionHeader(
           'Badges',
-          trailing: TextButton(
-            key: const Key('allBadges'),
-            onPressed: () => _openBadges(context),
-            child: Text(
-              '${achievements.where((a) => a.earned).length} of '
-              '${achievements.length}',
-            ),
+          trailing: Tag(
+            '$earned / ${achievements.length}',
+            color: Brand.amber,
+            icon: Icons.workspace_premium_rounded,
           ),
         ),
-        Pressable(
-          onTap: () => _openBadges(context),
-          semanticLabel: 'See all badges',
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+        _BadgeGrid(achievements: achievements),
+        const SectionHeader(
+          'Subject mastery',
+          caption: 'Best quiz score in each subject',
+        ),
+        Panel(
+          child: Column(
             children: [
-              for (final (i, a) in shown.take(4).indexed)
-                HexBadge(
-                  icon: a.icon,
-                  color: _badgeFills[i % _badgeFills.length],
-                  earned: a.earned,
-                  size: 68,
+              for (final (i, s) in meterSubjects.indexed) ...[
+                if (i > 0) const SizedBox(height: Space.l),
+                _MeterRow(
+                  index: i,
+                  art: s.art,
+                  color: s.color,
+                  label: s.label,
+                  value: p.bestScores[s.practiceId],
+                  max: subjectQuizMaxScore,
                 ),
+              ],
             ],
           ),
         ),
-        const SectionHeader('Last 14 days'),
+        const SectionHeader('Game records', caption: 'Personal bests'),
         Panel(
-          padding: const EdgeInsets.fromLTRB(
-            Space.xl,
-            Space.xl,
-            Space.xl,
-            Space.l,
+          child: Column(
+            children: [
+              for (final (i, g) in practiceGames.indexed) ...[
+                if (i > 0) const SizedBox(height: Space.l),
+                _MeterRow(
+                  index: i,
+                  art: g.art,
+                  color: g.color,
+                  label: '${g.title} · ${g.skill}',
+                  value: p.bestScores[g.id],
+                  max: g.maxScore,
+                ),
+              ],
+            ],
           ),
+        ),
+        const SectionHeader('Last 14 days', caption: 'Daily Challenge scores'),
+        Panel(
+          padding: const EdgeInsets.all(Space.xl),
           child: _HistoryChart(days: recentDailyHistory(p, app.now, 14)),
         ),
         const SizedBox(height: Space.xl),
-        _SettingRow(label: 'Edit profile', onTap: () => _editProfile(context)),
+        _SettingRow(
+          label: 'Edit profile',
+          detail: 'Nickname, level, school and subjects',
+          onTap: () => _editProfile(context),
+        ),
         _SettingRow(
           label: 'Appearance',
+          detail: switch (app.themeMode) {
+            ThemeMode.system => 'Follows your phone',
+            ThemeMode.light => 'Light',
+            ThemeMode.dark => 'Dark',
+          },
           onTap: () => _chooseAppearance(context),
         ),
         _SettingRow(
           label: 'Reset progress',
+          detail: 'Start again on this phone. Online scores are kept.',
           color: t.wrongInk,
           onTap: () => _confirmReset(context),
         ),
@@ -142,118 +163,209 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.profile});
+  const _Header({required this.profile, required this.onEdit});
   final PlayerProfile profile;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
     final p = profile;
     final initial = p.name.trim().isEmpty ? '?' : p.name.trim()[0];
-    final where = [
-      if (p.level != null) p.level!.label,
-      p.hasSchool ? p.school : p.region,
-    ].join(' · ');
-    return Row(
+    final into = p.xp % PlayerProfile.xpPerLevel;
+    return Column(
       children: [
-        Container(
-          width: 76,
-          height: 76,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: t.accentFill,
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            initial.toUpperCase(),
-            style: context.type.headlineMedium!.copyWith(color: Colors.white),
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: t.accentFill,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                initial.toUpperCase(),
+                style: context.type.headlineMedium!.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(width: Space.l),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.headlineSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  _IconLine(
+                    icon: Icons.school_rounded,
+                    text: p.hasSchool ? p.school : 'Independent learner',
+                  ),
+                  if (p.level != null)
+                    _IconLine(
+                      icon: Icons.menu_book_rounded,
+                      text:
+                          '${p.level!.label} · ${p.subjects.length} '
+                          '${p.subjects.length == 1 ? 'subject' : 'subjects'}',
+                    ),
+                  _IconLine(
+                    icon: Icons.place_rounded,
+                    text: '${p.region}, ${p.nation}',
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Edit profile',
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_rounded),
+            ),
+          ],
         ),
-        const SizedBox(width: Space.xl),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                p.name,
+        const SizedBox(height: Space.xl),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('Level ${p.xpLevel}', style: context.type.titleMedium),
+            const SizedBox(width: Space.s),
+            CountUp(
+              value: p.xp,
+              format: (v) => '$v XP',
+              style: context.type.bodyMedium!.copyWith(color: t.textMuted),
+            ),
+            const SizedBox(width: Space.s),
+            Expanded(
+              child: Text(
+                '${PlayerProfile.xpPerLevel - into} XP to level '
+                '${p.xpLevel + 1}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.type.headlineSmall,
+                textAlign: TextAlign.end,
+                style: context.type.labelSmall,
               ),
-              Text(
-                'Level ${p.xpLevel} · ${p.xp} XP',
-                style: context.type.bodyMedium!.copyWith(color: t.textMuted),
-              ),
-              const SizedBox(height: Space.s),
-              ProgressBar(
-                value: p.levelProgress,
-                color: t.accentFill,
-                trackColor: t.surfaceAlt,
-                height: 8,
-              ),
-              if (where.isNotEmpty) ...[
-                const SizedBox(height: Space.s),
-                Text(
-                  where,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type.labelSmall,
-                ),
-              ],
-            ],
-          ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.s),
+        ProgressBar(
+          value: p.levelProgress,
+          color: t.accentFill,
+          trackColor: t.surfaceAlt,
+          height: 10,
         ),
       ],
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.index,
-    required this.value,
-    required this.label,
-  });
+class _IconLine extends StatelessWidget {
+  const _IconLine({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
 
-  final int index;
-  final String value;
-  final String label;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Row(
+      children: [
+        Icon(icon, size: 15, color: context.arena.textMuted),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.type.bodySmall,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Two columns of tinted stat tiles on phones, four on wide screens.
+class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.items});
+
+  /// Value, label and detail line.
+  final List<(String, String, String)> items;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Semantics(
-        label: '$value $label',
-        excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: Space.l),
-          decoration: BoxDecoration(
-            color: context.arena.tile(index),
-            borderRadius: BorderRadius.circular(Radii.xl),
-          ),
-          child: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(value, style: context.type.headlineSmall),
+    final t = context.arena;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cols = c.maxWidth > 560 ? 4 : 2;
+        const gap = Space.m;
+        final w = (c.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final (i, (value, label, detail)) in items.indexed)
+              SizedBox(
+                width: w,
+                child: Semantics(
+                  label: '$label: $value. $detail',
+                  excludeSemantics: true,
+                  child: Container(
+                    padding: const EdgeInsets.all(Space.l),
+                    decoration: BoxDecoration(
+                      // Checkerboard, so neighbours always differ.
+                      color: t.tile((i ~/ cols + i % cols) % 2),
+                      borderRadius: BorderRadius.circular(Radii.xl),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(value, style: context.type.headlineSmall),
+                        ),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.titleSmall,
+                        ),
+                        Text(
+                          detail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.labelSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.type.bodySmall,
-              ),
-            ],
-          ),
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _SettingRow extends StatelessWidget {
-  const _SettingRow({required this.label, required this.onTap, this.color});
+  const _SettingRow({
+    required this.label,
+    required this.detail,
+    required this.onTap,
+    this.color,
+  });
+
   final String label;
+  final String detail;
   final VoidCallback onTap;
   final Color? color;
 
@@ -265,16 +377,23 @@ class _SettingRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(vertical: Space.m),
+          constraints: const BoxConstraints(minHeight: 64),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: t.border)),
           ),
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  label,
-                  style: context.type.titleMedium!.copyWith(color: color),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: context.type.titleMedium!.copyWith(color: color),
+                    ),
+                    Text(detail, style: context.type.bodySmall),
+                  ],
                 ),
               ),
               Icon(Icons.chevron_right_rounded, color: t.textMuted),
@@ -333,64 +452,7 @@ class _AppearanceSheet extends StatelessWidget {
   }
 }
 
-/// Every badge with its progress, and best quiz scores by subject.
-class BadgesScreen extends StatelessWidget {
-  const BadgesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppScope.of(context).profile;
-    final achievements = achievementsFor(p, notesTotal: studyNotes.length);
-    final mine = practiceSubjectsFor(p.subjects);
-    final shownSubjects = mine.isEmpty ? Subject.general : mine;
-    final meterSubjects = [
-      for (final s in subjectsMineFirst(p.subjects))
-        if (shownSubjects.contains(s) || p.bestScores[s.practiceId] != null) s,
-    ];
-    return Scaffold(
-      appBar: AppBar(title: const Text('Badges')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          Space.page,
-          Space.s,
-          Space.page,
-          Space.xxl,
-        ),
-        children: [
-          ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _BadgeGrid(achievements: achievements),
-                const SectionHeader(
-                  'Quiz bests',
-                  caption: 'Best quiz score in each subject',
-                ),
-                Panel(
-                  child: Column(
-                    children: [
-                      for (final (i, s) in meterSubjects.indexed) ...[
-                        if (i > 0) const SizedBox(height: Space.l),
-                        _MeterRow(
-                          art: s.art,
-                          color: s.color,
-                          label: s.label,
-                          value: p.bestScores[s.practiceId],
-                          max: subjectQuizMaxScore,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+/// Every badge, with progress towards the locked ones.
 class _BadgeGrid extends StatelessWidget {
   const _BadgeGrid({required this.achievements});
   final List<Achievement> achievements;
@@ -410,12 +472,11 @@ class _BadgeGrid extends StatelessWidget {
             for (final (i, a) in achievements.indexed)
               SizedBox(
                 width: w,
-                child: Semantics(
-                  label: a.earned
-                      ? '${a.title}, earned. ${a.description}'
-                      : '${a.title}, ${a.progress} of ${a.target}. '
-                            '${a.description}',
-                  excludeSemantics: true,
+                child: Tooltip(
+                  message: a.earned
+                      ? '${a.title}: ${a.description}'
+                      : '${a.description} (${a.progress}/${a.target})',
+                  triggerMode: TooltipTriggerMode.tap,
                   child: Column(
                     children: [
                       HexBadge(
@@ -438,13 +499,6 @@ class _BadgeGrid extends StatelessWidget {
                         a.earned ? 'Earned' : '${a.progress}/${a.target}',
                         style: context.type.labelSmall,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        a.description,
-                        maxLines: 3,
-                        textAlign: TextAlign.center,
-                        style: context.type.labelSmall,
-                      ),
                     ],
                   ),
                 ),
@@ -458,6 +512,7 @@ class _BadgeGrid extends StatelessWidget {
 
 class _MeterRow extends StatelessWidget {
   const _MeterRow({
+    required this.index,
     required this.art,
     required this.color,
     required this.label,
@@ -465,18 +520,28 @@ class _MeterRow extends StatelessWidget {
     required this.max,
   });
 
+  final int index;
   final ArtKind art;
   final Color color;
   final String label;
   final int? value;
-  final int max;
+
+  /// Null when the score is uncapped: no bar is drawn.
+  final int? max;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
     return Row(
       children: [
-        ArtTile(kind: art, color: color, size: 36, radius: 10),
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: t.tile(index),
+            shape: BoxShape.circle,
+          ),
+          child: ArtDisc(kind: art, color: color, size: 38),
+        ),
         const SizedBox(width: Space.m),
         Expanded(
           child: Column(
@@ -493,19 +558,32 @@ class _MeterRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    value == null ? 'Not played' : '$value / $max',
+                    value == null
+                        ? 'Not played'
+                        : max == null
+                        ? '$value'
+                        : '$value / $max',
                     style: context.type.labelSmall!.copyWith(
                       color: value == null ? t.textMuted : t.text,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              ProgressBar(
-                value: (value ?? 0) / max,
-                color: t.accentFill,
-                height: 6,
-              ),
+              if (max != null) ...[
+                const SizedBox(height: 6),
+                ProgressBar(
+                  value: (value ?? 0) / max!,
+                  color: t.accentFill,
+                  trackColor: t.surfaceAlt,
+                  height: 6,
+                ),
+              ] else if (value != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  'No score cap: keep pushing',
+                  style: context.type.labelSmall,
+                ),
+              ],
             ],
           ),
         ),
@@ -518,6 +596,8 @@ class _MeterRow extends StatelessWidget {
 class _HistoryChart extends StatelessWidget {
   const _HistoryChart({required this.days});
   final List<(DateTime, int?)> days;
+
+  static const _dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   @override
   Widget build(BuildContext context) {
@@ -540,44 +620,85 @@ class _HistoryChart extends StatelessWidget {
       label:
           'Daily Challenge scores for the last ${days.length} days. '
           'Played ${played.length} days, best ${best.$2}.',
-      child: SizedBox(
-        height: chartH,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final (d, score) in days)
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
               Expanded(
-                child: Tooltip(
-                  message: score == null
-                      ? '${d.day}/${d.month}: not played'
-                      : '${d.day}/${d.month}: $score points',
-                  triggerMode: TooltipTriggerMode.tap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(
-                        begin: 0,
-                        end: score == null ? 0 : score / maxScore * chartH,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${played.length}',
+                        style: context.type.titleLarge,
                       ),
-                      duration: Motion.duration(context, Motion.gentle),
-                      curve: Motion.ease,
-                      builder: (context, h, _) => Container(
-                        height: h < 14 ? 14 : h,
-                        decoration: BoxDecoration(
-                          color: score == null
-                              ? t.surfaceAlt
-                              : d == best.$1
-                              ? t.accentFill
-                              : const Color(0xFF6EB2FF),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                      TextSpan(
+                        text: ' of ${days.length} days played',
+                        style: context.type.bodySmall,
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
-          ],
-        ),
+              Text('Best ${best.$2}', style: context.type.titleSmall),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          SizedBox(
+            height: chartH + 22,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (d, score) in days)
+                  Expanded(
+                    child: Tooltip(
+                      message: score == null
+                          ? '${d.day}/${d.month}: not played'
+                          : '${d.day}/${d.month}: $score points',
+                      triggerMode: TooltipTriggerMode.tap,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(
+                                begin: 0,
+                                end: score == null
+                                    ? 0
+                                    : score / maxScore * chartH,
+                              ),
+                              duration: Motion.duration(context, Motion.gentle),
+                              curve: Motion.ease,
+                              builder: (context, h, _) => Container(
+                                height: h < 12 ? 12 : h,
+                                decoration: BoxDecoration(
+                                  color: score == null
+                                      ? t.surfaceAlt
+                                      : d == best.$1
+                                      ? t.accentFill
+                                      : const Color(0xFF6EB2FF),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _dayLetters[d.weekday - 1],
+                            style: context.type.labelSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

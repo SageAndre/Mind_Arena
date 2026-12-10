@@ -2,19 +2,47 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/catalog.dart';
 import '../core/daily.dart';
-import '../core/mastery.dart';
 import '../core/models.dart';
+import '../core/progress.dart';
 import '../core/theme.dart';
 import '../data/exam_subjects.dart';
-import '../data/syllabus_topic.dart';
+import '../data/study_notes.dart';
 import '../services/app_state.dart';
 import '../widgets/scenes.dart';
 import '../widgets/shell_scope.dart';
 import '../widgets/ui.dart';
 import 'launch.dart';
+import 'topics_screen.dart';
 
-/// Home: how your week is going, today's challenge, and two suggestions for
-/// what to do next.
+const _weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+const _months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String formatLongDate(DateTime d) =>
+    '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+
+/// Home: how your week is going, today's challenge, the topics to work on,
+/// suggestions, skills and progress.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -23,9 +51,19 @@ class HomeScreen extends StatelessWidget {
     final app = AppScope.of(context);
     final p = app.profile;
     final firstName = p.name.split(' ').first;
+    final recent = [
+      for (final id in app.recentActivities)
+        if (resolveActivity(id) case final r?) (id, r),
+    ];
+    final weak = app.mastery.weakest(app.subjectCodes, today: app.today);
 
     return TabPage(
       children: [
+        Text(
+          formatLongDate(app.now).toUpperCase(),
+          style: context.type.labelMedium,
+        ),
+        const SizedBox(height: Space.xs),
         Row(
           children: [
             Expanded(
@@ -52,12 +90,72 @@ class HomeScreen extends StatelessWidget {
         _DailyHero(
           played: app.playedDailyToday,
           score: app.todayScore,
-          rounds: dailyPlan(app.todaySeed).length,
+          rounds: dailyPlan(app.todaySeed),
         ),
+        // Weakest syllabus topics, from recent answers.
+        if (weak.isNotEmpty) ...[
+          const SectionHeader(
+            'Focus areas',
+            caption: 'Topics where your recent answers show room to grow',
+          ),
+          Panel(
+            key: const Key('focusAreas'),
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final (i, (topic, m)) in weak.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  _FocusRow(
+                    subject: examSubjectByCode(topic.subjectCode)?.label ?? '',
+                    child: TopicRow(topic: topic, mastery: m),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
         const SectionHeader('Next up'),
         _NextUp(app: app),
         const SizedBox(height: Space.m),
+        _NoteSuggestion(app: app),
+        const SizedBox(height: Space.m),
         const _RankAndDuel(),
+        const SectionHeader(
+          'Your skills',
+          caption: 'Based on your quiz accuracy and personal bests',
+        ),
+        _SkillsPanel(stats: skillStatsFor(p)),
+        if (recent.isNotEmpty) ...[
+          const SectionHeader('Pick up where you left off'),
+          SizedBox(
+            height: 148,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: recent.length,
+              separatorBuilder: (_, _) => const SizedBox(width: Space.m),
+              itemBuilder: (context, i) {
+                final (id, r) = recent[i];
+                return _RecentCard(
+                  index: i,
+                  activity: r,
+                  onTap: () => openActivity(context, id),
+                );
+              },
+            ),
+          ),
+        ],
+        const SectionHeader('Your progress'),
+        _ProgressStrip(
+          level: p.xpLevel,
+          levelProgress: p.levelProgress,
+          xp: p.xp,
+          streak: app.currentStreak,
+          earned: achievementsFor(
+            p,
+            notesTotal: studyNotes.length,
+          ).where((a) => a.earned).length,
+        ),
       ],
     );
   }
@@ -229,14 +327,17 @@ class _DailyHero extends StatelessWidget {
 
   final bool played;
   final int? score;
-  final int rounds;
+  final List<DailyRound> rounds;
 
   @override
   Widget build(BuildContext context) {
     return HeroCard(
       scene: const ClimbScene(),
-      title: 'Daily challenge',
-      subtitle: played ? '$score points today' : '$rounds rounds · 5 min',
+      title: played ? 'Completed today' : 'Daily challenge',
+      subtitle: played
+          ? '$score points. A new challenge unlocks tomorrow.'
+          : '${rounds.length} rounds · about 5 min · ranked against your '
+                'school, region and nation',
       action: played
           ? HeroButton(
               label: 'Ranks',
@@ -247,12 +348,22 @@ class _DailyHero extends StatelessWidget {
               label: 'Play',
               onPressed: () => openDaily(context),
             ),
+      footer: Wrap(
+        spacing: Space.s,
+        runSpacing: Space.s,
+        children: [
+          for (final r in rounds)
+            HeroChip(
+              label: r.title,
+              icon: played ? Icons.check_rounded : r.icon,
+            ),
+        ],
+      ),
     );
   }
 }
 
-/// Two suggestions: the weakest syllabus topic that has questions (or the
-/// subject of the day before there is enough data), and a game.
+/// Two suggestions: the subject of the day and a game.
 class _NextUp extends StatelessWidget {
   const _NextUp({required this.app});
   final AppState app;
@@ -260,55 +371,45 @@ class _NextUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = app.profile;
-    final weak = app.mastery
-        .weakest(app.subjectCodes, today: app.today)
-        .map((e) => e.$1)
-        .where((topic) => questionsForTopic(topic.id).isNotEmpty)
-        .firstOrNull;
     final subject = subjectOfTheDay(
       app.todaySeed,
       mine: practiceSubjectsFor(p.subjects),
     );
+    final subjectBest = p.bestScores[subject.practiceId];
     // A game not played yet, otherwise one that rotates by day.
     final game = practiceGames.firstWhere(
       (g) => !p.bestScores.containsKey(g.id),
       orElse: () => practiceGames[app.todaySeed % practiceGames.length],
     );
-
-    final Widget first = weak == null
-        ? NextTile(
-            index: 0,
-            art: subject.art,
-            color: subject.color,
-            title: subject.label,
-            subtitle: '$subjectQuizQuestions questions',
-            onTap: () => openSubjectPractice(context, subject),
-          )
-        : KeyedSubtree(
-            key: const Key('focusAreas'),
-            child: NextTile(
-              key: Key('practise-${weak.id}'),
-              index: 0,
-              art: _practice(weak)?.art ?? ArtKind.quiz,
-              color: _practice(weak)?.color ?? Brand.blue,
-              title: weak.name,
-              subtitle: examSubjectByCode(weak.subjectCode)?.name ?? '',
-              onTap: () => openTopicPractice(context, weak),
-            ),
-          );
+    final gameBest = p.bestScores[game.id];
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: first),
+          Expanded(
+            child: NextTile(
+              index: 0,
+              eyebrow: 'Subject of the day',
+              art: subject.art,
+              color: subject.color,
+              title: subject.label,
+              subtitle: subjectBest == null
+                  ? '$subjectQuizQuestions questions · learn as you go'
+                  : 'Best $subjectBest / $subjectQuizMaxScore',
+              onTap: () => openSubjectPractice(context, subject),
+            ),
+          ),
           const SizedBox(width: Space.m),
           Expanded(
             child: NextTile(
               index: 1,
+              eyebrow: '${game.skill} game',
               art: game.art,
               color: game.color,
               title: game.title,
-              subtitle: game.length,
+              subtitle: gameBest == null
+                  ? '${game.length} · not played yet'
+                  : 'Best $gameBest · beat it',
               onTap: () => openGame(context, game),
             ),
           ),
@@ -316,9 +417,71 @@ class _NextUp extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Subject? _practice(SyllabusTopic topic) =>
-      examSubjectByCode(topic.subjectCode)?.practice;
+/// The next study-skills guide to read.
+class _NoteSuggestion extends StatelessWidget {
+  const _NoteSuggestion({required this.app});
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final p = app.profile;
+    final note = studyNotes.firstWhere(
+      (n) => !p.notesRead.contains(n.id),
+      orElse: () => studyNotes[app.todaySeed % studyNotes.length],
+    );
+    final read = p.notesRead.contains(note.id);
+    final detail = read
+        ? 'Read · ${note.minutes} min refresher'
+        : '${note.minutes} min read';
+    return Pressable(
+      onTap: () => openNote(context, note),
+      semanticLabel: 'Study skills: ${note.title}, $detail',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.all(Space.l),
+          decoration: BoxDecoration(
+            color: t.tile(0),
+            borderRadius: BorderRadius.circular(Radii.xl),
+          ),
+          child: Row(
+            children: [
+              const ArtDisc(
+                kind: ArtKind.studySkills,
+                color: Brand.amber,
+                size: 52,
+              ),
+              const SizedBox(width: Space.l),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'STUDY SKILLS',
+                      style: context.type.labelSmall!.copyWith(
+                        color: t.accent,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    Text(
+                      note.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleMedium,
+                    ),
+                    Text(detail, style: context.type.bodySmall),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: t.textMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The player's place on their weekly board, beside a quick duel.
@@ -453,4 +616,214 @@ class _SmallTile extends StatelessWidget {
     ),
     child: child,
   );
+}
+
+class _FocusRow extends StatelessWidget {
+  const _FocusRow({required this.subject, required this.child});
+
+  final String subject;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
+          child: Text(
+            subject.toUpperCase(),
+            style: context.type.labelSmall!.copyWith(letterSpacing: 0.8),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _SkillsPanel extends StatelessWidget {
+  const _SkillsPanel({required this.stats});
+  final List<SkillStat> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    return Panel(
+      padding: const EdgeInsets.symmetric(
+        vertical: Space.xl,
+        horizontal: Space.s,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final s in stats)
+            Expanded(
+              child: Semantics(
+                label:
+                    '${s.label}: ${s.value ?? 'no data yet'}, from ${s.source}',
+                excludeSemantics: true,
+                child: Column(
+                  children: [
+                    ProgressRing(
+                      value: s.fraction,
+                      color: s.color,
+                      size: 60,
+                      stroke: 6,
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            s.value ?? '–',
+                            style: context.type.titleSmall!.copyWith(
+                              color: s.value == null ? t.textMuted : t.text,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Space.s),
+                    Text(
+                      s.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleSmall,
+                    ),
+                    Text(
+                      s.value == null ? 'Not played' : s.source,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: context.type.labelSmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentCard extends StatelessWidget {
+  const _RecentCard({
+    required this.index,
+    required this.activity,
+    required this.onTap,
+  });
+
+  final int index;
+  final ResolvedActivity activity;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 156,
+      child: NextTile(
+        index: index,
+        art: activity.art,
+        color: activity.color,
+        title: activity.title,
+        subtitle: activity.kind,
+        compact: true,
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _ProgressStrip extends StatelessWidget {
+  const _ProgressStrip({
+    required this.level,
+    required this.levelProgress,
+    required this.xp,
+    required this.streak,
+    required this.earned,
+  });
+
+  final int level;
+  final double levelProgress;
+  final int xp;
+  final int streak;
+  final int earned;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final toNext = PlayerProfile.xpPerLevel - xp % PlayerProfile.xpPerLevel;
+    return Panel(
+      onTap: () => ShellScope.maybeOf(context)?.goTo(Tabs.profile),
+      child: Row(
+        children: [
+          ProgressRing(
+            value: levelProgress,
+            color: t.accentFill,
+            size: 56,
+            stroke: 6,
+            child: Text('$level', style: context.type.titleMedium),
+          ),
+          const SizedBox(width: Space.l),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Level $level', style: context.type.titleMedium),
+                Text(
+                  '$toNext XP to level ${level + 1}',
+                  style: context.type.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          _MiniStat(
+            icon: Icons.local_fire_department_rounded,
+            color: const Color(0xFFF59E0B),
+            value: '$streak',
+            label: 'streak',
+          ),
+          const SizedBox(width: Space.l),
+          _MiniStat(
+            icon: Icons.workspace_premium_rounded,
+            color: Brand.amber,
+            value: '$earned',
+            label: 'badges',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: context.arena.ink(color)),
+            const SizedBox(width: 2),
+            Text(value, style: context.type.titleMedium),
+          ],
+        ),
+        Text(label, style: context.type.labelSmall),
+      ],
+    );
+  }
 }

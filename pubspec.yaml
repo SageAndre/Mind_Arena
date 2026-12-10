@@ -23,18 +23,18 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Manrope (SIL Open Font License 1.1, see assets/fonts/OFL.txt). Bundled so
+  # Barlow (SIL Open Font License 1.1, see assets/fonts/OFL.txt). Bundled so
   # typography is identical offline and on every device.
   fonts:
-    - family: Manrope
+    - family: Barlow
       fonts:
-        - asset: assets/fonts/Manrope-400.ttf
+        - asset: assets/fonts/Barlow-400.ttf
           weight: 400
-        - asset: assets/fonts/Manrope-500.ttf
+        - asset: assets/fonts/Barlow-500.ttf
           weight: 500
-        - asset: assets/fonts/Manrope-600.ttf
+        - asset: assets/fonts/Barlow-600.ttf
           weight: 600
-        - asset: assets/fonts/Manrope-700.ttf
+        - asset: assets/fonts/Barlow-700.ttf
           weight: 700
-        - asset: assets/fonts/Manrope-800.ttf
+        - asset: assets/fonts/Barlow-800.ttf
           weight: 800
