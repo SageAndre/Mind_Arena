@@ -40,7 +40,7 @@ class PracticeScreen extends StatefulWidget {
   });
 
   final ActivitySpec spec;
-  final Widget Function(GameFinished onFinished, void Function(bool)? onAnswer)
+  final Widget Function(GameFinished onFinished, AnswerRecorded? onAnswer)
   builder;
   final bool countsAnswers;
 
@@ -145,7 +145,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
             child: widget.builder(
               _finish,
               widget.countsAnswers
-                  ? (c) => AppScope.read(context).recordAnswer(correct: c)
+                  ? (q, c) => AppScope.read(context).recordAnswer(q, correct: c)
                   : null,
             ),
           ),

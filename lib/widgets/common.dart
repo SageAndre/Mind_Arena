@@ -29,6 +29,9 @@ class GameResult {
 
 typedef GameFinished = void Function(GameResult result);
 
+/// Called after each quiz answer, so it can count towards topic mastery.
+typedef AnswerRecorded = void Function(Question question, bool correct);
+
 /// Compact live score shown in game headers.
 class ScoreChip extends StatelessWidget {
   const ScoreChip({

@@ -120,7 +120,7 @@ class _DuelScreenState extends State<DuelScreen> {
     final correct = choice == q.answerIndex;
     _myMs = _watch.elapsedMilliseconds;
     _conn!.sendAnswer(_q, correct: correct, elapsedMs: _myMs);
-    _app.recordAnswer(correct: correct);
+    _app.recordAnswer(q, correct: correct);
     if (correct) {
       _myCorrect++;
     } else {

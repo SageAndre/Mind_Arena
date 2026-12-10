@@ -15,7 +15,11 @@
 --   * A student's server history is never deleted by the app, so resetting
 --     progress on the phone can't be used to replay a Daily Challenge.
 --   * Schools are the BEC examination centres (the centres table below);
---     subjects are the BGCSE subjects. Both are read-only to the app.
+--     subjects are the BGCSE and BSSE subjects, topics their syllabus
+--     topics, and questions the practice questions. All four are read-only
+--     to the app.
+--   * After this file, run supabase/topics.sql to load the topics, then
+--     supabase/questions.sql to load the questions.
 --   * Nobody can list the players table. Boards are read through the
 --     leaderboard() function, which returns names, schools, regions and
 --     scores only (no ids), capped at 200 rows.
@@ -207,13 +211,24 @@ on conflict (code) do update set
   region = excluded.region,
   type = excluded.type;
 
--- BGCSE subjects, in display order. Question content is linked to these ids
--- as it is written.
+-- Subjects examined by the BEC, in display order. The BEC is running the
+-- BGCSE and the new BSSE side by side, so each subject has its curriculum
+-- and syllabus code ("Accounting" exists in both). Ids are stored in player
+-- profiles and never change; topics link to subjects by code.
 create table if not exists public.subjects (
   id text primary key check (id ~ '^[a-z_]+$'),
-  name text not null unique,
+  name text not null,
   sort_order integer not null
 );
+
+alter table public.subjects drop constraint if exists subjects_name_key;
+alter table public.subjects
+  add column if not exists code text check (code ~ '^[0-9]{4}$');
+alter table public.subjects
+  add column if not exists curriculum text check (curriculum in ('bgcse', 'bsse'));
+create unique index if not exists subjects_code_key on public.subjects (code);
+create unique index if not exists subjects_name_curriculum_key
+  on public.subjects (name, curriculum);
 
 alter table public.subjects enable row level security;
 drop policy if exists "subjects: anyone can read" on public.subjects;
@@ -221,40 +236,141 @@ create policy "subjects: anyone can read" on public.subjects
   for select to anon, authenticated
   using (true);
 
-insert into public.subjects (id, name, sort_order) values
-  ('mathematics', 'Mathematics', 1),
-  ('english', 'English', 2),
-  ('setswana', 'Setswana', 3),
-  ('science_single', 'Science Single Award', 4),
-  ('science_double', 'Science Double Award', 5),
-  ('chemistry', 'Chemistry', 6),
-  ('physics', 'Physics', 7),
-  ('biology', 'Biology', 8),
-  ('human_social_biology', 'Human & Social Biology', 9),
-  ('history', 'History', 10),
-  ('geography', 'Geography', 11),
-  ('social_studies', 'Social Studies', 12),
-  ('hospitality_tourism', 'Hospitality & Tourism Studies', 13),
-  ('animal_production', 'Animal Production', 14),
-  ('field_crop_production', 'Field Crop Production', 15),
-  ('horticulture', 'Horticulture', 16),
-  ('development_studies', 'Development Studies', 17),
-  ('literature_english', 'Literature in English', 18),
-  ('religious_education', 'Religious Education', 19),
-  ('design_technology', 'Design & Technology', 20),
-  ('computer_studies', 'Computer Studies', 21),
-  ('commerce', 'Commerce', 22),
-  ('agriculture', 'Agriculture', 23),
-  ('food_nutrition', 'Food & Nutrition', 24),
-  ('fashion_fabric', 'Fashion & Fabric', 25),
-  ('home_management', 'Home Management', 26),
-  ('accounting', 'Accounting', 27),
-  ('business_studies', 'Business Studies', 28),
-  ('physical_education', 'Physical Education', 29),
-  ('music', 'Music', 30)
+insert into public.subjects (id, name, code, curriculum, sort_order) values
+  ('mathematics', 'Mathematics', '0563', 'bgcse', 1),
+  ('english', 'English Language', '0561', 'bgcse', 2),
+  ('setswana', 'Setswana', '0562', 'bgcse', 3),
+  ('science_single', 'Science Single Award', '0568', 'bgcse', 4),
+  ('science_double', 'Science Double Award', '0569', 'bgcse', 5),
+  ('chemistry', 'Chemistry', '0570', 'bgcse', 6),
+  ('physics', 'Physics', '0571', 'bgcse', 7),
+  ('biology', 'Biology', '0572', 'bgcse', 8),
+  ('human_social_biology', 'Human & Social Biology', '0573', 'bgcse', 9),
+  ('history', 'History', '0583', 'bgcse', 10),
+  ('geography', 'Geography', '0584', 'bgcse', 11),
+  ('social_studies', 'Social Studies', '0585', 'bgcse', 12),
+  ('development_studies', 'Development Studies', '0586', 'bgcse', 13),
+  ('literature_english', 'Literature in English', '0587', 'bgcse', 14),
+  ('religious_education', 'Religious Education', '0588', 'bgcse', 15),
+  ('design_technology', 'Design & Technology', '0595', 'bgcse', 16),
+  ('computer_studies', 'Computer Studies', '0597', 'bgcse', 17),
+  ('commerce', 'Commerce', '0598', 'bgcse', 18),
+  ('agriculture', 'Agriculture', '0599', 'bgcse', 19),
+  ('food_nutrition', 'Food & Nutrition', '0611', 'bgcse', 20),
+  ('fashion_fabric', 'Fashion & Fabrics', '0612', 'bgcse', 21),
+  ('home_management', 'Home Management', '0613', 'bgcse', 22),
+  ('accounting', 'Accounting', '0614', 'bgcse', 23),
+  ('business_studies', 'Business Studies', '0615', 'bgcse', 24),
+  ('physical_education', 'Physical Education', '0616', 'bgcse', 25),
+  ('music', 'Music', '0617', 'bgcse', 26),
+  ('english_bsse', 'English Language', '1234', 'bsse', 27),
+  ('hospitality_tourism', 'Hospitality & Tourism Studies', '1254', 'bsse', 28),
+  ('animal_production', 'Animal Production', '1255', 'bsse', 29),
+  ('field_crop_production', 'Field Crop Production', '1256', 'bsse', 30),
+  ('horticulture', 'Horticulture', '1257', 'bsse', 31),
+  ('food_studies', 'Food Studies', '1262', 'bsse', 32),
+  ('textiles_clothing_design', 'Textiles and Clothing Design', '1263', 'bsse', 33),
+  ('innovative_design_aesthetics', 'Innovative Design Aesthetics', '1264', 'bsse', 34),
+  ('entrepreneurship', 'Entrepreneurship', '1441', 'bsse', 35),
+  ('accounting_bsse', 'Accounting', '1442', 'bsse', 36),
+  ('economics', 'Economics', '1443', 'bsse', 37),
+  ('agricultural_science', 'Agricultural Science', '1517', 'bsse', 38)
 on conflict (id) do update set
   name = excluded.name,
+  code = excluded.code,
+  curriculum = excluded.curriculum,
   sort_order = excluded.sort_order;
+
+-- Syllabus topics: a tree of modules (depth 1), topics (2) and sub-topics
+-- (3) per subject code. The rows are in supabase/topics.sql, generated from
+-- supabase/seed/topics.csv by tool/gen_topics.py; run that file after this
+-- one. choose = n means students study only n of a node's children (History
+-- "choose either"); strand groups English topics by skill.
+create table if not exists public.topics (
+  id text primary key,
+  subject_code text not null references public.subjects (code),
+  parent_id text references public.topics (id),
+  depth smallint not null check (depth between 1 and 3),
+  number text,
+  name text not null check (char_length(name) between 1 and 200),
+  choose smallint check (choose >= 1),
+  strand text
+    check (strand in ('listening', 'speaking', 'reading', 'writing', 'language')),
+  sort_order integer not null
+);
+create index if not exists topics_subject_idx
+  on public.topics (subject_code, sort_order);
+
+alter table public.topics enable row level security;
+drop policy if exists "topics: anyone can read" on public.topics;
+create policy "topics: anyone can read" on public.topics
+  for select to anon, authenticated
+  using (true);
+revoke insert, update, delete on public.topics from anon, authenticated;
+
+-- Practice questions. The app ships with a copy and downloads the rows
+-- changed since its last sync, so a corrected question reaches students
+-- without an app release. The rows are in supabase/questions.sql, generated
+-- from the app's question bank (see tool/gen_questions.py); run that file
+-- after this one. Retire a question with active = false rather than
+-- deleting it, so phones that already have it learn that it is gone.
+-- subject is the app's subject name (lib/core/models.dart, `Subject`);
+-- topics are topic ids. Known limit: anyone can read the answers, as anyone
+-- can in the app; server-marked quizzes would hide them.
+create table if not exists public.questions (
+  id text primary key check (id ~ '^[A-Za-z0-9_-]{1,40}$'),
+  subject text not null check (subject in (
+    'math', 'science', 'english', 'geography', 'history', 'scienceSingle',
+    'chemistry', 'physics', 'biology', 'socialBiology', 'computerStudies',
+    'commerce', 'accounting', 'businessStudies'
+  )),
+  topics text[] not null default '{}',
+  prompt text not null check (char_length(btrim(prompt)) between 1 and 1000),
+  options text[] not null check (cardinality(options) = 4),
+  answer_index smallint not null check (answer_index between 0 and 3),
+  explanation text not null
+    check (char_length(btrim(explanation)) between 1 and 2000),
+  tip text not null default '',
+  difficulty text check (difficulty in ('easy', 'medium', 'hard')),
+  active boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+create index if not exists questions_updated_at_idx
+  on public.questions (updated_at, id);
+
+-- updated_at moves only when a question really changes, so re-running
+-- questions.sql does not make every phone download everything again.
+create or replace function public.questions_touch()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op = 'UPDATE' and (
+    new.subject, new.topics, new.prompt, new.options, new.answer_index,
+    new.explanation, new.tip, new.difficulty, new.active
+  ) is not distinct from (
+    old.subject, old.topics, old.prompt, old.options, old.answer_index,
+    old.explanation, old.tip, old.difficulty, old.active
+  ) then
+    new.updated_at := old.updated_at;
+  else
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists questions_touch on public.questions;
+create trigger questions_touch
+  before insert or update on public.questions
+  for each row execute function public.questions_touch();
+
+alter table public.questions enable row level security;
+drop policy if exists "questions: anyone can read" on public.questions;
+create policy "questions: anyone can read" on public.questions
+  for select to anon, authenticated
+  using (true);
+revoke insert, update, delete on public.questions from anon, authenticated;
 
 -- Players registered at a BEC centre carry its code, so school boards match
 -- on the code rather than on spelling.
@@ -438,7 +554,10 @@ begin
     v_max := 1050; v_min_ms := 10000;
   elsif p_kind = 'practice' and p_activity_id in (
     'learn_math', 'learn_science', 'learn_english', 'learn_geography',
-    'learn_history'
+    'learn_history', 'learn_scienceSingle', 'learn_chemistry',
+    'learn_physics', 'learn_biology', 'learn_socialBiology',
+    'learn_computerStudies', 'learn_commerce', 'learn_accounting',
+    'learn_businessStudies'
   ) then
     v_max := 500; v_min_ms := 8000;
   elsif p_kind = 'note' and p_activity_id like 'note:%' then

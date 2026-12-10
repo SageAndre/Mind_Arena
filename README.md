@@ -76,7 +76,32 @@ Online features go through the `ArenaBackend` interface in
   secret/service_role key). Each device signs in anonymously.
 - **Database setup.** Paste `supabase/schema.sql` into the Supabase SQL
   Editor and run it, and turn on *Authentication > Sign In / Providers >
-  Allow anonymous sign-ins*. The file is safe to re-run.
+  Allow anonymous sign-ins*. Then run `supabase/topics.sql` the same way to
+  load the syllabus topics, and `supabase/questions.sql` to load the
+  questions. All three files are safe to re-run.
+- **Subjects and topics.** `lib/data/exam_subjects.dart` lists the BGCSE and
+  BSSE subjects with their BEC codes. Syllabus topics live in
+  `supabase/seed/topics.csv`; after editing it, run
+  `python tool/gen_topics.py` to regenerate `supabase/topics.sql` and
+  `lib/data/syllabus_topics.dart`. Questions list the topics they test in
+  `topics`.
+- **Questions.** Syllabus questions live in `supabase/seed/questions.csv`
+  (one row each, placed by module, topic and sub-topic as in topics.csv).
+  After editing it, run `python tool/gen_questions.py`. It stops on any row
+  that is not on a single syllabus topic, has a repeated option, or has a
+  bad answer letter; otherwise it regenerates `lib/data/bec_questions.dart`
+  (the copy built into the app) and `supabase/questions.sql`.
+- **Publishing a question fix without an app release.** Run the new
+  `supabase/questions.sql` in the SQL Editor. Phones download the changed
+  rows on their next sync (app start or sign-up) and keep them for offline
+  use. Questions removed from the CSV are retired (`active = false`), and
+  phones drop them. Edit the CSV rather than the table: the next
+  `questions.sql` run replaces edits made in the dashboard. The next app
+  release picks up the same changes in its built-in copy.
+  Each syllabus code with questions needs a `Subject` in
+  `lib/core/models.dart`, and its `learn_<name>` id in the scoring function
+  in `schema.sql`. The Daily Challenge and duels only draw from
+  `Subject.general`, so everyone gets a fair, shared set.
 - **Schools are BEC examination centres.** Registration picks from
   `lib/data/bec_centres.dart`; the same list is seeded into the `centres`
   table, along with the BGCSE `subjects`. The profile still stores the

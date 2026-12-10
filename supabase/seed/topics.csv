@@ -1,0 +1,994 @@
+Code,Subject,Module / section,Topic,Sub-topic
+0561,English Language,Listening,Active listening,
+0561,English Language,Listening,Comprehension,
+0561,English Language,Listening,Identifying gist,
+0561,English Language,Listening,Evaluation,
+0561,English Language,Listening,Social interaction,
+0561,English Language,Listening,Discussion and debate,
+0561,English Language,Speaking,Communication,
+0561,English Language,Speaking,"Articulation, intonation and stress",
+0561,English Language,Speaking,Vocabulary,
+0561,English Language,Speaking,Awareness of audience,
+0561,English Language,Speaking,Relevancy,
+0561,English Language,Speaking,Presentation,
+0561,English Language,Speaking,Discussion and debate,
+0561,English Language,Speaking,Negotiation,
+0561,English Language,Speaking,Grammar and usage,
+0561,English Language,Reading,Instructions and directions,
+0561,English Language,Reading,Comprehension,
+0561,English Language,Reading,Extensive reading,
+0561,English Language,Reading,Critical reading,
+0561,English Language,Reading,Flexible reading speeds,
+0561,English Language,Reading,Reference,
+0561,English Language,Reading,Language registers,
+0561,English Language,Writing,Spelling and punctuation,
+0561,English Language,Writing,Grammar and usage,
+0561,English Language,Writing,Cohesion and coherence,
+0561,English Language,Writing,Vocabulary,
+0561,English Language,Writing,Style,
+0561,English Language,Writing,Clarity and conciseness,
+0561,English Language,Writing,Writing for specific purposes,
+0562,Setswana,Writing,Essay / Creative writing,Essay
+0562,Setswana,Writing,Essay / Creative writing,Creative writing
+0562,Setswana,Writing,"Orthography, Register and Punctuation",Orthography
+0562,Setswana,Writing,"Orthography, Register and Punctuation",Register
+0562,Setswana,Writing,"Orthography, Register and Punctuation",Punctuation
+0562,Setswana,Writing,Structure,
+0562,Setswana,Writing,Speech Writing,
+0562,Setswana,Reading,Syntax and Semantics,Syntax
+0562,Setswana,Reading,Syntax and Semantics,Semantics
+0562,Setswana,Reading,Coherence Indicators,
+0562,Setswana,Reading,Reading Between the Lines,
+0562,Setswana,Reading,Translation,
+0562,Setswana,Literature,Literary Appreciation,
+0562,Setswana,Literature,Pastiche,
+0563,Mathematics,1 Number,1.1 Numbers and operations,Types of numbers
+0563,Mathematics,1 Number,1.1 Numbers and operations,The four operations
+0563,Mathematics,1 Number,1.1 Numbers and operations,Calculator
+0563,Mathematics,1 Number,1.1 Numbers and operations,Sequences
+0563,Mathematics,1 Number,1.1 Numbers and operations,Approximation and estimation
+0563,Mathematics,1 Number,1.1 Numbers and operations,Fractions
+0563,Mathematics,1 Number,1.1 Numbers and operations,Directed numbers
+0563,Mathematics,1 Number,1.1 Numbers and operations,Indices
+0563,Mathematics,1 Number,1.1 Numbers and operations,Applications
+0563,Mathematics,2 Measure,2.1 Mensuration,Perimeter
+0563,Mathematics,2 Measure,2.1 Mensuration,Area
+0563,Mathematics,2 Measure,2.1 Mensuration,Volume
+0563,Mathematics,2 Measure,2.1 Mensuration,Mass
+0563,Mathematics,2 Measure,2.1 Mensuration,Density
+0563,Mathematics,2 Measure,2.1 Mensuration,Time
+0563,Mathematics,2 Measure,2.2 Estimates,
+0563,Mathematics,2 Measure,2.3 Graphs,Travel graphs
+0563,Mathematics,3 Algebra,3.1 Formulae,Subject of the formula
+0563,Mathematics,3 Algebra,3.1 Formulae,Substitution
+0563,Mathematics,3 Algebra,3.2 Expressions,
+0563,Mathematics,3 Algebra,3.3 Equations and inequalities,Equations
+0563,Mathematics,3 Algebra,3.3 Equations and inequalities,Inequalities
+0563,Mathematics,3 Algebra,3.4 Functions,
+0563,Mathematics,3 Algebra,3.5 Graphs in practical situations,
+0563,Mathematics,4 Geometry,4.1 Geometrical terms and relationships,
+0563,Mathematics,4 Geometry,4.2 Circles,Angle properties of circles
+0563,Mathematics,4 Geometry,4.3 Symmetry,Reflectional symmetry
+0563,Mathematics,4 Geometry,4.3 Symmetry,Rotational symmetry
+0563,Mathematics,4 Geometry,4.3 Symmetry,Symmetry properties of polygons
+0563,Mathematics,4 Geometry,4.4 Trigonometry,Pythagorean theorem
+0563,Mathematics,4 Geometry,4.4 Trigonometry,Trigonometric ratios and acute angles
+0563,Mathematics,4 Geometry,4.4 Trigonometry,Bearings
+0563,Mathematics,4 Geometry,4.4 Trigonometry,Sine and cosine rules
+0563,Mathematics,4 Geometry,4.5 Co-ordinate geometry,Distances
+0563,Mathematics,4 Geometry,4.5 Co-ordinate geometry,Midpoint of a line segment
+0563,Mathematics,4 Geometry,4.6 Constructions and loci in 2-D,Geometrical constructions
+0563,Mathematics,4 Geometry,4.6 Constructions and loci in 2-D,Loci in 2-D
+0563,Mathematics,4 Geometry,4.7 Transformations,Rotation
+0563,Mathematics,4 Geometry,4.7 Transformations,Reflection
+0563,Mathematics,4 Geometry,4.7 Transformations,Translation
+0563,Mathematics,4 Geometry,4.7 Transformations,Enlargement
+0563,Mathematics,4 Geometry,4.8 Vectors,
+0563,Mathematics,5 Statistics and Probability,5.1 Statistics,Representation of data
+0563,Mathematics,5 Statistics and Probability,5.1 Statistics,Measures of central tendency
+0563,Mathematics,5 Statistics and Probability,5.1 Statistics,Dispersion
+0563,Mathematics,5 Statistics and Probability,5.1 Statistics,Scatter diagrams
+0563,Mathematics,5 Statistics and Probability,5.2 Probability,Simple probability
+0563,Mathematics,5 Statistics and Probability,5.2 Probability,Mutually exclusive and independent events
+0568,Science Single Award,Experimental / Investigation Skills,Experimental / Investigation Skills,
+0568,Science Single Award,Physics,1.0 General Physics,Length and Time
+0568,Science Single Award,Physics,1.0 General Physics,Motion
+0568,Science Single Award,Physics,1.0 General Physics,Mass and Weight
+0568,Science Single Award,Physics,1.0 General Physics,Forces
+0568,Science Single Award,Physics,1.0 General Physics,"Energy, Work and Power"
+0568,Science Single Award,Physics,2.0 Thermal Physics,Thermal expansion of matter
+0568,Science Single Award,Physics,2.0 Thermal Physics,Measurement of temperature
+0568,Science Single Award,Physics,2.0 Thermal Physics,Transfer of thermal energy
+0568,Science Single Award,Physics,"3.0 Waves, including Light and Sound",General wave properties
+0568,Science Single Award,Physics,"3.0 Waves, including Light and Sound",Light
+0568,Science Single Award,Physics,"3.0 Waves, including Light and Sound",Electromagnetic spectrum
+0568,Science Single Award,Physics,"3.0 Waves, including Light and Sound",Sound
+0568,Science Single Award,Physics,4.0 Electricity and Magnetism,Magnetism
+0568,Science Single Award,Physics,4.0 Electricity and Magnetism,Electricity
+0568,Science Single Award,Physics,4.0 Electricity and Magnetism,Practical electric circuitry
+0568,Science Single Award,Physics,5.0 Atomic Physics,Radioactivity
+0568,Science Single Award,Chemistry,6.0 Matter,Particulate nature of matter
+0568,Science Single Award,Chemistry,6.0 Matter,Atomic structure
+0568,Science Single Award,Chemistry,6.0 Matter,Periodic Table
+0568,Science Single Award,Chemistry,6.0 Matter,Chemical bonding
+0568,Science Single Award,Chemistry,7.0 Chemical Reactions,Rate of reaction
+0568,Science Single Award,Chemistry,7.0 Chemical Reactions,Redox reactions
+0568,Science Single Award,Chemistry,7.0 Chemical Reactions,"Acids, bases and salts"
+0568,Science Single Award,Chemistry,8.0 Stoichiometry,Chemical formulae and equations
+0568,Science Single Award,Chemistry,9.0 Metals and Non-metals,Properties of metals
+0568,Science Single Award,Chemistry,10.0 Chemistry in the Environment,Water
+0568,Science Single Award,Chemistry,10.0 Chemistry in the Environment,Air
+0568,Science Single Award,Chemistry,10.0 Chemistry in the Environment,Recycling
+0568,Science Single Award,Chemistry,10.0 Chemistry in the Environment,Sources of energy
+0568,Science Single Award,Chemistry,11.0 Carbon Chemistry,Homologous series
+0568,Science Single Award,Chemistry,11.0 Carbon Chemistry,Alkanes
+0568,Science Single Award,Chemistry,11.0 Carbon Chemistry,Alkenes
+0568,Science Single Award,Chemistry,11.0 Carbon Chemistry,Macromolecules
+0568,Science Single Award,Biology,12.0 Living Things,Cell processes and maintenance
+0568,Science Single Award,Biology,13.0 Obtaining Essentials of Life,Nutrition
+0568,Science Single Award,Biology,13.0 Obtaining Essentials of Life,Respiration
+0568,Science Single Award,Biology,13.0 Obtaining Essentials of Life,Transport and circulation
+0568,Science Single Award,Biology,14.0 Control of the Internal Environment,Excretion
+0568,Science Single Award,Biology,15.0 Response and Co-ordination,Nervous system
+0568,Science Single Award,Biology,15.0 Response and Co-ordination,Hormonal co-ordination
+0568,Science Single Award,Biology,15.0 Response and Co-ordination,Use and abuse of drugs
+0568,Science Single Award,Biology,16.0 Reproduction,Forms of reproduction
+0568,Science Single Award,Biology,16.0 Reproduction,Sexual reproduction in flowering plants
+0568,Science Single Award,Biology,16.0 Reproduction,Sexual reproduction in mammals
+0568,Science Single Award,Biology,17.0 Living Things and the Environment,Ecology
+0568,Science Single Award,Biology,17.0 Living Things and the Environment,Conservation
+0568,Science Single Award,Biology,18.0 Biotechnology,Biotechnology
+0569,Science Double Award,Experimental / Investigation Skills,Experimental / Investigation Skills,
+0569,Science Double Award,Physics,1.0 General Physics,Length and Time
+0569,Science Double Award,Physics,1.0 General Physics,Motion
+0569,Science Double Award,Physics,1.0 General Physics,"Mass, Weight and Centre of Mass"
+0569,Science Double Award,Physics,1.0 General Physics,Forces
+0569,Science Double Award,Physics,1.0 General Physics,"Energy, Work and Power"
+0569,Science Double Award,Physics,2.0 Thermal Physics,Thermal expansion of matter
+0569,Science Double Award,Physics,2.0 Thermal Physics,Measurement of temperature
+0569,Science Double Award,Physics,2.0 Thermal Physics,Melting and boiling
+0569,Science Double Award,Physics,2.0 Thermal Physics,Transfer of thermal energy
+0569,Science Double Award,Physics,"3.0 Waves, including Light and Sound",General wave properties
+0569,Science Double Award,Physics,"3.0 Waves, including Light and Sound",Light
+0569,Science Double Award,Physics,"3.0 Waves, including Light and Sound",Electromagnetic spectrum
+0569,Science Double Award,Physics,"3.0 Waves, including Light and Sound",Sound
+0569,Science Double Award,Physics,4.0 Electricity and Magnetism,Magnetism
+0569,Science Double Award,Physics,4.0 Electricity and Magnetism,Electricity
+0569,Science Double Award,Physics,4.0 Electricity and Magnetism,Practical electric circuitry
+0569,Science Double Award,Physics,4.0 Electricity and Magnetism,Electromagnetic effects
+0569,Science Double Award,Physics,5.0 Atomic Physics,Radioactivity
+0569,Science Double Award,Chemistry,6.0 Matter,Particulate nature of matter
+0569,Science Double Award,Chemistry,6.0 Matter,Atomic structure
+0569,Science Double Award,Chemistry,6.0 Matter,Periodic Table
+0569,Science Double Award,Chemistry,6.0 Matter,Chemical bonding
+0569,Science Double Award,Chemistry,7.0 Chemical Reactions,Energy changes
+0569,Science Double Award,Chemistry,7.0 Chemical Reactions,Rate of reaction
+0569,Science Double Award,Chemistry,7.0 Chemical Reactions,Redox reactions
+0569,Science Double Award,Chemistry,7.0 Chemical Reactions,Electrolysis
+0569,Science Double Award,Chemistry,7.0 Chemical Reactions,"Acids, bases and salts"
+0569,Science Double Award,Chemistry,8.0 Stoichiometry,Chemical formulae and equations
+0569,Science Double Award,Chemistry,8.0 Stoichiometry,Chemical calculations
+0569,Science Double Award,Chemistry,9.0 Metals and Non-metals,Properties of metals
+0569,Science Double Award,Chemistry,9.0 Metals and Non-metals,"Non-metals (chlorine; carbon and carbonates; nitrogen)"
+0569,Science Double Award,Chemistry,10.0 Chemistry in the Environment,Water
+0569,Science Double Award,Chemistry,10.0 Chemistry in the Environment,Air
+0569,Science Double Award,Chemistry,10.0 Chemistry in the Environment,Recycling
+0569,Science Double Award,Chemistry,10.0 Chemistry in the Environment,Sources of energy
+0569,Science Double Award,Chemistry,11 Carbon Chemistry,"Homologous series (alkanes, alkenes, alkanols, alkanoic acids)"
+0569,Science Double Award,Chemistry,11 Carbon Chemistry,"Macromolecules (synthetic, natural)"
+0569,Science Double Award,Biology,12.0 Living Things,Cell processes and maintenance
+0569,Science Double Award,Biology,13.0 Obtaining Essentials of Life,Nutrition
+0569,Science Double Award,Biology,13.0 Obtaining Essentials of Life,Respiration
+0569,Science Double Award,Biology,13.0 Obtaining Essentials of Life,Transport and circulation
+0569,Science Double Award,Biology,14.0 Control of the Internal Environment,Homeostasis
+0569,Science Double Award,Biology,14.0 Control of the Internal Environment,Excretion
+0569,Science Double Award,Biology,15.0 Response and Co-ordination,Nervous system
+0569,Science Double Award,Biology,15.0 Response and Co-ordination,Hormonal co-ordination
+0569,Science Double Award,Biology,15.0 Response and Co-ordination,Use and abuse of drugs
+0569,Science Double Award,Biology,16.0 Reproduction,Forms of reproduction
+0569,Science Double Award,Biology,16.0 Reproduction,Sexual reproduction in flowering plants
+0569,Science Double Award,Biology,16.0 Reproduction,Sexual reproduction in mammals
+0569,Science Double Award,Biology,17.0 Living Things and the Environment,Ecology
+0569,Science Double Award,Biology,17.0 Living Things and the Environment,Conservation
+0569,Science Double Award,Biology,18.0 Biotechnology,Biotechnology
+0570,Chemistry,Experimental / Investigation Skills,Experimental / Investigation Skills,
+0570,Chemistry,1 Matter,1.1 Particulate nature of matter,
+0570,Chemistry,1 Matter,1.2 Atomic structure,
+0570,Chemistry,1 Matter,1.3 Periodic Table,
+0570,Chemistry,1 Matter,1.4 Chemical bonding,
+0570,Chemistry,2 Chemical Reactions,2.1 Energy changes,
+0570,Chemistry,2 Chemical Reactions,2.2 Rate of reaction,
+0570,Chemistry,2 Chemical Reactions,2.3 Reversible reactions,
+0570,Chemistry,2 Chemical Reactions,2.4 Redox reactions,
+0570,Chemistry,2 Chemical Reactions,2.5 Electrolysis,
+0570,Chemistry,2 Chemical Reactions,"2.6 Acids, bases and salts",
+0570,Chemistry,3 Stoichiometry,3.1 Chemical formulae and equations,
+0570,Chemistry,3 Stoichiometry,3.2 The mole,
+0570,Chemistry,3 Stoichiometry,3.3 Chemical calculations,
+0570,Chemistry,3 Stoichiometry,3.4 Quantitative analysis,
+0570,Chemistry,4 Metals and Non-metals,4.1 Properties of metals,
+0570,Chemistry,4 Metals and Non-metals,4.2 Extraction of metals,
+0570,Chemistry,4 Metals and Non-metals,4.3 Uses of metals and alloys,
+0570,Chemistry,4 Metals and Non-metals,4.4 Chlorine,
+0570,Chemistry,4 Metals and Non-metals,4.5 Sulphur,
+0570,Chemistry,4 Metals and Non-metals,4.5 Carbon and carbonates,
+0570,Chemistry,4 Metals and Non-metals,4.6 Nitrogen,
+0570,Chemistry,5 Chemistry in the Environment,5.1 Water,
+0570,Chemistry,5 Chemistry in the Environment,5.2 Air,
+0570,Chemistry,5 Chemistry in the Environment,5.3 Recycling,
+0570,Chemistry,5 Chemistry in the Environment,5.4 Sources of energy,
+0570,Chemistry,6 Carbon Chemistry,6.1 Homologous series,
+0570,Chemistry,6 Carbon Chemistry,6.2 Alkanes,
+0570,Chemistry,6 Carbon Chemistry,6.3 Alkenes,
+0570,Chemistry,6 Carbon Chemistry,6.4 Alkanols,
+0570,Chemistry,6 Carbon Chemistry,6.5 Alkanoic acids,
+0570,Chemistry,6 Carbon Chemistry,6.6 Macromolecules,
+0570,Chemistry,6 Carbon Chemistry,6.7 Synthetic condensation polymers,
+0570,Chemistry,6 Carbon Chemistry,6.8 Natural macromolecules,
+0571,Physics,Experimental / Investigation Skills,Experimental / Investigation Skills,
+0571,Physics,1 General Physics,1.1 Length and Time,
+0571,Physics,1 General Physics,1.2 Motion,
+0571,Physics,1 General Physics,"1.3 Mass, Weight and Centre of Mass",
+0571,Physics,1 General Physics,1.4 Density,
+0571,Physics,1 General Physics,1.5 Forces,Effects on shape and size
+0571,Physics,1 General Physics,1.5 Forces,Effects on motion
+0571,Physics,1 General Physics,1.5 Forces,Turning effects of forces
+0571,Physics,1 General Physics,1.6 Scalars and Vectors,
+0571,Physics,1 General Physics,"1.7 Energy, Work and Power",Energy
+0571,Physics,1 General Physics,"1.7 Energy, Work and Power",Work
+0571,Physics,1 General Physics,"1.7 Energy, Work and Power",Power
+0571,Physics,1 General Physics,1.8 Pressure,
+0571,Physics,2 Thermal Physics,2.1 Simple kinetic molecular model of matter,
+0571,Physics,2 Thermal Physics,2.2 Thermal expansion of matter,
+0571,Physics,2 Thermal Physics,2.3 Measurement of temperature,
+0571,Physics,2 Thermal Physics,2.4 Heat capacity,
+0571,Physics,2 Thermal Physics,2.5 Melting and boiling,
+0571,Physics,2 Thermal Physics,2.6 Transfer of thermal energy,
+0571,Physics,"3 Waves, including Light and Sound",3.1 General wave properties,
+0571,Physics,"3 Waves, including Light and Sound",3.2 Light,
+0571,Physics,"3 Waves, including Light and Sound",3.3 Electromagnetic spectrum,
+0571,Physics,"3 Waves, including Light and Sound",3.4 Sound,
+0571,Physics,4 Electricity and Magnetism,4.1 Magnetism,
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,Electric charge
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,Electric current
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,Electro-motive force
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,Potential difference
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,Resistance
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,V/I characteristic graphs (Ohm's law)
+0571,Physics,4 Electricity and Magnetism,4.2 Electricity,Electric circuits
+0571,Physics,4 Electricity and Magnetism,4.3 Practical electric circuitry,
+0571,Physics,4 Electricity and Magnetism,4.4 Electromagnetic effects,
+0571,Physics,4 Electricity and Magnetism,4.5 Introductory electronics,
+0571,Physics,5 Atomic Physics,5.1 Radioactivity,
+0572,Biology,Experimental / Investigation Skills,Experimental / Investigation Skills,
+0572,Biology,1 Cell Processes and Maintenance,1.1 Cell structure,
+0572,Biology,1 Cell Processes and Maintenance,1.2 Cell specialisation,
+0572,Biology,1 Cell Processes and Maintenance,1.3 Movement of substances in and out of cells,
+0572,Biology,2 Transport and Circulation,2.1 Transport in flowering plants,
+0572,Biology,2 Transport and Circulation,2.2 Transpiration and translocation,
+0572,Biology,2 Transport and Circulation,2.3 Mammalian circulatory system,
+0572,Biology,2 Transport and Circulation,2.4 Blood,
+0572,Biology,2 Transport and Circulation,2.5 Blood groups,
+0572,Biology,3 Nutrition,3.1 Modes of nutrition,
+0572,Biology,3 Nutrition,3.2 Leaf structure,
+0572,Biology,3 Nutrition,3.3 Plant nutrition,
+0572,Biology,3 Nutrition,3.4 Mineral nutrition,
+0572,Biology,3 Nutrition,3.5 Animal nutrition,
+0572,Biology,3 Nutrition,3.6 Enzymes,
+0572,Biology,3 Nutrition,3.7 Food tests,
+0572,Biology,3 Nutrition,3.8 Human alimentary canal,
+0572,Biology,3 Nutrition,3.9 Digestion,
+0572,Biology,3 Nutrition,3.10 Absorption and assimilation,
+0572,Biology,4 Respiration,4.1 Respiration,
+0572,Biology,4 Respiration,4.2 Aerobic respiration,
+0572,Biology,4 Respiration,4.3 Anaerobic respiration,
+0572,Biology,4 Respiration,4.4 Gaseous exchange in man,
+0572,Biology,5 Excretion,5.1 Excretory system and waste products,
+0572,Biology,6 Co-ordination and Response,6.1 Sense organs / receptors,
+0572,Biology,6 Co-ordination and Response,6.2 The eye,
+0572,Biology,6 Co-ordination and Response,6.3 The nervous system,
+0572,Biology,6 Co-ordination and Response,6.4 The central nervous system,
+0572,Biology,6 Co-ordination and Response,6.5 Hormonal co-ordination,
+0572,Biology,6 Co-ordination and Response,6.6 Tropism,
+0572,Biology,7 Homeostasis,7.1 Maintenance of the internal environment,
+0572,Biology,"8 Support, Movement and Locomotion","8.1 Support, movement and locomotion",
+0572,Biology,9 The Use and Abuse of Drugs,9.1 Drugs,
+0572,Biology,9 The Use and Abuse of Drugs,9.2 Drug abuse,
+0572,Biology,10 Living Things,10.1 Diversity of living things,
+0572,Biology,11 Ecology,11.1 Energy flow,
+0572,Biology,11 Ecology,11.2 Nutrient cycles,
+0572,Biology,11 Ecology,11.3 Man's effect on the environment,
+0572,Biology,11 Ecology,11.4 Pollution,
+0572,Biology,11 Ecology,11.5 Conservation,
+0572,Biology,12 Reproduction,12.1 Asexual reproduction,
+0572,Biology,12 Reproduction,12.2 Sexual reproduction,
+0572,Biology,12 Reproduction,12.3 Sexual reproduction in flowering plants,
+0572,Biology,12 Reproduction,12.4 Sexual reproduction in mammals,
+0572,Biology,12 Reproduction,12.5 Sexually transmitted diseases,
+0572,Biology,13 Inheritance,13.1 Chromosomes and genes,
+0572,Biology,13 Inheritance,13.2 Variation,
+0572,Biology,13 Inheritance,13.3 Monohybrid inheritance,
+0572,Biology,13 Inheritance,13.4 Natural selection and evolution,
+0572,Biology,14 Biotechnology,Biotechnology,
+0573,Human & Social Biology,1 Characteristics of Living Organisms,Activities of living organisms affecting human health,
+0573,Human & Social Biology,1 Characteristics of Living Organisms,"Cells, the building blocks in organisation",
+0573,Human & Social Biology,1 Characteristics of Living Organisms,Movement of particles in cells (osmosis and diffusion),
+0573,Human & Social Biology,"2 Plants, Food and Man",Food production,
+0573,Human & Social Biology,"2 Plants, Food and Man",The recycling of carbon,
+0573,Human & Social Biology,3 Nutrition and Diet,Classification of nutrients,
+0573,Human & Social Biology,3 Nutrition and Diet,Water and dietary fibre,
+0573,Human & Social Biology,3 Nutrition and Diet,Sources of nutrients,
+0573,Human & Social Biology,3 Nutrition and Diet,Balanced diet,
+0573,Human & Social Biology,4 Digestion and Absorption of Food,Nature and properties of enzymes,
+0573,Human & Social Biology,4 Digestion and Absorption of Food,Teeth and the breakdown of food,
+0573,Human & Social Biology,4 Digestion and Absorption of Food,The alimentary canal,
+0573,Human & Social Biology,5 Blood and the Circulatory System,Composition and function of blood,
+0573,Human & Social Biology,5 Blood and the Circulatory System,Circulation of blood,
+0573,Human & Social Biology,6 Breathing and Respiration,Breathing and gaseous exchange,
+0573,Human & Social Biology,6 Breathing and Respiration,Respiration and energy transfer,
+0573,Human & Social Biology,6 Breathing and Respiration,Diseases associated with tobacco smoke,
+0573,Human & Social Biology,"7 Skeleton, Muscles and Movement",Functions of the skeleton,
+0573,Human & Social Biology,"7 Skeleton, Muscles and Movement",Muscles and movement,
+0573,Human & Social Biology,8 Homeostasis,Homeostasis,
+0573,Human & Social Biology,8 Homeostasis,Excretion and regulation of body fluids,
+0573,Human & Social Biology,8 Homeostasis,Regulation of body temperature,
+0573,Human & Social Biology,8 Homeostasis,Regulation of blood sugar,
+0573,Human & Social Biology,"9 Senses, Nervous System, Hormones and Co-ordination",Perception,
+0573,Human & Social Biology,"9 Senses, Nervous System, Hormones and Co-ordination",Structure and functions of the eye,
+0573,Human & Social Biology,"9 Senses, Nervous System, Hormones and Co-ordination",Nervous system,
+0573,Human & Social Biology,"9 Senses, Nervous System, Hormones and Co-ordination",Hormones,
+0573,Human & Social Biology,"9 Senses, Nervous System, Hormones and Co-ordination",Alcohol and other drugs,
+0573,Human & Social Biology,10 Reproduction and the Continuity of Life,The reproductive system,
+0573,Human & Social Biology,10 Reproduction and the Continuity of Life,Fertilisation,
+0573,Human & Social Biology,10 Reproduction and the Continuity of Life,Family planning,
+0573,Human & Social Biology,10 Reproduction and the Continuity of Life,Heredity: units and processes,
+0573,Human & Social Biology,10 Reproduction and the Continuity of Life,Monohybrid inheritance,
+0573,Human & Social Biology,11 Health and Disease,Health and disease,
+0573,Human & Social Biology,11 Health and Disease,Non-transmissible diseases and disorders,
+0573,Human & Social Biology,11 Health and Disease,Transmissible diseases,
+0573,Human & Social Biology,12 Control of Diseases,Personal hygiene,
+0573,Human & Social Biology,12 Control of Diseases,Control of organisms that cause disease,
+0573,Human & Social Biology,12 Control of Diseases,Antibiotics,
+0573,Human & Social Biology,12 Control of Diseases,Control of vectors,
+0573,Human & Social Biology,13 Immunity and Immunisation,Immunity,
+0573,Human & Social Biology,14 Community and Environmental Health,Sewage disposal,
+0573,Human & Social Biology,14 Community and Environmental Health,Safe drinking water,
+0573,Human & Social Biology,14 Community and Environmental Health,Refuse disposal,
+0573,Human & Social Biology,15 Pollution,Air pollution,
+0573,Human & Social Biology,15 Pollution,Water pollution,
+0573,Human & Social Biology,15 Pollution,Deforestation,
+0573,Human & Social Biology,16 Biotechnology,Biotechnology,
+0583,History,1 Introduction to History,1.1 What is History,Sources of history
+0583,History,2 Ancient History,2.1 People and Technology up to 1800,Origins of humankind
+0583,History,2 Ancient History,2.1 People and Technology up to 1800,Stone Age to Iron Age in Southern Africa
+0583,History,2 Ancient History,2.1 People and Technology up to 1800,Late Iron Age civilisations in Southern Africa up to 1800
+0583,History,2 Ancient History,2.1 People and Technology up to 1800,"Shona, Sotho-Tswana, South Central Bantu and Khoisan communities up to 1800"
+0583,History,3 Early European Colonisation in Southern Africa,"3.1 Portuguese, Dutch and British expansions",Colonial development such as slavery and land alienation
+0583,History,3 Early European Colonisation in Southern Africa,"3.1 Portuguese, Dutch and British expansions",Portuguese colonisation of Angola
+0583,History,3 Early European Colonisation in Southern Africa,"3.1 Portuguese, Dutch and British expansions",Dutch at the Cape up to 1800
+0583,History,3 Early European Colonisation in Southern Africa,"3.1 Portuguese, Dutch and British expansions",British colonisation of the Cape up to 1835
+0583,History,4 19th Century Transformation of Southern Africa,4.1 From Difaqane to Mineral Revolution,Difaqane/Mfecane
+0583,History,4 19th Century Transformation of Southern Africa,4.1 From Difaqane to Mineral Revolution,Boer invasion of the interior
+0583,History,4 19th Century Transformation of Southern Africa,4.1 From Difaqane to Mineral Revolution,Nineteenth century Botswana 1840-1880s
+0583,History,4 19th Century Transformation of Southern Africa,4.1 From Difaqane to Mineral Revolution,The Mineral Revolution up to 1910
+0583,History,5 Colonial Era from 1850,5.1 19th Century European Imperialism,Imposition of colonial rule (Botswana and Zimbabwe or Namibia)
+0583,History,5 Colonial Era from 1850,5.1 19th Century European Imperialism,Colonial rule case studies (Botswana and Zimbabwe or Angola)
+0583,History,5 Colonial Era from 1850,5.1 19th Century European Imperialism,Nationalism to independence (Botswana and South Africa or Zimbabwe)
+0583,History,6 Post Independence in Southern Africa,6.1 Post Independence Developments,Case studies (Botswana and Zambia or Zimbabwe)
+0583,History,7 The Twentieth Century World,7.1 Wars and Peace Settlements,Causes of World War 1
+0583,History,7 The Twentieth Century World,7.1 Wars and Peace Settlements,Inter-war period 1919-1939
+0583,History,7 The Twentieth Century World,7.1 Wars and Peace Settlements,United Nations Organisation
+0583,History,7 The Twentieth Century World,7.2 Forms of Government (choose either),Germany 1919-39
+0583,History,7 The Twentieth Century World,7.2 Forms of Government (choose either),USA 1919-1939
+0583,History,7 The Twentieth Century World,7.2 Forms of Government (choose either),Soviet Union 1917-53
+0583,History,7 The Twentieth Century World,7.2 Forms of Government (choose either),China 1949-1976
+0583,History,7 The Twentieth Century World,7.3 International Relations (choose any two),Pan Africanism
+0583,History,7 The Twentieth Century World,7.3 International Relations (choose any two),The Cold War
+0583,History,7 The Twentieth Century World,7.3 International Relations (choose any two),Middle East
+0583,History,7 The Twentieth Century World,7.3 International Relations (choose any two),South Asia
+0583,History,7 The Twentieth Century World,7.3 International Relations (choose any two),Latin America: Cuba
+0584,Geography,1 Research and Map Reading Skills,1.1 Research skills,
+0584,Geography,1 Research and Map Reading Skills,1.2 Map reading skills,
+0584,Geography,2 The Physical World,2.1 The Earth's structure,
+0584,Geography,2 The Physical World,2.2 Weather,
+0584,Geography,2 The Physical World,2.3 Climate,
+0584,Geography,3 Utilisation and Management of Natural Resources,3.1 Water,
+0584,Geography,3 Utilisation and Management of Natural Resources,3.2 Wild animals (fauna),
+0584,Geography,3 Utilisation and Management of Natural Resources,3.3 Forests and veld products,
+0584,Geography,3 Utilisation and Management of Natural Resources,3.4 Rangelands,
+0584,Geography,3 Utilisation and Management of Natural Resources,"3.5 Water, coal and sun as sources of energy",
+0584,Geography,4 Economic Activities,4.1 Agriculture (arable farming),
+0584,Geography,4 Economic Activities,4.2 Pastoral farming in Botswana,
+0584,Geography,4 Economic Activities,4.3 Tourism,
+0584,Geography,4 Economic Activities,4.4 Processing and manufacturing industries,
+0584,Geography,4 Economic Activities,4.5 Mining,
+0584,Geography,5 Population and Settlement Studies,5.1 Population studies,
+0584,Geography,5 Population and Settlement Studies,5.2 Population movements,
+0584,Geography,5 Population and Settlement Studies,5.3 HIV/AIDS in Botswana,
+0584,Geography,5 Population and Settlement Studies,5.4 Settlement studies,
+0585,Social Studies,1 Social Studies and Research Methods,1.1 Nature and scope of Social Studies,
+0585,Social Studies,1 Social Studies and Research Methods,1.2 Research methods,
+0585,Social Studies,2 Environment and Humanity,2.1 Environmental concepts and concerns,
+0585,Social Studies,2 Environment and Humanity,2.2 Population dynamics,
+0585,Social Studies,3 Kagisanyo in Botswana,3.1 Family,
+0585,Social Studies,3 Kagisanyo in Botswana,3.2 Nation building,
+0585,Social Studies,3 Kagisanyo in Botswana,3.3 Governance,
+0585,Social Studies,4 Citizenship and International Relations,4.1 Citizenship in Botswana,
+0585,Social Studies,4 Citizenship and International Relations,4.2 Citizenship in Botswana (cont.),
+0585,Social Studies,4 Citizenship and International Relations,4.3 Global citizenry,
+0585,Social Studies,4 Citizenship and International Relations,4.4 International relations,
+0585,Social Studies,5 Culture,5.1 Cultural diversity in Botswana,
+0585,Social Studies,5 Culture,5.2 World cultures,
+0585,Social Studies,6 Education and Economic Development in Botswana,6.1 Economic development in Botswana,
+0585,Social Studies,6 Education and Economic Development in Botswana,6.2 Education in Botswana,
+0585,Social Studies,6 Education and Economic Development in Botswana,6.3 Education and human resource development,
+0586,Development Studies,1 Measuring and Investigating Development,1.1 Development,
+0586,Development Studies,1 Measuring and Investigating Development,1.2 Investigation skills,
+0586,Development Studies,"2 Production, Consumption and Investment",2.1 Production,
+0586,Development Studies,"2 Production, Consumption and Investment",2.2 Enterprise,
+0586,Development Studies,"2 Production, Consumption and Investment",2.3 Consumption and investment,
+0586,Development Studies,3 Rural Development,3.1 Rural development,
+0586,Development Studies,4 Industrialisation and Urbanisation,4.1 Industrialisation,
+0586,Development Studies,4 Industrialisation and Urbanisation,4.2 Urbanisation,
+0586,Development Studies,5 Women in Development,5.1 Women in development,
+0586,Development Studies,"6 Population, Health and Education",6.1 Population,
+0586,Development Studies,"6 Population, Health and Education",6.2 Health,
+0586,Development Studies,"6 Population, Health and Education",6.3 Education,
+0586,Development Studies,7 Politics and Development,7.1 Government and development,
+0586,Development Studies,7 Politics and Development,7.2 Non-governmental organisations,
+0586,Development Studies,7 Politics and Development,7.3 Community based organisations,
+0586,Development Studies,7 Politics and Development,7.4 The private sector,
+0586,Development Studies,"8 Regional Co-operation, International Trade and Foreign Aid",8.1 Regional co-operation,
+0586,Development Studies,"8 Regional Co-operation, International Trade and Foreign Aid",8.2 International trade,
+0586,Development Studies,"8 Regional Co-operation, International Trade and Foreign Aid",8.3 Foreign aid,
+0587,Literature in English,Section A: Drama,1.1 Pre-20th century play,
+0587,Literature in English,Section A: Drama,1.2 African play,
+0587,Literature in English,Section A: Drama,1.3 Modern play from another continent,
+0587,Literature in English,Section B: Novel,2.1 Pre-20th century novel,
+0587,Literature in English,Section B: Novel,2.2 African novel,
+0587,Literature in English,Section B: Novel,2.3 Modern novel from another continent,
+0587,Literature in English,Section C: Short Stories,3.1 Prescribed set of short stories,
+0587,Literature in English,Section D: Poetry,4.1 Prescribed set of poems,
+0588,Religious Education,1 Introduction to Religion,1.1 Nature and role of religion in society,
+0588,Religious Education,1 Introduction to Religion,1.2 Dimensions of religion,
+0588,Religious Education,1 Introduction to Religion,1.3 Origins of different religions,
+0588,Religious Education,2 African Traditional Religion in Botswana,2.1 Nature of African Traditional Religion,
+0588,Religious Education,2 African Traditional Religion in Botswana,2.2 Diverse manifestations in Botswana,
+0588,Religious Education,2 African Traditional Religion in Botswana,2.3 Sacred objects and places,
+0588,Religious Education,2 African Traditional Religion in Botswana,2.4 Teachings,
+0588,Religious Education,3 Impact of Christianity on Botswana's History and Development,3.1 The coming of Christianity,
+0588,Religious Education,3 Impact of Christianity on Botswana's History and Development,3.2 Rise of African Independent Churches,
+0588,Religious Education,3 Impact of Christianity on Botswana's History and Development,3.3 Role of Christian churches in society,
+0588,Religious Education,3 Impact of Christianity on Botswana's History and Development,3.4 Ecumenism,
+0588,Religious Education,4 Christian Values and Teachings in Today's World,4.1 Love,
+0588,Religious Education,4 Christian Values and Teachings in Today's World,4.2 Loyalty in society,
+0588,Religious Education,4 Christian Values and Teachings in Today's World,4.3 Justice and peace,
+0588,Religious Education,4 Christian Values and Teachings in Today's World,4.4 Salvation,
+0588,Religious Education,4 Christian Values and Teachings in Today's World,4.5 Authority,
+0588,Religious Education,5 Human Relationships in ATR and Christianity,5.1 The family,
+0588,Religious Education,5 Human Relationships in ATR and Christianity,5.2 Marriage,
+0588,Religious Education,5 Human Relationships in ATR and Christianity,5.3 Gender,
+0588,Religious Education,"6 World Religions in Botswana (any two of Buddhism, Hinduism, Islam, Bahai Faith)",6.1 Coming of other religions,
+0588,Religious Education,"6 World Religions in Botswana (any two of Buddhism, Hinduism, Islam, Bahai Faith)",6.2 Beliefs and practices,
+0588,Religious Education,"6 World Religions in Botswana (any two of Buddhism, Hinduism, Islam, Bahai Faith)",6.3 Values in relationships,
+0588,Religious Education,"6 World Religions in Botswana (any two of Buddhism, Hinduism, Islam, Bahai Faith)",6.4 Marriage and family lifestyle,
+0588,Religious Education,7 Religion and Global Issues,7.1 Religion and global epidemics,
+0588,Religious Education,7 Religion and Global Issues,7.2 Religion and justice,
+0588,Religious Education,7 Religion and Global Issues,7.3 Religious prejudice and fundamentalism,
+0588,Religious Education,7 Religion and Global Issues,7.4 Religious tolerance,
+0588,Religious Education,7 Religion and Global Issues,7.5 Religion and the environment,
+0595,Design & Technology,1 Health and Safety,1.1 Safety precautions,
+0595,Design & Technology,1 Health and Safety,1.2 First aid,
+0595,Design & Technology,2 Materials,2.1 Timber,
+0595,Design & Technology,2 Materials,2.2 Manufactured boards,
+0595,Design & Technology,2 Materials,2.3 Metals,
+0595,Design & Technology,2 Materials,2.4 Plastics,
+0595,Design & Technology,2 Materials,2.5 Optional materials,
+0595,Design & Technology,2 Materials,2.6 Adhesives,
+0595,Design & Technology,2 Materials,2.7 Abrasives,
+0595,Design & Technology,2 Materials,2.8 Fixings,
+0595,Design & Technology,2 Materials,2.9 Fittings,
+0595,Design & Technology,2 Materials,2.10 Finishes,
+0595,Design & Technology,3 Communication,3.1 Graphics,
+0595,Design & Technology,3 Communication,3.2 Information technology,
+0595,Design & Technology,4 Design,4.1 Design process,
+0595,Design & Technology,4 Design,4.2 Marketing,
+0595,Design & Technology,4 Design,4.3 Promotion,
+0595,Design & Technology,4 Design,4.4 Costing and pricing production,
+0595,Design & Technology,5 Technology,5.1 Energy,
+0595,Design & Technology,5 Technology,5.2 Structures,
+0595,Design & Technology,5 Technology,5.3 Mechanisms,
+0595,Design & Technology,5 Technology,5.4 Electronics,
+0595,Design & Technology,5 Technology,5.5 Pneumatics,
+0595,Design & Technology,6 Tools and Processes,6.1 Measuring and marking out,
+0595,Design & Technology,6 Tools and Processes,6.2 Saws and sawing,
+0595,Design & Technology,6 Tools and Processes,6.3 Planes and planing,
+0595,Design & Technology,6 Tools and Processes,6.4 Files and filing,
+0595,Design & Technology,6 Tools and Processes,6.5 Drills and drilling,
+0595,Design & Technology,6 Tools and Processes,6.6 Chisels and chiselling,
+0595,Design & Technology,6 Tools and Processes,6.7 Shears and shearing,
+0595,Design & Technology,6 Tools and Processes,"6.8 Forming, casting and moulding",
+0595,Design & Technology,6 Tools and Processes,6.9 Turning and shaping,
+0595,Design & Technology,6 Tools and Processes,6.10 Joining and fabricating,
+0595,Design & Technology,6 Tools and Processes,6.11 Holding tools,
+0595,Design & Technology,6 Tools and Processes,6.12 Finishing materials,
+0597,Computer Studies,1 Computer Hardware and Software,1.1 Software,
+0597,Computer Studies,1 Computer Hardware and Software,1.2 Hardware,
+0597,Computer Studies,2 Computer Applications,2.1 General and commercial use,
+0597,Computer Studies,2 Computer Applications,2.2 Monitoring and control systems,
+0597,Computer Studies,2 Computer Applications,2.3 Other applications (education and entertainment),
+0597,Computer Studies,2 Computer Applications,2.4 System security and data protection,
+0597,Computer Studies,2 Computer Applications,2.5 Communications and information systems,
+0597,Computer Studies,3 Social and Economic Implications of Computer Use,3.1 Positive and negative effects,
+0597,Computer Studies,3 Social and Economic Implications of Computer Use,3.2 Safety precautions,
+0597,Computer Studies,3 Social and Economic Implications of Computer Use,3.3 Skills upgrading,
+0597,Computer Studies,4 Systems Development Life Cycle,4.1 Analysis of the current system,
+0597,Computer Studies,4 Systems Development Life Cycle,4.2 System design,
+0597,Computer Studies,4 Systems Development Life Cycle,4.3 System creation,
+0597,Computer Studies,4 Systems Development Life Cycle,4.4 Implementation strategies,
+0597,Computer Studies,4 Systems Development Life Cycle,4.5 Evaluation and maintenance,
+0597,Computer Studies,5 Programming Concepts,5.1 Programming techniques,
+0597,Computer Studies,5 Programming Concepts,5.2 Algorithm tools,
+0597,Computer Studies,5 Programming Concepts,5.3 Program translators,
+0597,Computer Studies,5 Programming Concepts,5.4 Programming languages,
+0597,Computer Studies,6 Data and File Management,6.1 Data and information,
+0597,Computer Studies,6 Data and File Management,6.2 Data entry techniques,
+0597,Computer Studies,6 Data and File Management,6.3 Verification and validation,
+0597,Computer Studies,6 Data and File Management,6.4 File organisation,
+0597,Computer Studies,7 Systems and Communications,7.1 Operating systems and system types,
+0597,Computer Studies,7 Systems and Communications,7.2 Data communication,
+0597,Computer Studies,7 Systems and Communications,7.3 Network protocols,
+0597,Computer Studies,7 Systems and Communications,7.4 Network topologies,
+0598,Commerce,1 Introduction to Commerce,1.1 Needs and Wants,Production and satisfaction of needs and wants
+0598,Commerce,1 Introduction to Commerce,1.1 Needs and Wants,Specialisation
+0598,Commerce,1 Introduction to Commerce,1.1 Needs and Wants,Commerce
+0598,Commerce,2 Trade,2.1 Home Trade,Types of retailers
+0598,Commerce,2 Trade,2.1 Home Trade,Trends in retailing
+0598,Commerce,2 Trade,2.1 Home Trade,Credit trading
+0598,Commerce,2 Trade,2.1 Home Trade,Consumer protection and customer relations
+0598,Commerce,2 Trade,2.1 Home Trade,Customer service
+0598,Commerce,2 Trade,2.1 Home Trade,Types of wholesalers
+0598,Commerce,2 Trade,2.1 Home Trade,Marketing boards in Botswana
+0598,Commerce,2 Trade,2.1 Home Trade,Computers in trading
+0598,Commerce,2 Trade,2.2 Purchasing and Selling Procedures,Simple contract of sale
+0598,Commerce,2 Trade,2.2 Purchasing and Selling Procedures,Purchasing activities
+0598,Commerce,2 Trade,2.3 International Trade,Pattern of foreign trade
+0598,Commerce,2 Trade,2.3 International Trade,Procedures and documents
+0598,Commerce,2 Trade,2.3 International Trade,Methods of payment
+0598,Commerce,2 Trade,2.3 International Trade,Government and foreign trade
+0598,Commerce,2 Trade,2.3 International Trade,Customs and Excise
+0598,Commerce,2 Trade,2.3 International Trade,International trade agreements
+0598,Commerce,3 Business Organisation,3.1 Business Units,Public sector
+0598,Commerce,3 Business Organisation,3.1 Business Units,Private sector businesses in Botswana
+0598,Commerce,3 Business Organisation,3.1 Business Units,Limited liability company
+0598,Commerce,3 Business Organisation,3.1 Business Units,Formation of a limited company
+0598,Commerce,3 Business Organisation,3.1 Business Units,Capital structure
+0598,Commerce,3 Business Organisation,3.1 Business Units,Multinational companies
+0598,Commerce,3 Business Organisation,3.1 Business Units,Stock exchange
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Feasible commercial idea
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Purchasing a business
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Market research
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Business plan
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Business capital
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Business finance
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Keeping the books
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Simple financial statements
+0598,Commerce,3 Business Organisation,3.2 Establishing a Commercial Activity,Social responsibility
+0598,Commerce,4 Aids to Trade,4.1 Finance and Banking,Methods of payment in Botswana
+0598,Commerce,4 Aids to Trade,4.1 Finance and Banking,Central bank
+0598,Commerce,4 Aids to Trade,4.1 Finance and Banking,Commercial banks
+0598,Commerce,4 Aids to Trade,4.1 Finance and Banking,Other financial institutions
+0598,Commerce,4 Aids to Trade,4.1 Finance and Banking,Cheque system
+0598,Commerce,4 Aids to Trade,4.1 Finance and Banking,Clearing system
+0598,Commerce,4 Aids to Trade,4.2 Insurance,Purposes
+0598,Commerce,4 Aids to Trade,4.2 Insurance,Principles
+0598,Commerce,4 Aids to Trade,4.2 Insurance,Types of risks
+0598,Commerce,4 Aids to Trade,4.2 Insurance,Life assurance
+0598,Commerce,4 Aids to Trade,4.2 Insurance,Buying insurance and making claims
+0598,Commerce,4 Aids to Trade,4.3 Advertising,Importance
+0598,Commerce,4 Aids to Trade,4.3 Advertising,Media
+0598,Commerce,4 Aids to Trade,4.3 Advertising,Agencies
+0598,Commerce,4 Aids to Trade,4.4 Warehousing,Importance and types
+0598,Commerce,4 Aids to Trade,4.5 Communication,Communication in business
+0598,Commerce,4 Aids to Trade,4.6 Transport,Transport systems
+0598,Commerce,4 Aids to Trade,4.6 Transport,Road
+0598,Commerce,4 Aids to Trade,4.6 Transport,Rail
+0598,Commerce,4 Aids to Trade,4.6 Transport,Air
+0598,Commerce,4 Aids to Trade,4.6 Transport,Water
+0598,Commerce,4 Aids to Trade,4.6 Transport,Pipelines
+0598,Commerce,4 Aids to Trade,4.6 Transport,Containerisation
+0598,Commerce,4 Aids to Trade,4.6 Transport,Ports and airports
+0599,Agriculture,1 General Agriculture,1.1 Trends of agriculture,
+0599,Agriculture,1 General Agriculture,1.2 Environmental influences,
+0599,Agriculture,1 General Agriculture,1.3 Principles of land use,
+0599,Agriculture,1 General Agriculture,1.4 Agricultural technology,
+0599,Agriculture,2 Crop Husbandry,2.1 Principles of plant growth,
+0599,Agriculture,2 Crop Husbandry,2.4 Crop protection,Weeds
+0599,Agriculture,2 Crop Husbandry,2.4 Crop protection,Pests
+0599,Agriculture,2 Crop Husbandry,2.4 Crop protection,Diseases
+0599,Agriculture,2 Crop Husbandry,2.4 Crop protection,Pesticides
+0599,Agriculture,2 Crop Husbandry,2.4 Crop protection,Herbicides
+0599,Agriculture,2 Crop Husbandry,2.4 Crop protection,Use of farm chemicals
+0599,Agriculture,"3 Ornamentals, Lawn Management and Landscaping",3.1 Ornamentals,
+0599,Agriculture,"3 Ornamentals, Lawn Management and Landscaping",3.2 Lawn management,
+0599,Agriculture,"3 Ornamentals, Lawn Management and Landscaping",3.3 Landscape design,
+0599,Agriculture,4 Livestock Husbandry,4.1 Livestock management,
+0599,Agriculture,4 Livestock Husbandry,4.2 Anatomy and physiology (digestion and reproduction),
+0599,Agriculture,4 Livestock Husbandry,4.3 Livestock health and disease,
+0599,Agriculture,4 Livestock Husbandry,4.4 Game farming and ranching,
+0599,Agriculture,5 Crop and Livestock Improvement,(topics not retrieved),
+0599,Agriculture,6 Agricultural Economics,(topics not retrieved),
+0599,Agriculture,7 Agricultural Engineering,(topics not retrieved),
+0611,Food & Nutrition,1 Nutrition and Health,1.1 Nutrients,
+0611,Food & Nutrition,1 Nutrition and Health,1.2 Diet and health,
+0611,Food & Nutrition,1 Nutrition and Health,1.3 Dietary requirements,
+0611,Food & Nutrition,1 Nutrition and Health,1.4 Planning meals,
+0611,Food & Nutrition,2 Food and Technology,2.1 Kitchen planning,
+0611,Food & Nutrition,2 Food and Technology,2.2 Kitchen equipment,
+0611,Food & Nutrition,2 Food and Technology,2.3 Kitchen hygiene and safety,
+0611,Food & Nutrition,2 Food and Technology,2.4 Methods of cooking,
+0611,Food & Nutrition,2 Food and Technology,2.5 Food selection,
+0611,Food & Nutrition,2 Food and Technology,2.6 Food preparation,
+0611,Food & Nutrition,2 Food and Technology,2.7 Food spoilage and preservation,
+0611,Food & Nutrition,3 Consumer Education and Food Service Business,3.1 Consumer education,
+0611,Food & Nutrition,3 Consumer Education and Food Service Business,3.2 Cash budgeting,
+0611,Food & Nutrition,3 Consumer Education and Food Service Business,3.3 Food service business,
+0611,Food & Nutrition,3 Consumer Education and Food Service Business,3.4 Marketing a food service,
+0611,Food & Nutrition,3 Consumer Education and Food Service Business,3.5 Production,
+0611,Food & Nutrition,3 Consumer Education and Food Service Business,3.6 Record keeping,
+0612,Fashion & Fabrics,1 Textiles and Their Care,"1.1 Fibres, yarns and fabrics",
+0612,Fashion & Fabrics,1 Textiles and Their Care,1.2 Care of fabrics,
+0612,Fashion & Fabrics,2 Textile and Technology,2.1 Technology in textiles,
+0612,Fashion & Fabrics,2 Textile and Technology,2.2 Design elements and principles,
+0612,Fashion & Fabrics,3 Construction of Textile Products,3.1 Clothing image,
+0612,Fashion & Fabrics,3 Construction of Textile Products,3.2 Clothing choice,
+0612,Fashion & Fabrics,3 Construction of Textile Products,3.3 Patterns,
+0612,Fashion & Fabrics,3 Construction of Textile Products,3.4 Home furnishings,
+0612,Fashion & Fabrics,3 Construction of Textile Products,3.5 Textile materials,
+0612,Fashion & Fabrics,3 Construction of Textile Products,3.6 Processes,
+0612,Fashion & Fabrics,4 Consumer Education and Textile Business,4.1 Consumer education,
+0612,Fashion & Fabrics,4 Consumer Education and Textile Business,4.2 Finance management,
+0612,Fashion & Fabrics,4 Consumer Education and Textile Business,4.3 Textile business,
+0612,Fashion & Fabrics,4 Consumer Education and Textile Business,4.4 Marketing in a textile business,
+0612,Fashion & Fabrics,4 Consumer Education and Textile Business,4.5 Production,
+0612,Fashion & Fabrics,4 Consumer Education and Textile Business,4.6 Record keeping,
+0613,Home Management,1 The Living Environment,1.1 The environment,
+0613,Home Management,1 The Living Environment,1.2 Accommodation,
+0613,Home Management,1 The Living Environment,1.3 Utilities,
+0613,Home Management,1 The Living Environment,1.4 Waste management,
+0613,Home Management,1 The Living Environment,1.5 Interior and exterior decoration,
+0613,Home Management,1 The Living Environment,1.6 Flower arrangement,
+0613,Home Management,1 The Living Environment,1.7 Crafts,
+0613,Home Management,2 Resource Management and Consumer Education,2.1 Management of resources,
+0613,Home Management,2 Resource Management and Consumer Education,2.2 Consumption of goods and services,
+0613,Home Management,2 Resource Management and Consumer Education,2.3 Production of goods and services,
+0613,Home Management,2 Resource Management and Consumer Education,2.4 Business management,
+0613,Home Management,2 Resource Management and Consumer Education,2.5 Household and labour saving devices,
+0613,Home Management,3 Social Care,3.1 Population and parenting,
+0613,Home Management,3 Social Care,3.2 Home-based care,
+0613,Home Management,3 Social Care,3.3 Abuse,
+0614,Accounting,1 Basic Accounting Systems,1.1 Principles and Concepts,Introduction to accounting
+0614,Accounting,1 Basic Accounting Systems,1.1 Principles and Concepts,Accounting equation
+0614,Accounting,1 Basic Accounting Systems,1.1 Principles and Concepts,Double entry system
+0614,Accounting,1 Basic Accounting Systems,1.1 Principles and Concepts,The ledger
+0614,Accounting,1 Basic Accounting Systems,1.1 Principles and Concepts,Trial balance
+0614,Accounting,1 Basic Accounting Systems,1.2 Subsidiary Books,Introduction
+0614,Accounting,1 Basic Accounting Systems,1.2 Subsidiary Books,Purchases journal
+0614,Accounting,1 Basic Accounting Systems,1.2 Subsidiary Books,Sales journal
+0614,Accounting,1 Basic Accounting Systems,1.2 Subsidiary Books,Returns journal
+0614,Accounting,1 Basic Accounting Systems,1.2 Subsidiary Books,General journal
+0614,Accounting,1 Basic Accounting Systems,1.2 Subsidiary Books,Cash books
+0614,Accounting,1 Basic Accounting Systems,1.3 Verification of Accounts,Bank reconciliation
+0614,Accounting,1 Basic Accounting Systems,1.3 Verification of Accounts,Correction of errors
+0614,Accounting,1 Basic Accounting Systems,1.3 Verification of Accounts,Control accounts
+0614,Accounting,1 Basic Accounting Systems,1.4 Concepts and Conventions,Accounting concepts
+0614,Accounting,2 Financial Statements,2.1 Accounts of the Sole Trader,Income statement (merchandising)
+0614,Accounting,2 Financial Statements,2.1 Accounts of the Sole Trader,Income statement (service)
+0614,Accounting,2 Financial Statements,2.1 Accounts of the Sole Trader,Statement of financial position
+0614,Accounting,2 Financial Statements,2.2 Adjustments,Adjustments for financial statements
+0614,Accounting,2 Financial Statements,2.2 Adjustments,Bad debts and provision for doubtful debts
+0614,Accounting,2 Financial Statements,2.2 Adjustments,Provision for discount
+0614,Accounting,2 Financial Statements,2.2 Adjustments,Depreciation of non-current assets
+0614,Accounting,2 Financial Statements,2.3 Partnership,Nature of partnership
+0614,Accounting,2 Financial Statements,2.3 Partnership,Accounting for partnership
+0614,Accounting,2 Financial Statements,2.3 Partnership,Purchase of business
+0614,Accounting,2 Financial Statements,2.4 Company Accounts,Limited liability companies
+0614,Accounting,2 Financial Statements,2.4 Company Accounts,Financial statements
+0614,Accounting,3 Other Forms of Accounts,3.1 Manufacturing Accounts,Production costs
+0614,Accounting,3 Other Forms of Accounts,3.1 Manufacturing Accounts,Manufacturing accounts and income statements
+0614,Accounting,3 Other Forms of Accounts,3.2 Incomplete Records,Profit by capital comparison
+0614,Accounting,3 Other Forms of Accounts,3.2 Incomplete Records,Preparing financial statements
+0614,Accounting,3 Other Forms of Accounts,3.3 Non-Profit Organisations,Receipts and payments account
+0614,Accounting,3 Other Forms of Accounts,3.3 Non-Profit Organisations,Income and expenditure account
+0614,Accounting,3 Other Forms of Accounts,3.4 Payroll Accounting,Payroll records
+0614,Accounting,3 Other Forms of Accounts,3.4 Payroll Accounting,Bookkeeping entries
+0614,Accounting,3 Other Forms of Accounts,3.5 Farm Accounts,Farm income and expenses
+0614,Accounting,3 Other Forms of Accounts,3.5 Farm Accounts,Farm financial statements
+0614,Accounting,4 Interpretation of Accounts,4.1 Interpretation,Ratios
+0614,Accounting,4 Interpretation of Accounts,4.1 Interpretation,Interpretation and evaluation of financial statements
+0615,Business Studies,1 The Business Organisation,1.1 Purpose of Business Activity,Economic problem
+0615,Business Studies,1 The Business Organisation,1.1 Purpose of Business Activity,Economic systems
+0615,Business Studies,1 The Business Organisation,1.1 Purpose of Business Activity,Specialisation and division of labour
+0615,Business Studies,1 The Business Organisation,1.1 Purpose of Business Activity,Need for business activity
+0615,Business Studies,1 The Business Organisation,1.2 Economic Activities,Stages of production
+0615,Business Studies,1 The Business Organisation,1.2 Economic Activities,Size of business
+0615,Business Studies,1 The Business Organisation,1.2 Economic Activities,Business activities in Botswana
+0615,Business Studies,1 The Business Organisation,1.3 Business Units,Private sector businesses in Botswana
+0615,Business Studies,1 The Business Organisation,1.3 Business Units,Multinational corporation
+0615,Business Studies,1 The Business Organisation,1.4 Government in Business,Economic objectives
+0615,Business Studies,1 The Business Organisation,1.4 Government in Business,Economic policies
+0615,Business Studies,1 The Business Organisation,1.4 Government in Business,Government in production
+0615,Business Studies,1 The Business Organisation,1.4 Government in Business,Control of business
+0615,Business Studies,1 The Business Organisation,1.4 Government in Business,Assistance to business
+0615,Business Studies,2 Production Management,2.1 Business Location,Location of business
+0615,Business Studies,2 Production Management,2.1 Business Location,Business and environment
+0615,Business Studies,2 Production Management,2.1 Business Location,Government and location
+0615,Business Studies,2 Production Management,2.2 Production Strategies,Customer needs
+0615,Business Studies,2 Production Management,2.2 Production Strategies,Methods of production
+0615,Business Studies,2 Production Management,2.2 Production Strategies,Production strategies
+0615,Business Studies,2 Production Management,2.3 Production Activities,Five Ps of production
+0615,Business Studies,2 Production Management,2.3 Production Activities,Cost of production
+0615,Business Studies,2 Production Management,2.3 Production Activities,Break-even analysis
+0615,Business Studies,2 Production Management,2.3 Production Activities,Productivity
+0615,Business Studies,2 Production Management,2.3 Production Activities,Economies and diseconomies of scale
+0615,Business Studies,2 Production Management,2.4 Technology and Business,Innovation and change
+0615,Business Studies,2 Production Management,2.4 Technology and Business,Impact and use of technology
+0615,Business Studies,3 People and Organisational Behaviour,3.1 Organisational Structure,Organisational structure
+0615,Business Studies,3 People and Organisational Behaviour,3.1 Organisational Structure,Formal business organisation
+0615,Business Studies,3 People and Organisational Behaviour,3.1 Organisational Structure,Centralisation and decentralisation
+0615,Business Studies,3 People and Organisational Behaviour,3.2 Managing a Business,Functions of management
+0615,Business Studies,3 People and Organisational Behaviour,3.2 Managing a Business,Roles in the workplace
+0615,Business Studies,3 People and Organisational Behaviour,3.3 Communication,Need for communication
+0615,Business Studies,3 People and Organisational Behaviour,3.3 Communication,Internal communication
+0615,Business Studies,3 People and Organisational Behaviour,3.3 Communication,External communication
+0615,Business Studies,4 People in the Workplace,4.1 Motivation,Motivating factors
+0615,Business Studies,4 People in the Workplace,4.1 Motivation,Leadership
+0615,Business Studies,4 People in the Workplace,4.2 Human Resource Management,Recruitment and selection
+0615,Business Studies,4 People in the Workplace,4.2 Human Resource Management,Training and development
+0615,Business Studies,4 People in the Workplace,4.3 Industrial Relations,Groupings at the workplace
+0615,Business Studies,4 People in the Workplace,4.3 Industrial Relations,Trade unions
+0615,Business Studies,4 People in the Workplace,4.3 Industrial Relations,Collective bargaining
+0615,Business Studies,4 People in the Workplace,4.3 Industrial Relations,Industrial action
+0615,Business Studies,5 Business Finance,5.1 Business Accounting,Documents and records
+0615,Business Studies,5 Business Finance,5.1 Business Accounting,Final accounts
+0615,Business Studies,5 Business Finance,5.1 Business Accounting,Analysis of final accounts
+0615,Business Studies,5 Business Finance,5.2 Financial Forecasting,Budgeting and forecasting
+0615,Business Studies,5 Business Finance,5.2 Financial Forecasting,Cash flow forecast
+0615,Business Studies,5 Business Finance,5.3 Financing Business Activity,Need for finance
+0615,Business Studies,5 Business Finance,5.3 Financing Business Activity,Sources of finance
+0615,Business Studies,5 Business Finance,5.3 Financing Business Activity,"Short, medium and long-term finance"
+0615,Business Studies,6 Marketing Management,6.1 Marketing and Market Research,Marketing
+0615,Business Studies,6 Marketing Management,6.1 Marketing and Market Research,Questionnaires
+0615,Business Studies,6 Marketing Management,6.1 Marketing and Market Research,Presenting research data
+0615,Business Studies,6 Marketing Management,6.2 Marketing Mix - Product,Product
+0615,Business Studies,6 Marketing Management,6.2 Marketing Mix - Product,Branding and packaging
+0615,Business Studies,6 Marketing Management,6.2 Marketing Mix - Product,Product life cycle
+0615,Business Studies,6 Marketing Management,6.3 Marketing Mix - Price,Price in a free market
+0615,Business Studies,6 Marketing Management,6.3 Marketing Mix - Price,Pricing strategies
+0615,Business Studies,6 Marketing Management,6.4 Marketing Mix - Promotion,Promotion
+0615,Business Studies,6 Marketing Management,6.4 Marketing Mix - Promotion,Advertising
+0615,Business Studies,6 Marketing Management,6.4 Marketing Mix - Promotion,Other methods
+0615,Business Studies,6 Marketing Management,6.5 Marketing Mix - Place,Place
+0615,Business Studies,6 Marketing Management,6.5 Marketing Mix - Place,Globalisation of business
+0615,Business Studies,7 Starting a Business,7.1 Finding Business Ideas,Entrepreneurship
+0615,Business Studies,7 Starting a Business,7.1 Finding Business Ideas,Feasible business ideas
+0615,Business Studies,7 Starting a Business,7.1 Finding Business Ideas,Market research
+0615,Business Studies,7 Starting a Business,7.2 Planning and Start Up,Business plan
+0615,Business Studies,7 Starting a Business,7.2 Planning and Start Up,Start-up plans
+0615,Business Studies,7 Starting a Business,7.2 Planning and Start Up,Managing the business
+0616,Physical Education,1 Introduction to Physical Education,Physical Education,
+0616,Physical Education,2 Health and Fitness,Cardio-vascular and skeletal-muscular systems,
+0616,Physical Education,2 Health and Fitness,Diet and physical activity,
+0616,Physical Education,3 Ball Games,Types of games,
+0616,Physical Education,4 Athletics,Track and field,
+0616,Physical Education,5 Leisure and Recreation,Leisure and recreation,
+0616,Physical Education,6 Creative Dance,Dance and choreography,
+0616,Physical Education,7 Sport and Society,Sport participation,
+0616,Physical Education,8 Gymnastics,Gymnastic movements,
+0616,Physical Education,9 Water Environment and Hygiene,Swimming,
+0617,Music,1 Notation,1.1 Scales,
+0617,Music,1 Notation,1.2 Intervals,
+0617,Music,1 Notation,1.3 Composing and arranging,
+0617,Music,1 Notation,1.4 Chords,
+0617,Music,1 Notation,1.5 Cadence,
+0617,Music,1 Notation,1.6 Rhythm,
+0617,Music,1 Notation,1.7 Time signatures,
+0617,Music,1 Notation,1.8 Tempo,
+0617,Music,1 Notation,1.9 Dynamics,
+0617,Music,2 Appreciation,2.1 Texture,
+0617,Music,2 Appreciation,2.2 Form,
+0617,Music,2 Appreciation,2.3 Singing,
+0617,Music,2 Appreciation,2.4 Instrumentation,
+0617,Music,2 Appreciation,2.5 Music genres,
+0617,Music,3 Music Traditions,3.1 Western music,Romantic period
+0617,Music,3 Music Traditions,3.1 Western music,Twentieth century
+0617,Music,3 Music Traditions,3.2 African music,
+0617,Music,4 Music of Botswana,4.1 Indigenous music,
+0617,Music,4 Music of Botswana,4.2 Modern music,
+0617,Music,5 Performance,5.1 Singing,
+0617,Music,5 Performance,"5.2 Instruments (one traditional, one modern)",
+0617,Music,5 Performance,5.3 Ensembles,
+1234,English Language,1 Basic English Language Skills,1.1 Respond to an exchange of ideas and opinions in various situations,
+1234,English Language,1 Basic English Language Skills,1.2 Demonstrate understanding of basic concepts in oral communication (context),
+1234,English Language,1 Basic English Language Skills,1.3 Display a culture of reading widely for pleasure and information,
+1234,English Language,1 Basic English Language Skills,"1.4 Develop ideas into coherent sentences, paragraphs and whole texts",
+1234,English Language,2 Lower Intermediate English Language Skills,2.1 Respond to an exchange of ideas and opinions in various situations,
+1234,English Language,2 Lower Intermediate English Language Skills,2.2 Listen actively to information in a variety of situations,
+1234,English Language,2 Lower Intermediate English Language Skills,2.3 Demonstrate understanding of basic concepts in oral communication,
+1234,English Language,2 Lower Intermediate English Language Skills,2.4 Display a culture of reading widely for pleasure and information,
+1234,English Language,2 Lower Intermediate English Language Skills,2.5 Demonstrate comprehension of a variety of texts,
+1234,English Language,2 Lower Intermediate English Language Skills,"2.6 Develop ideas into coherent sentences, paragraphs and whole texts",
+1234,English Language,2 Lower Intermediate English Language Skills,"2.7 Write clearly, accurately and appropriately in varied situations",
+1234,English Language,2 Lower Intermediate English Language Skills,2.8 Demonstrate understanding of written and spoken forms,
+1234,English Language,3 Intermediate English Language Skills,3.1 Listen actively to information in a variety of situations,
+1234,English Language,3 Intermediate English Language Skills,3.2 Speak fluently and expressively on a range of topics,
+1234,English Language,3 Intermediate English Language Skills,3.3 Display a culture of reading widely for pleasure and information,
+1234,English Language,3 Intermediate English Language Skills,"3.4 Develop ideas into coherent sentences, paragraphs and whole texts",
+1234,English Language,3 Intermediate English Language Skills,"3.5 Write clearly, accurately and appropriately in varied situations",
+1234,English Language,3 Intermediate English Language Skills,3.6 Demonstrate understanding of written and spoken forms of language,
+1234,English Language,4 Upper Intermediate English Language Skills,4.1 Evaluate what is heard in different situations,
+1234,English Language,4 Upper Intermediate English Language Skills,4.2 Communicate appropriately in varied situations,
+1234,English Language,4 Upper Intermediate English Language Skills,4.3 Display a culture of reading widely for pleasure and information,
+1234,English Language,4 Upper Intermediate English Language Skills,4.4 Demonstrate an understanding of referencing,
+1234,English Language,4 Upper Intermediate English Language Skills,"4.5 Develop ideas into coherent sentences, paragraphs and whole texts",
+1234,English Language,4 Upper Intermediate English Language Skills,"4.6 Write clearly, accurately and appropriately in varied situations",
+1234,English Language,4 Upper Intermediate English Language Skills,4.7 Demonstrate understanding of written and spoken forms,
+1234,English Language,5 Advanced English Language Skills,5.1 Interpret features of pronunciation for meaning,
+1234,English Language,5 Advanced English Language Skills,5.2 Demonstrate understanding of basic concepts in oral communication,
+1234,English Language,5 Advanced English Language Skills,5.3 Communicate orally in a formal setting,
+1234,English Language,5 Advanced English Language Skills,5.4 Display a culture of reading widely for pleasure and information,
+1234,English Language,5 Advanced English Language Skills,"5.5 Develop ideas into coherent sentences, paragraphs and whole texts",
+1234,English Language,5 Advanced English Language Skills,"5.6 Write clearly, accurately and appropriately in varied situations",
+1254,Hospitality & Tourism Studies,1 Introduction to Hospitality and Tourism,1.1 Understanding the industry,
+1254,Hospitality & Tourism Studies,1 Introduction to Hospitality and Tourism,1.2 Impacts of hospitality and tourism,
+1254,Hospitality & Tourism Studies,2 Customer Service Excellence,2.1 Understanding excellent customer service,
+1254,Hospitality & Tourism Studies,2 Customer Service Excellence,2.2 Customer service in the industry,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.1 Understanding tour guiding services,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.2 Tour guiding service skills,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.3 Understanding travel services,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.4 Travel service skills,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.5 Understanding front office services,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.6 Front office service skills,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.7 Understanding housekeeping services,
+1254,Hospitality & Tourism Studies,3 Hospitality and Tourism Services,3.8 Housekeeping service skills,
+1254,Hospitality & Tourism Studies,4 Food and Beverage Service,4.1 Understanding the department,
+1254,Hospitality & Tourism Studies,4 Food and Beverage Service,4.2 Food and beverage service skills,
+1254,Hospitality & Tourism Studies,5 Food Preparation,5.1 Understanding the kitchen,
+1254,Hospitality & Tourism Studies,5 Food Preparation,5.2 Care of the kitchen,
+1254,Hospitality & Tourism Studies,5 Food Preparation,5.3 Understanding food commodities,
+1254,Hospitality & Tourism Studies,5 Food Preparation,5.4 Understanding food preparation,
+1254,Hospitality & Tourism Studies,5 Food Preparation,5.5 Food preparation skills,
+1255,Animal Production,1 Rear Animals,1.1 Trends in animal production,
+1255,Animal Production,1 Rear Animals,1.2 Raising animals,
+1255,Animal Production,1 Rear Animals,1.3 Livestock husbandry practices,
+1255,Animal Production,1 Rear Animals,1.4 Harvesting livestock products,
+1255,Animal Production,1 Rear Animals,1.5 Marketing livestock products,
+1255,Animal Production,2 Feed Livestock,2.1 Feeding livestock,
+1255,Animal Production,2 Feed Livestock,2.2 Range composition and management,
+1255,Animal Production,2 Feed Livestock,2.3 Digestive system of livestock,
+1255,Animal Production,3 Breed Livestock,3.1 Reproductive systems of livestock,
+1255,Animal Production,3 Breed Livestock,3.2 Livestock breeding,
+1255,Animal Production,4 Maintain Livestock Health,4.1 Parasite control,
+1255,Animal Production,4 Maintain Livestock Health,4.2 Disease control,
+1255,Animal Production,5 Rear Game,5.1 Rearing game,
+1255,Animal Production,5 Rear Game,5.2 Capturing game,
+1255,Animal Production,5 Rear Game,5.3 Marketing game and game products,
+1255,Animal Production,6 Field Practical Training,6.1 Day-to-day farm activities and reporting,
+1256,Field Crop Production,1 Grow Plants,1.1 Trends of field crop production in Botswana,
+1256,Field Crop Production,1 Grow Plants,1.2 Growth and development of plants,
+1256,Field Crop Production,1 Grow Plants,1.3 Propagation of field crops,
+1256,Field Crop Production,2 Produce Field Crops,2.1 Pre-planting activities,
+1256,Field Crop Production,2 Produce Field Crops,2.2 Planting field crops,
+1256,Field Crop Production,2 Produce Field Crops,2.3 Cropping systems,
+1256,Field Crop Production,3 Maintain the Health of Field Crops,3.1 Management of field crops,
+1256,Field Crop Production,3 Maintain the Health of Field Crops,3.2 Use of chemicals,
+1256,Field Crop Production,3 Maintain the Health of Field Crops,3.3 Weed control,
+1256,Field Crop Production,3 Maintain the Health of Field Crops,3.4 Pest control,
+1256,Field Crop Production,3 Maintain the Health of Field Crops,3.5 Disease control,
+1256,Field Crop Production,4 Harvest Field Crops,4.1 Harvesting processes,
+1256,Field Crop Production,4 Harvest Field Crops,4.2 Post-harvest processes,
+1256,Field Crop Production,4 Harvest Field Crops,4.3 Marketing of products and by-products,
+1256,Field Crop Production,5 Produce Fodder,5.1 Pre-planting activities,
+1256,Field Crop Production,5 Produce Fodder,5.2 Planting fodder crops,
+1256,Field Crop Production,5 Produce Fodder,5.3 Management of fodder crops,
+1256,Field Crop Production,5 Produce Fodder,5.4 Harvesting fodder crops,
+1256,Field Crop Production,5 Produce Fodder,5.5 Marketing of fodder crops,
+1256,Field Crop Production,6 Field Practical Training,6.1 Field practical training,
+1257,Horticulture,1 Grow Plants,1.1 Trends of horticulture in Botswana,
+1257,Horticulture,1 Grow Plants,1.2 Plant growth and development,
+1257,Horticulture,1 Grow Plants,1.3 Propagation of horticultural crops,
+1257,Horticulture,2 Produce Vegetable Crops,2.1 Pre-planting activities,
+1257,Horticulture,2 Produce Vegetable Crops,2.2 Planting vegetable crops,
+1257,Horticulture,2 Produce Vegetable Crops,2.3 Managing vegetable crops,
+1257,Horticulture,2 Produce Vegetable Crops,2.4 Maintaining crop health,
+1257,Horticulture,2 Produce Vegetable Crops,2.5 Harvesting vegetable crops,
+1257,Horticulture,2 Produce Vegetable Crops,2.6 Marketing vegetable products,
+1257,Horticulture,3 Produce Fruit Trees,3.1 Pre-planting activities,
+1257,Horticulture,3 Produce Fruit Trees,3.2 Producing seedlings,
+1257,Horticulture,3 Produce Fruit Trees,3.3 Planting fruit trees,
+1257,Horticulture,3 Produce Fruit Trees,3.4 Managing fruit trees,
+1257,Horticulture,3 Produce Fruit Trees,3.5 Maintaining tree health,
+1257,Horticulture,3 Produce Fruit Trees,3.6 Harvesting fruit trees,
+1257,Horticulture,3 Produce Fruit Trees,3.7 Marketing fruit tree products,
+1257,Horticulture,4 Produce Ornamentals and Lawn,4.1 Propagation of ornamental plants,
+1257,Horticulture,4 Produce Ornamentals and Lawn,4.2 Management of ornamentals,
+1257,Horticulture,4 Produce Ornamentals and Lawn,4.3 Marketing of ornamentals,
+1257,Horticulture,4 Produce Ornamentals and Lawn,4.4 Establishing a lawn,
+1257,Horticulture,4 Produce Ornamentals and Lawn,4.5 Management of lawn,
+1257,Horticulture,4 Produce Ornamentals and Lawn,4.6 Marketing of lawn planting materials,
+1257,Horticulture,5 Establish a Landscape,5.1 Landscaping,
+1257,Horticulture,5 Establish a Landscape,5.2 Maintaining a landscape,
+1257,Horticulture,6 Field Practical Training,6.1 Day-to-day farm activities and report production,
+1262,Food Studies,1 Diet and Health,,
+1262,Food Studies,2 The Kitchen Environment,,
+1262,Food Studies,3 Food Commodities,,
+1262,Food Studies,4 Catering Services,,
+1262,Food Studies,5 Preservation in Food Processing,,
+1263,Textiles and Clothing Design,Module 1,1.2 Yarns and weaves,
+1263,Textiles and Clothing Design,Module 1,1.3 Application of colour on fabrics,
+1263,Textiles and Clothing Design,Module 2,2.2 Machine faults and minor servicing,
+1263,Textiles and Clothing Design,Module 3,3.1 Hand stitches,
+1263,Textiles and Clothing Design,Module 3,3.2 Controlling fullness,
+1263,Textiles and Clothing Design,Module 3,3.3 Seams and seam neatening,
+1263,Textiles and Clothing Design,Module 3,3.4 Interfacing,
+1263,Textiles and Clothing Design,Module 3,3.5 Openings and fastenings,
+1263,Textiles and Clothing Design,Module 3,"3.6 Facings, bindings, collars, sleeves, waistbands and hems",
+1263,Textiles and Clothing Design,Module 3,3.7 Pockets,
+1263,Textiles and Clothing Design,Module 3,3.8 Decorative techniques,
+1263,Textiles and Clothing Design,Module 4,4.1 Elements and principles of design,
+1263,Textiles and Clothing Design,Module 4,"4.2 Measurements, basic blocks and patterns",
+1263,Textiles and Clothing Design,Module 5,5.1 Toile construction and fitting,
+1263,Textiles and Clothing Design,Module 5,"5.2 Constructing, labelling and costing a clothing item",
+1264,Innovative Design Aesthetics,1 Ecological Ethics,,
+1264,Innovative Design Aesthetics,2 Fundamentals in Product Development,,
+1264,Innovative Design Aesthetics,3 Craft Production,,
+1264,Innovative Design Aesthetics,4 The Living Space,,
+1264,Innovative Design Aesthetics,5 Production Design and Realisation,,
+1441,Entrepreneurship,"1 Entrepreneurial Traits, Roles and Challenges",,
+1441,Entrepreneurship,2 The Business Environment,,
+1441,Entrepreneurship,3 Generating Enterprise Ideas,,
+1441,Entrepreneurship,4 Preparing a Business Plan,,
+1441,Entrepreneurship,5 Keeping Business Records,,
+1441,Entrepreneurship,6 Conducting a Business Activity,,
+1442,Accounting,Module 1,1.1 Nature and functions of accounting,
+1442,Accounting,Module 1,1.2 Accounting equation,
+1442,Accounting,Module 1,1.3 Double entry and ledger,
+1442,Accounting,Module 1,1.4 Prime entry records,
+1442,Accounting,Module 1,1.5 Payroll,
+1442,Accounting,Module 2,2.1 Trial balance,
+1442,Accounting,Module 2,2.2 Errors and their treatment,
+1442,Accounting,Module 2,2.3 Bank reconciliation,
+1442,Accounting,Module 2,2.4 Control accounts,
+1442,Accounting,Module 3,3.1 Capital and revenue items,
+1442,Accounting,Module 3,3.2 Ledger adjustments,
+1442,Accounting,Module 3,3.3 Financial statements for trading and service businesses,
+1442,Accounting,Module 3,3.4 Non-profit organisations,
+1442,Accounting,Module 3,3.5 Incomplete records,
+1442,Accounting,Module 3,3.6 Manufacturing business,
+1442,Accounting,Module 3,3.7 Farm business,
+1442,Accounting,Module 4,4.1 Accounting ratios,
+1442,Accounting,Module 5,5.1 VAT,
+1443,Economics,1 Introduction to Economics,1.1 Meaning of economics,
+1443,Economics,1 Introduction to Economics,"1.2 Economic problem, factors of production, opportunity cost, PPF",
+1443,Economics,2 The Allocation of Resources,2.1 Economic systems,
+1443,Economics,2 The Allocation of Resources,"2.2 Supply, demand and equilibrium",
+1443,Economics,2 The Allocation of Resources,2.3 Elasticity of demand and supply,
+1443,Economics,3 Role of Government in the Economy,3.1 Government intervention,
+1443,Economics,3 Role of Government in the Economy,3.2 Government economic objectives,
+1443,Economics,3 Role of Government in the Economy,3.3 Government economic policies,
+1443,Economics,4 The Private Firm,4.1 Sizes of firms,
+1443,Economics,4 The Private Firm,"4.2 Costs of production, revenue and profit",
+1443,Economics,4 The Private Firm,4.3 Monopoly and perfect competition,
+1443,Economics,5 International Trade and Globalisation,5.1 Specialisation by nation,
+1443,Economics,5 International Trade and Globalisation,"5.2 Globalisation, free trade and protectionism",
+1443,Economics,5 International Trade and Globalisation,5.3 Balance of payments,
+1443,Economics,5 International Trade and Globalisation,5.4 Exchange rate systems,
+1517,Agricultural Science,1 Principles of Sustainable Agriculture,,
+1517,Agricultural Science,2 Soil and Soil Water Systems,,
+1517,Agricultural Science,3 Principles of Plant Growth,,
+1517,Agricultural Science,4 Protecting Crops from Pests and Diseases,,
+1517,Agricultural Science,5 Anatomy and Physiology of Animals,,
+1517,Agricultural Science,6 Protecting Animals from Diseases and Parasites,,
+1517,Agricultural Science,7 Breeding Livestock and Plants,,
+1517,Agricultural Science,8 Farm Machinery and Structures,,
+1517,Agricultural Science,9 Investigative Research Project,,

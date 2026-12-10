@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
+import '../data/exam_subjects.dart';
 import '../services/app_state.dart';
 import '../widgets/art.dart';
 import '../widgets/shell_scope.dart';
@@ -16,6 +17,7 @@ class ArenaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final p = app.profile;
+    final drills = subjectsMineFirst(p.subjects);
     return TabPage(
       children: [
         const PageHeader(
@@ -67,10 +69,10 @@ class ArenaScreen extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            itemCount: Subject.values.length,
+            itemCount: drills.length,
             separatorBuilder: (_, _) => const SizedBox(width: Space.s),
             itemBuilder: (context, i) {
-              final s = Subject.values[i];
+              final s = drills[i];
               return ActionChip(
                 avatar: ArenaArt(kind: s.art, color: s.color, size: 20),
                 label: Text(s.label),

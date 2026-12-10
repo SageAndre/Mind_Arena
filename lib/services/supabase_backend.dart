@@ -152,5 +152,28 @@ class SupabaseBackend implements ArenaBackend {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> fetchQuestions({DateTime? since}) async {
+    const page = 500;
+    final rows = <Map<String, dynamic>>[];
+    while (true) {
+      var query = client
+          .from('questions')
+          .select(
+            'id, subject, topics, prompt, options, answer_index, explanation, '
+            'tip, difficulty, active, updated_at',
+          );
+      if (since != null) {
+        query = query.gt('updated_at', since.toUtc().toIso8601String());
+      }
+      final batch = await query
+          .order('updated_at')
+          .order('id')
+          .range(rows.length, rows.length + page - 1);
+      rows.addAll(batch);
+      if (batch.length < page) return rows;
+    }
+  }
+
+  @override
   Future<DuelConnection> findDuel(PlayerProfile me) => _duels.findDuel(me);
 }

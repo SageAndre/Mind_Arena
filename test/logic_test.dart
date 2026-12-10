@@ -21,8 +21,9 @@ void main() {
         expect(q.answerIndex, inInclusiveRange(0, 3), reason: q.id);
         expect(q.options.toSet().length, 4, reason: '${q.id} duplicate option');
         expect(q.explanation, isNotEmpty);
-        expect(q.tip, isNotEmpty);
       }
+      // The hand-written set all have study tips; the syllabus set may not.
+      expect(starterQuestions.every((q) => q.tip.isNotEmpty), isTrue);
     });
 
     test('daily picks are deterministic per seed', () {

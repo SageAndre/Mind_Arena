@@ -24,7 +24,7 @@ class DailyRound {
   final String title;
   final String description;
   final IconData icon;
-  final Widget Function(GameFinished onFinished, void Function(bool)? onAnswer)
+  final Widget Function(GameFinished onFinished, AnswerRecorded? onAnswer)
   build;
 }
 
@@ -74,6 +74,10 @@ List<DailyRound> dailyPlan(int seed) {
   ];
 }
 
-/// Subject of the day for the home-screen practice shortcut.
-Subject subjectOfTheDay(int seed) =>
-    Subject.values[seed % Subject.values.length];
+/// Subject of the day for the practice shortcut, rotating through the
+/// student's own subjects ([mine]), or through all of them if none have
+/// questions yet.
+Subject subjectOfTheDay(int seed, {List<Subject> mine = const []}) {
+  final from = mine.isEmpty ? Subject.values : mine;
+  return from[seed % from.length];
+}

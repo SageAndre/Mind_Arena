@@ -34,6 +34,25 @@ class MockBackend implements ArenaBackend {
   @override
   Future<ServerStanding?> fetchStanding(String day) async => null;
 
+  /// Question rows "on the server", for tests. Empty: the phone keeps its
+  /// built-in questions.
+  final List<Map<String, dynamic>> serverQuestions = [];
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchQuestions({DateTime? since}) async {
+    final rows = [
+      for (final r in serverQuestions)
+        if (since == null ||
+            DateTime.parse(r['updated_at'] as String).isAfter(since))
+          r,
+    ];
+    rows.sort(
+      (a, b) =>
+          (a['updated_at'] as String).compareTo(b['updated_at'] as String),
+    );
+    return rows;
+  }
+
   @override
   Future<SubmissionResult> submitActivity(
     PlayerProfile me,

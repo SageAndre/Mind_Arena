@@ -129,6 +129,15 @@ extension SubjectStyle on Subject {
     Subject.english => ArtKind.english,
     Subject.geography => ArtKind.geography,
     Subject.history => ArtKind.history,
+    Subject.scienceSingle ||
+    Subject.chemistry ||
+    Subject.physics ||
+    Subject.biology ||
+    Subject.socialBiology => ArtKind.science,
+    Subject.computerStudies ||
+    Subject.commerce ||
+    Subject.accounting ||
+    Subject.businessStudies => ArtKind.quiz,
   };
 
   String get blurb => switch (this) {
@@ -137,6 +146,15 @@ extension SubjectStyle on Subject {
     Subject.english => 'Grammar, meaning and writing',
     Subject.geography => 'Places, maps and our planet',
     Subject.history => 'Government, citizenship and history',
+    Subject.scienceSingle => 'Physics, chemistry and biology in one award',
+    Subject.chemistry => 'Matter, reactions and carbon chemistry',
+    Subject.physics => 'Forces, energy, waves and electricity',
+    Subject.biology => 'Cells, life processes and ecology',
+    Subject.socialBiology => 'The body, health and disease',
+    Subject.computerStudies => 'Hardware, programming and systems',
+    Subject.commerce => 'Trade, banking, insurance and transport',
+    Subject.accounting => 'Double entry, statements and ratios',
+    Subject.businessStudies => 'Running, staffing and marketing a business',
   };
 
   /// Key used for this subject's best score in [PlayerProfile.bestScores].

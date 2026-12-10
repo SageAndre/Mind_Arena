@@ -4,7 +4,7 @@ import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../data/bec_centres.dart';
-import '../data/bgcse_subjects.dart';
+import '../data/exam_subjects.dart';
 import '../services/app_state.dart';
 import '../widgets/art.dart';
 import '../widgets/ui.dart';
@@ -113,7 +113,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final school = _independent ? '' : _centre!.name;
     final region = _independent ? _region! : _centre!.region;
     final subjects = [
-      for (final s in bgcseSubjects)
+      for (final s in examSubjects)
         if (_subjects.contains(s.id)) s.id,
     ];
     if (_existing != null) {
@@ -266,7 +266,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         _sectionTitle(
           'Your subjects',
-          'Pick every BGCSE subject you are taking.',
+          'Pick every subject you are taking. The BEC is running the BGCSE and '
+              'the new BSSE side by side, so check which one each subject is.',
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: Space.m),
@@ -288,36 +289,47 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             style: context.type.bodySmall,
           ),
         ),
-        Wrap(
-          spacing: Space.s,
-          runSpacing: Space.s,
-          children: [
-            for (final s in bgcseSubjects)
-              FilterChip(
-                key: Key('subject-${s.id}'),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(s.name, overflow: TextOverflow.ellipsis),
+        for (final c in Curriculum.values) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s, bottom: Space.s),
+            child: Text(
+              c == Curriculum.bgcse ? 'BGCSE' : 'BSSE (new curriculum)',
+              key: Key('curriculum-${c.name}'),
+              style: context.type.titleSmall,
+            ),
+          ),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final s in examSubjects)
+                if (s.curriculum == c)
+                  FilterChip(
+                    key: Key('subject-${s.id}'),
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(s.name, overflow: TextOverflow.ellipsis),
+                        ),
+                        if (s.practice != null) ...[
+                          const SizedBox(width: 6),
+                          Icon(
+                            _practiceIcon,
+                            size: 16,
+                            semanticLabel: 'practice available',
+                          ),
+                        ],
+                      ],
                     ),
-                    if (s.practice != null) ...[
-                      const SizedBox(width: 6),
-                      Icon(
-                        _practiceIcon,
-                        size: 16,
-                        semanticLabel: 'practice available',
-                      ),
-                    ],
-                  ],
-                ),
-                selected: _subjects.contains(s.id),
-                onSelected: (on) => setState(
-                  () => on ? _subjects.add(s.id) : _subjects.remove(s.id),
-                ),
-              ),
-          ],
-        ),
+                    selected: _subjects.contains(s.id),
+                    onSelected: (on) => setState(
+                      () => on ? _subjects.add(s.id) : _subjects.remove(s.id),
+                    ),
+                  ),
+            ],
+          ),
+        ],
         const SizedBox(height: Space.m),
         Text(
           _subjects.isEmpty

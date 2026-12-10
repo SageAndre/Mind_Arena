@@ -4,7 +4,7 @@ import '../core/catalog.dart';
 import '../core/daily.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
-import '../data/bgcse_subjects.dart';
+import '../data/exam_subjects.dart';
 import '../data/question_bank.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
@@ -36,10 +36,13 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final p = app.profile;
-    final featured = subjectOfTheDay(app.todaySeed);
+    final featured = subjectOfTheDay(
+      app.todaySeed,
+      mine: practiceSubjectsFor(p.subjects),
+    );
 
     // The student's own subjects first, then the rest.
-    final mine = {for (final id in p.subjects) ?bgcseSubjectById(id)?.practice};
+    final mine = {for (final id in p.subjects) ?examSubjectById(id)?.practice};
     final subjects =
         Subject.values
             .where((s) => _matches(s.label) || _matches(s.blurb))
@@ -50,8 +53,9 @@ class _LearnScreenState extends State<LearnScreen> {
           );
     final comingSoon = [
       for (final id in p.subjects)
-        if (bgcseSubjectById(id) case final s? when s.practice == null) s.name,
+        if (examSubjectById(id) case final s? when s.practice == null) s.label,
     ];
+    final mySyllabi = [for (final id in p.subjects) ?examSubjectById(id)];
     final notes = studyNotes
         .where((n) => _matches(n.title) || _matches(n.summary))
         .toList();
@@ -115,11 +119,35 @@ class _LearnScreenState extends State<LearnScreen> {
             ),
           ],
         ],
+        if (!searching && mySyllabi.isNotEmpty) ...[
+          const SectionHeader(
+            'Your topics',
+            caption: 'Your score on every syllabus topic, and what to work on',
+          ),
+          Panel(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final (i, s) in mySyllabi.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  _SyllabusRow(
+                    subject: s,
+                    coverage: app.mastery.coverage(s.code),
+                    weak: app.mastery.weakest([
+                      s.code,
+                    ], today: app.today).length,
+                    onTap: () => openTopics(context, s),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
         if (subjects.isNotEmpty) ...[
           SectionHeader(
             'Subjects',
             caption:
-                'Mastery = your best quiz score out of $subjectQuizMaxScore',
+                'Bars show your best quiz score out of $subjectQuizMaxScore',
           ),
           if (!searching && comingSoon.isNotEmpty) ...[
             Text(
@@ -295,12 +323,72 @@ class _SubjectCard extends StatelessWidget {
           Text(
             best == null
                 ? 'Not started'
-                : '${(mastery * 100).round()}% mastery',
+                : 'Best quiz ${(mastery * 100).round()}%',
             style: context.type.labelSmall!.copyWith(
               color: best == null ? t.textMuted : t.text,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SyllabusRow extends StatelessWidget {
+  const _SyllabusRow({
+    required this.subject,
+    required this.coverage,
+    required this.weak,
+    required this.onTap,
+  });
+
+  final ExamSubject subject;
+  final ({int practised, int total}) coverage;
+  final int weak;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final (:practised, :total) = coverage;
+    return InkWell(
+      key: Key('syllabus-${subject.id}'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.l),
+        child: Row(
+          children: [
+            ProgressRing(
+              value: total == 0 ? 0 : practised / total,
+              color: t.accent,
+              size: 40,
+              stroke: 5,
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(subject.label, style: context.type.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$practised of $total topics practised',
+                    style: context.type.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            if (weak > 0) ...[
+              const SizedBox(width: Space.s),
+              Tag(
+                '$weak to work on',
+                color: Brand.coral,
+                icon: Icons.flag_rounded,
+              ),
+            ],
+            Icon(Icons.chevron_right_rounded, color: t.textMuted),
+          ],
+        ),
       ),
     );
   }

@@ -39,6 +39,12 @@ abstract class ArenaBackend {
     required String day,
   });
 
+  /// Question rows changed on the server after [since] (every row when
+  /// null), oldest change first, as stored: see the `questions` table in
+  /// `supabase/schema.sql`. Retired questions come with `active` false.
+  /// Needs no sign-in.
+  Future<List<Map<String, dynamic>>> fetchQuestions({DateTime? since});
+
   /// Matchmaking for a live 1v1 duel.
   Future<DuelConnection> findDuel(PlayerProfile me);
 }

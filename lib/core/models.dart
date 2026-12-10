@@ -1,14 +1,28 @@
 import 'dart:convert';
 
 /// The BGCSE subjects that have questions in the app. Enum names are
-/// stored in saved progress (e.g. `learn_history`), so they never change;
-/// [label] and [bgcseId] follow the BEC subject list (`subjects` table).
+/// stored in saved progress (e.g. `learn_history`) and accepted by the server
+/// as `learn_<name>`, so they never change; [label] and [bgcseId] follow the
+/// BEC subject list (`examSubjects` and the `subjects` table).
 enum Subject {
   math('Mathematics', 'mathematics', 0xFF6255E8),
   science('Science Double Award', 'science_double', 0xFF36B99A),
-  english('English', 'english', 0xFFF27679),
+  english('English Language', 'english', 0xFFF27679),
   geography('Geography', 'geography', 0xFF4C9BE8),
-  history('Social Studies', 'social_studies', 0xFFF5B942);
+  history('Social Studies', 'social_studies', 0xFFF5B942),
+  scienceSingle('Science Single Award', 'science_single', 0xFF2FA58A),
+  chemistry('Chemistry', 'chemistry', 0xFF9B6BE0),
+  physics('Physics', 'physics', 0xFF3F7FD6),
+  biology('Biology', 'biology', 0xFF4CAF6A),
+  socialBiology('Human & Social Biology', 'human_social_biology', 0xFFE0708F),
+  computerStudies('Computer Studies', 'computer_studies', 0xFF5A6ACF),
+  commerce('Commerce', 'commerce', 0xFFE8904C),
+  accounting('Accounting', 'accounting', 0xFF2E9CB0),
+  businessStudies('Business Studies', 'business_studies', 0xFFD9A43B);
+
+  /// Subjects every student meets, used for the Daily Challenge and duels so
+  /// that everyone gets a fair, shared set of questions.
+  static const general = [math, science, english, geography, history];
 
   const Subject(this.label, this.bgcseId, this.colorValue);
   final String label;
@@ -18,8 +32,10 @@ enum Subject {
   final int colorValue;
 }
 
-/// A multiple-choice question. Every question carries an explanation and a
-/// study tip so wrong answers become a learning moment.
+enum Difficulty { easy, medium, hard }
+
+/// A multiple-choice question. Every question carries an explanation, and
+/// most a study tip, so wrong answers become a learning moment.
 class Question {
   const Question({
     required this.id,
@@ -28,16 +44,28 @@ class Question {
     required this.options,
     required this.answerIndex,
     required this.explanation,
-    required this.tip,
+    this.tip = '',
+    this.difficulty,
+    required this.topics,
   });
 
   final String id;
   final Subject subject;
+
+  /// Syllabus topics this question tests (`SyllabusTopic.id`). A question can
+  /// serve several syllabi: a cell question is tagged in Science, Biology and
+  /// Human & Social Biology. Empty means it is not in any BEC syllabus.
+  final List<String> topics;
   final String prompt;
   final List<String> options;
   final int answerIndex;
   final String explanation;
+
+  /// Shown after a wrong answer. Empty when there is none.
   final String tip;
+
+  /// As set by the question writer, when known.
+  final Difficulty? difficulty;
 
   String get answer => options[answerIndex];
 }

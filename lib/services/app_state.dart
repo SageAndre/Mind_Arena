@@ -6,9 +6,12 @@ import 'package:flutter/foundation.dart' show ValueListenable, debugPrint;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/mastery.dart';
 import '../core/models.dart';
 import '../core/scoring.dart';
+import '../data/exam_subjects.dart';
 import 'backend.dart';
+import 'question_sync.dart';
 
 export '../core/scoring.dart' show Points, Xp;
 
@@ -36,6 +39,12 @@ class AppState extends ChangeNotifier {
       for (final raw in prefs.getStringList(_pendingKey) ?? const <String>[])
         ?_tryDecode(raw),
     ];
+    try {
+      _mastery = MasteryLog.decode(prefs.getString(_masteryKey) ?? '{}');
+    } catch (_) {
+      _mastery = MasteryLog(); // Corrupt data: start the log again.
+    }
+    _questions = QuestionSync(backend: backend, prefs: prefs)..load();
   }
 
   static ActivitySubmission? _tryDecode(String raw) {
@@ -59,6 +68,10 @@ class AppState extends ChangeNotifier {
   /// Finished activities the server hasn't confirmed yet (e.g. offline).
   static const _pendingKey = 'pending.v1';
 
+  /// Answers per syllabus topic (see `core/mastery.dart`). Kept apart from
+  /// the profile so the profile format is unchanged.
+  static const _masteryKey = 'mastery.v1';
+
   final ArenaBackend backend;
   final SharedPreferences prefs;
   final DateTime Function() _clock;
@@ -67,6 +80,10 @@ class AppState extends ChangeNotifier {
   late final ValueNotifier<ThemeMode> _themeMode;
   late List<String> _recent;
   late List<ActivitySubmission> _pending;
+
+  /// Downloads corrected and new questions (see `question_sync.dart`).
+  late final QuestionSync _questions;
+  late MasteryLog _mastery;
   Future<void>? _flushing;
   final _random = Random.secure();
 
@@ -181,9 +198,22 @@ class AppState extends ChangeNotifier {
     p.dailyScores[today] = score;
   }
 
-  Future<void> recordAnswer({required bool correct}) async {
+  /// How well the student knows each syllabus topic.
+  MasteryLog get mastery => _mastery;
+
+  /// BEC syllabus codes of the student's subjects.
+  List<String> get subjectCodes => [
+    for (final id in _profile?.subjects ?? const <String>[])
+      ?examSubjectById(id)?.code,
+  ];
+
+  /// Counts a quiz answer towards accuracy and towards the mastery of every
+  /// topic the question is tagged with.
+  Future<void> recordAnswer(Question question, {required bool correct}) async {
     profile.questionsAnswered++;
     if (correct) profile.questionsCorrect++;
+    _mastery.record(question, correct: correct, day: today);
+    await prefs.setString(_masteryKey, _mastery.encode());
     await _save();
   }
 
@@ -237,14 +267,18 @@ class AppState extends ChangeNotifier {
   Future<void> resetProgress() async {
     _profile = null;
     _recent = const [];
+    _mastery = MasteryLog();
     await prefs.remove(_profileKey);
     await prefs.remove(_recentKey);
+    await prefs.remove(_masteryKey);
     notifyListeners();
   }
 
-  /// Sends queued activities, then adopts the server's XP and today's Daily
-  /// Challenge score. Safe to call any time; does nothing offline.
+  /// Downloads changed questions, sends queued activities, then adopts the
+  /// server's XP and today's Daily Challenge score. Safe to call any time;
+  /// does nothing offline.
   Future<void> syncWithServer() async {
+    await _refreshQuestions();
     final p = _profile;
     if (p == null) return;
     await _flushPending();
@@ -261,6 +295,14 @@ class AppState extends ChangeNotifier {
       await _save();
     } catch (e) {
       debugPrint('Could not refresh from the server: $e');
+    }
+  }
+
+  Future<void> _refreshQuestions() async {
+    try {
+      if (await _questions.refresh()) notifyListeners();
+    } catch (e) {
+      debugPrint('Could not download questions: $e');
     }
   }
 

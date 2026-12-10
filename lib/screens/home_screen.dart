@@ -5,12 +5,14 @@ import '../core/daily.dart';
 import '../core/models.dart';
 import '../core/progress.dart';
 import '../core/theme.dart';
+import '../data/exam_subjects.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
 import '../widgets/art.dart';
 import '../widgets/shell_scope.dart';
 import '../widgets/ui.dart';
 import 'launch.dart';
+import 'topics_screen.dart';
 
 const _weekdays = [
   'Monday',
@@ -104,13 +106,36 @@ class HomeScreen extends StatelessWidget {
           score: app.todayScore,
           rounds: dailyPlan(app.todaySeed),
         ),
-        // 3. Cognitive performance.
+        // 3. Weakest syllabus topics, from recent answers.
+        if (app.mastery.weakest(app.subjectCodes, today: app.today)
+            case final weak when weak.isNotEmpty) ...[
+          const SectionHeader(
+            'Focus areas',
+            caption: 'Topics where your recent answers show room to grow',
+          ),
+          Panel(
+            key: const Key('focusAreas'),
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final (i, (topic, m)) in weak.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  _FocusRow(
+                    subject: examSubjectByCode(topic.subjectCode)?.label ?? '',
+                    child: TopicRow(topic: topic, mastery: m),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        // 4. Cognitive performance.
         const SectionHeader(
           'Your skills',
           caption: 'Based on your quiz accuracy and personal bests',
         ),
         _SkillsPanel(stats: skillStatsFor(p)),
-        // 4. Continue.
+        // 5. Continue.
         if (recent.isNotEmpty) ...[
           const SectionHeader('Pick up where you left off'),
           SizedBox(
@@ -130,10 +155,10 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
-        // 5. Recommended.
+        // 6. Recommended.
         const SectionHeader('Recommended for you'),
         ..._recommendations(context, app),
-        // 6. Progress summary.
+        // 7. Progress summary.
         const SectionHeader('Your progress'),
         _ProgressStrip(
           level: p.xpLevel,
@@ -151,7 +176,10 @@ class HomeScreen extends StatelessWidget {
 
   List<Widget> _recommendations(BuildContext context, AppState app) {
     final p = app.profile;
-    final subject = subjectOfTheDay(app.todaySeed);
+    final subject = subjectOfTheDay(
+      app.todaySeed,
+      mine: practiceSubjectsFor(p.subjects),
+    );
     final note = studyNotes.firstWhere(
       (n) => !p.notesRead.contains(n.id),
       orElse: () => studyNotes[app.todaySeed % studyNotes.length],
@@ -196,6 +224,30 @@ class HomeScreen extends StatelessWidget {
         onTap: () => openNote(context, note),
       ),
     ];
+  }
+}
+
+class _FocusRow extends StatelessWidget {
+  const _FocusRow({required this.subject, required this.child});
+
+  final String subject;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
+          child: Text(
+            subject.toUpperCase(),
+            style: context.type.labelSmall!.copyWith(letterSpacing: 0.8),
+          ),
+        ),
+        child,
+      ],
+    );
   }
 }
 

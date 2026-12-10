@@ -1,15 +1,32 @@
 import 'dart:math';
 
 import '../core/models.dart';
+import 'bec_questions.dart';
 
-/// Starter question bank. In production this would be served by the backend
-/// and curated per curriculum; it is bundled here so the prototype works
-/// offline.
-const List<Question> questionBank = [
+/// The questions built into the app: the hand-written starter set below,
+/// then the syllabus questions generated from supabase/seed/questions.csv.
+/// The same set is loaded into the database by supabase/questions.sql.
+const List<Question> bundledQuestions = [...starterQuestions, ...becQuestions];
+
+List<Question> _questionBank = bundledQuestions;
+
+/// Every question the app can ask: the bundled set, with the changes
+/// downloaded from the server applied (see `services/question_sync.dart`).
+List<Question> get questionBank => _questionBank;
+
+/// Replaces the questions in use. Called when downloaded questions are
+/// loaded; pass [bundledQuestions] to go back to the built-in set.
+void useQuestions(List<Question> questions) {
+  _questionBank = List.unmodifiable(questions);
+}
+
+/// The original hand-written questions, each with a study tip.
+const List<Question> starterQuestions = [
   // ---------------- Mathematics ----------------
   Question(
     id: 'm1',
     subject: Subject.math,
+    topics: ['0563/1/1.1/fractions'],
     prompt: 'What is 15% of 80?',
     options: ['8', '12', '15', '20'],
     answerIndex: 1,
@@ -23,6 +40,7 @@ const List<Question> questionBank = [
   Question(
     id: 'm2',
     subject: Subject.math,
+    topics: ['0563/3/3.3/equations'],
     prompt: 'Solve for x: 3x + 7 = 22',
     options: ['x = 3', 'x = 5', 'x = 7', 'x = 9'],
     answerIndex: 1,
@@ -36,6 +54,7 @@ const List<Question> questionBank = [
   Question(
     id: 'm3',
     subject: Subject.math,
+    topics: ['0563/4/4.1'],
     prompt: 'What is the sum of the interior angles of a triangle?',
     options: ['90°', '180°', '270°', '360°'],
     answerIndex: 1,
@@ -49,6 +68,7 @@ const List<Question> questionBank = [
   Question(
     id: 'm4',
     subject: Subject.math,
+    topics: ['0563/1/1.1/types-of-numbers'],
     prompt: 'Which of these is a prime number?',
     options: ['21', '27', '29', '33'],
     answerIndex: 2,
@@ -62,6 +82,7 @@ const List<Question> questionBank = [
   Question(
     id: 'm5',
     subject: Subject.math,
+    topics: ['0563/2/2.1/perimeter'],
     prompt: 'A rectangle is 8 cm long and 5 cm wide. What is its perimeter?',
     options: ['13 cm', '26 cm', '40 cm', '80 cm'],
     answerIndex: 1,
@@ -75,6 +96,7 @@ const List<Question> questionBank = [
   Question(
     id: 'm6',
     subject: Subject.math,
+    topics: ['0563/1/1.1/indices'],
     prompt: 'What is 2⁵?',
     options: ['10', '25', '32', '64'],
     answerIndex: 2,
@@ -90,6 +112,11 @@ const List<Question> questionBank = [
   Question(
     id: 's1',
     subject: Subject.science,
+    topics: [
+      '0569/biology/13/nutrition',
+      '0568/biology/13/nutrition',
+      '0572/3/3.3',
+    ],
     prompt: 'Which gas do plants take in for photosynthesis?',
     options: ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'],
     answerIndex: 2,
@@ -103,6 +130,11 @@ const List<Question> questionBank = [
   Question(
     id: 's2',
     subject: Subject.science,
+    topics: [
+      '0569/chemistry/6/periodic-table',
+      '0568/chemistry/6/periodic-table',
+      '0570/1/1.3',
+    ],
     prompt: 'What is the chemical symbol for sodium?',
     options: ['S', 'So', 'Na', 'Sd'],
     answerIndex: 2,
@@ -114,6 +146,12 @@ const List<Question> questionBank = [
   Question(
     id: 's3',
     subject: Subject.science,
+    topics: [
+      '0569/biology/13/transport-and-circulation',
+      '0568/biology/13/transport-and-circulation',
+      '0572/2/2.3',
+      '0573/5/circulation-of-blood',
+    ],
     prompt: 'Which organ pumps blood around the human body?',
     options: ['Lungs', 'Heart', 'Liver', 'Kidneys'],
     answerIndex: 1,
@@ -127,6 +165,7 @@ const List<Question> questionBank = [
   Question(
     id: 's4',
     subject: Subject.science,
+    topics: ['0569/physics/1/forces', '0568/physics/1/forces', '0571/1/1.5'],
     prompt: 'What is the unit of force?',
     options: ['Joule', 'Watt', 'Newton', 'Pascal'],
     answerIndex: 2,
@@ -140,6 +179,7 @@ const List<Question> questionBank = [
   Question(
     id: 's5',
     subject: Subject.science,
+    topics: ['0569/physics/2/melting-and-boiling', '0571/2/2.5'],
     prompt: 'Water boils at what temperature at sea level?',
     options: ['50 °C', '90 °C', '100 °C', '120 °C'],
     answerIndex: 2,
@@ -154,6 +194,12 @@ const List<Question> questionBank = [
   Question(
     id: 's6',
     subject: Subject.science,
+    topics: [
+      '0569/biology/12/cell-processes-and-maintenance',
+      '0568/biology/12/cell-processes-and-maintenance',
+      '0572/1/1.1',
+      '0573/1/cells-the-building-blocks-in-organisation',
+    ],
     prompt: 'Which part of the cell contains genetic material?',
     options: ['Cell membrane', 'Nucleus', 'Cytoplasm', 'Cell wall'],
     answerIndex: 1,
@@ -169,6 +215,7 @@ const List<Question> questionBank = [
   Question(
     id: 'e1',
     subject: Subject.english,
+    topics: ['0561/writing/vocabulary', '1234/2/2.8'],
     prompt: 'Which word is a synonym of "rapid"?',
     options: ['Slow', 'Quick', 'Heavy', 'Quiet'],
     answerIndex: 1,
@@ -182,6 +229,7 @@ const List<Question> questionBank = [
   Question(
     id: 'e2',
     subject: Subject.english,
+    topics: ['0561/writing/spelling-and-punctuation', '1234/2/2.8'],
     prompt: 'Choose the correct sentence.',
     options: [
       'Their going to the market.',
@@ -200,6 +248,7 @@ const List<Question> questionBank = [
   Question(
     id: 'e3',
     subject: Subject.english,
+    topics: ['0561/reading/critical-reading', '1234/2/2.5'],
     prompt: '"The wind whispered through the trees" is an example of…',
     options: ['Simile', 'Personification', 'Alliteration', 'Hyperbole'],
     answerIndex: 1,
@@ -213,6 +262,7 @@ const List<Question> questionBank = [
   Question(
     id: 'e4',
     subject: Subject.english,
+    topics: ['0561/writing/grammar-and-usage', '1234/2/2.8'],
     prompt: 'What is the plural of "child"?',
     options: ['Childs', 'Childes', 'Children', 'Childrens'],
     answerIndex: 2,
@@ -226,6 +276,7 @@ const List<Question> questionBank = [
   Question(
     id: 'e5',
     subject: Subject.english,
+    topics: ['0561/writing/grammar-and-usage', '1234/2/2.8'],
     prompt: 'Identify the verb: "The students quickly finished their exam."',
     options: ['students', 'quickly', 'finished', 'exam'],
     answerIndex: 2,
@@ -237,6 +288,7 @@ const List<Question> questionBank = [
   Question(
     id: 'e6',
     subject: Subject.english,
+    topics: ['0561/writing/spelling-and-punctuation', '1234/2/2.8'],
     prompt: 'Which punctuation mark ends a direct question?',
     options: ['Full stop', 'Comma', 'Question mark', 'Colon'],
     answerIndex: 2,
@@ -252,6 +304,8 @@ const List<Question> questionBank = [
   Question(
     id: 'g1',
     subject: Subject.geography,
+    // Not in the BEC syllabus; to be replaced.
+    topics: [],
     prompt: 'Which is the largest ocean on Earth?',
     options: ['Atlantic', 'Indian', 'Arctic', 'Pacific'],
     answerIndex: 3,
@@ -265,6 +319,7 @@ const List<Question> questionBank = [
   Question(
     id: 'g2',
     subject: Subject.geography,
+    topics: ['0584/1/1.2'],
     prompt:
         'Which line of latitude divides Earth into the Northern and '
         'Southern Hemispheres?',
@@ -280,6 +335,8 @@ const List<Question> questionBank = [
   Question(
     id: 'g3',
     subject: Subject.geography,
+    // Not in the BEC syllabus; to be replaced.
+    topics: [],
     prompt: 'What is the longest river in Africa?',
     options: ['Congo', 'Niger', 'Nile', 'Zambezi'],
     answerIndex: 2,
@@ -293,6 +350,8 @@ const List<Question> questionBank = [
   Question(
     id: 'g4',
     subject: Subject.geography,
+    // Not in the BEC syllabus; to be replaced.
+    topics: [],
     prompt: 'How many continents are there (by the most common convention)?',
     options: ['5', '6', '7', '8'],
     answerIndex: 2,
@@ -306,6 +365,7 @@ const List<Question> questionBank = [
   Question(
     id: 'g5',
     subject: Subject.geography,
+    topics: ['0584/2/2.1'],
     prompt: 'What type of rock forms from cooled magma or lava?',
     options: ['Sedimentary', 'Metamorphic', 'Igneous', 'Limestone'],
     answerIndex: 2,
@@ -320,6 +380,7 @@ const List<Question> questionBank = [
   Question(
     id: 'g6',
     subject: Subject.geography,
+    topics: ['0584/1/1.2'],
     prompt: 'What does a map\'s scale tell you?',
     options: [
       'The direction of north',
@@ -340,6 +401,7 @@ const List<Question> questionBank = [
   Question(
     id: 'h1',
     subject: Subject.history,
+    topics: ['0585/3/3.3'],
     prompt: 'In a democracy, who holds ultimate political power?',
     options: [
       'The military',
@@ -359,6 +421,7 @@ const List<Question> questionBank = [
   Question(
     id: 'h2',
     subject: Subject.history,
+    topics: ['0585/4/4.4', '0583/7/7.1/united-nations-organisation'],
     prompt:
         'Which organisation was founded in 1945 to promote international '
         'peace and cooperation?',
@@ -379,6 +442,7 @@ const List<Question> questionBank = [
   Question(
     id: 'h3',
     subject: Subject.history,
+    topics: ['0585/3/3.3'],
     prompt: 'What is a constitution?',
     options: [
       'A list of national holidays',
@@ -397,6 +461,7 @@ const List<Question> questionBank = [
   Question(
     id: 'h4',
     subject: Subject.history,
+    topics: ['0585/3/3.3'],
     prompt:
         'The three arms of government are usually the executive, the '
         'legislature and…',
@@ -413,6 +478,8 @@ const List<Question> questionBank = [
   Question(
     id: 'h5',
     subject: Subject.history,
+    // Not in the BEC syllabus; to be replaced.
+    topics: [],
     prompt: 'The Industrial Revolution began in which country?',
     options: ['France', 'United States', 'Great Britain', 'Germany'],
     answerIndex: 2,
@@ -426,6 +493,7 @@ const List<Question> questionBank = [
   Question(
     id: 'h6',
     subject: Subject.history,
+    topics: ['0585/1/1.2', '0583/1/1.1/sources-of-history'],
     prompt: 'What is a primary source in history?',
     options: [
       'A textbook written today',
@@ -447,9 +515,17 @@ List<Question> questionsFor(Subject s) =>
     questionBank.where((q) => q.subject == s).toList();
 
 /// Picks [count] questions deterministically for [seed] so every player gets
-/// the same daily set.
+/// the same daily set. Without a [subject], picks from [Subject.general].
+/// The pool is sorted by id first, so the pick doesn't depend on the order
+/// questions arrived in.
 List<Question> pickQuestions(int seed, int count, {Subject? subject}) {
-  final pool = subject == null ? [...questionBank] : questionsFor(subject);
+  final pool =
+      (subject == null
+            ? questionBank
+                  .where((q) => Subject.general.contains(q.subject))
+                  .toList()
+            : questionsFor(subject))
+        ..sort((a, b) => a.id.compareTo(b.id));
   pool.shuffle(Random(seed));
   return pool.take(count).toList();
 }

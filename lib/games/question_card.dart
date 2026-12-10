@@ -31,9 +31,15 @@ class QuestionCard extends StatelessWidget {
           children: [
             ArtTile(kind: s.art, color: s.color, size: 28, radius: 8),
             const SizedBox(width: Space.s),
-            Text(
-              s.label.toUpperCase(),
-              style: context.type.labelMedium!.copyWith(color: t.ink(s.color)),
+            Flexible(
+              child: Text(
+                s.label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.type.labelMedium!.copyWith(
+                  color: t.ink(s.color),
+                ),
+              ),
             ),
           ],
         ),
@@ -250,7 +256,7 @@ class ExplanationPanel extends StatelessWidget {
             ),
             const SizedBox(height: Space.s),
             Text(question.explanation, style: context.type.bodyMedium),
-            if (!correct) ...[
+            if (!correct && question.tip.isNotEmpty) ...[
               const SizedBox(height: Space.m),
               Container(
                 padding: const EdgeInsets.all(Space.m),

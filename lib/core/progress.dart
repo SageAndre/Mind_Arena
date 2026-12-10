@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/exam_subjects.dart';
 import 'catalog.dart';
 import 'models.dart';
 import 'theme.dart';
@@ -66,7 +67,10 @@ class Achievement {
 /// notes in the app.
 List<Achievement> achievementsFor(PlayerProfile p, {required int notesTotal}) {
   final longest = longestStreak(p.dailyScores.keys);
-  final subjectsScored = Subject.values
+  // "Every subject" means the student's own subjects that have quizzes.
+  final mine = practiceSubjectsFor(p.subjects);
+  final subjects = mine.isEmpty ? Subject.general : mine;
+  final subjectsScored = subjects
       .where((s) => (p.bestScores[s.practiceId] ?? 0) > 0)
       .length;
   final sharpProgress = p.questionsAnswered >= 20 && p.accuracy >= 0.8 ? 1 : 0;
@@ -101,11 +105,11 @@ List<Achievement> achievementsFor(PlayerProfile p, {required int notesTotal}) {
     Achievement(
       id: 'all-subjects',
       title: 'All-Rounder',
-      description: 'Score in every subject quiz',
+      description: 'Score in the quiz of every subject you take',
       icon: Icons.auto_awesome_rounded,
       color: Brand.teal,
       progress: subjectsScored,
-      target: Subject.values.length,
+      target: subjects.length,
     ),
     Achievement(
       id: 'sharp',

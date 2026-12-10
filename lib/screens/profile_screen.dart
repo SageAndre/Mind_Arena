@@ -4,6 +4,7 @@ import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/progress.dart';
 import '../core/theme.dart';
+import '../data/exam_subjects.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
 import '../widgets/art.dart';
@@ -44,6 +45,14 @@ class ProfileScreen extends StatelessWidget {
     final achievements = achievementsFor(p, notesTotal: studyNotes.length);
     final earned = achievements.where((a) => a.earned).length;
     final longest = longestStreak(p.dailyScores.keys);
+    // The student's subjects (or the general ones), plus any other subject
+    // they have already scored in.
+    final mine = practiceSubjectsFor(p.subjects);
+    final shown = mine.isEmpty ? Subject.general : mine;
+    final meterSubjects = [
+      for (final s in subjectsMineFirst(p.subjects))
+        if (shown.contains(s) || p.bestScores[s.practiceId] != null) s,
+    ];
 
     return TabPage(
       children: [
@@ -143,7 +152,7 @@ class ProfileScreen extends StatelessWidget {
         Panel(
           child: Column(
             children: [
-              for (final (i, s) in Subject.values.indexed) ...[
+              for (final (i, s) in meterSubjects.indexed) ...[
                 if (i > 0) const SizedBox(height: Space.l),
                 _MeterRow(
                   art: s.art,

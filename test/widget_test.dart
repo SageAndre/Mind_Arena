@@ -194,6 +194,7 @@ void main() {
       answerIndex: 1,
       explanation: 'Two plus two is four.',
       tip: 'Count on your fingers.',
+      topics: [],
     );
     GameResult? result;
     await tester.pumpWidget(

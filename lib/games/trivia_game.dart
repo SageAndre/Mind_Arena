@@ -24,7 +24,7 @@ class TriviaGame extends StatefulWidget {
   final String gameId;
   final String title;
   final GameFinished onFinished;
-  final void Function(bool correct)? onAnswer;
+  final AnswerRecorded? onAnswer;
 
   static const pointsPerCorrect = 100;
   static const maxSpeedBonus = 50;
@@ -70,7 +70,7 @@ class _TriviaGameState extends State<TriviaGame> {
       _lessons.add(_q.tip);
     }
     _outcomes.add(correct);
-    widget.onAnswer?.call(correct);
+    widget.onAnswer?.call(_q, correct);
     setState(() {
       _selected = choice;
       _score += gained;
