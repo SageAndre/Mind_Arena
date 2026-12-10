@@ -233,31 +233,38 @@ class _MemoryGridGameState extends State<MemoryGridGame> {
                               (_phase == _Phase.showing &&
                                   _targets.contains(i)) ||
                               _hits.contains(i);
-                          return GestureDetector(
-                            key: ValueKey('tile$i'),
-                            onTap: () => _tap(i),
-                            child: AnimatedContainer(
-                              duration: Motion.duration(
-                                context,
-                                Motion.standard,
-                              ),
-                              curve: Curves.easeOut,
-                              decoration: BoxDecoration(
-                                color: _tileColor(t, i),
-                                borderRadius: BorderRadius.circular(Radii.sm),
-                                border: Border.all(
-                                  color: lit ? Colors.transparent : t.border,
+                          return Semantics(
+                            button: true,
+                            label:
+                                'Row ${i ~/ MemoryGridGame.gridSize + 1}, '
+                                'column ${i % MemoryGridGame.gridSize + 1}'
+                                '${lit ? ', lit' : ''}',
+                            child: GestureDetector(
+                              key: ValueKey('tile$i'),
+                              onTap: () => _tap(i),
+                              child: AnimatedContainer(
+                                duration: Motion.duration(
+                                  context,
+                                  Motion.standard,
                                 ),
-                                boxShadow: lit
-                                    ? [
-                                        BoxShadow(
-                                          color: Brand.teal.withValues(
-                                            alpha: 0.45,
+                                curve: Curves.easeOut,
+                                decoration: BoxDecoration(
+                                  color: _tileColor(t, i),
+                                  borderRadius: BorderRadius.circular(Radii.sm),
+                                  border: Border.all(
+                                    color: lit ? Colors.transparent : t.border,
+                                  ),
+                                  boxShadow: lit
+                                      ? [
+                                          BoxShadow(
+                                            color: Brand.teal.withValues(
+                                              alpha: 0.45,
+                                            ),
+                                            blurRadius: 16,
                                           ),
-                                          blurRadius: 16,
-                                        ),
-                                      ]
-                                    : null,
+                                        ]
+                                      : null,
+                                ),
                               ),
                             ),
                           );

@@ -13,6 +13,10 @@ abstract final class Brand {
   static const amber = Color(0xFFF5B942);
   static const teal = Color(0xFF36B99A);
 
+  /// Deeper teal and coral for solid fills that carry a white mark.
+  static const tealDeep = Color(0xFF1B8A6F);
+  static const coralDeep = Color(0xFFCF4448);
+
   /// Secondary hue used only where five distinct identities are needed
   /// (the five subjects).
   static const sky = Color(0xFF4C9BE8);
@@ -124,15 +128,15 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
     surfaceAlt: Color(0xFFEEEFF5),
     border: Color(0xFFE7E8F0),
     text: Color(0xFF20243A),
-    textMuted: Color(0xFF73788D),
+    textMuted: Color(0xFF676C7F),
     accent: Brand.indigo,
     accentFill: Brand.indigo,
     correct: Brand.teal,
-    correctInk: Color(0xFF1B8A6F),
+    correctInk: Color(0xFF187B63),
     wrong: Brand.coral,
-    wrongInk: Color(0xFFCF4448),
+    wrongInk: Color(0xFFBF3D41),
     warning: Brand.amber,
-    warningInk: Color(0xFFA9740A),
+    warningInk: Color(0xFF916309),
     shadow: Color(0x14202442),
   );
 

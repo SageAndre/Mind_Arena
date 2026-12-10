@@ -148,13 +148,13 @@ class _OptionTileState extends State<_OptionTile>
       _OptionState.correct => (
         t.tint(t.correct, 1.1),
         t.correct,
-        t.correct,
+        Brand.tealDeep,
         Colors.white,
       ),
       _OptionState.wrong => (
         t.tint(t.wrong, 1.1),
         t.wrong,
-        t.wrong,
+        Brand.coralDeep,
         Colors.white,
       ),
       _OptionState.dimmed => (t.surface, t.border, t.surfaceAlt, t.textMuted),
