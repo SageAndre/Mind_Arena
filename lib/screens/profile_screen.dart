@@ -114,7 +114,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             _Stat(
               Icons.event_available_rounded,
-              Brand.indigo,
+              Brand.blue,
               '${p.dailyScores.length}',
               'Daily challenges',
               'Completed',
@@ -146,10 +146,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         _AchievementGrid(achievements: achievements),
         // Performance.
-        const SectionHeader(
-          'Subject mastery',
-          caption: 'Best quiz score in each subject',
-        ),
+        const SectionHeader('Subject mastery'),
         Panel(
           child: Column(
             children: [
@@ -166,7 +163,7 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-        const SectionHeader('Game records', caption: 'Personal bests'),
+        const SectionHeader('Game records'),
         Panel(
           child: Column(
             children: [
@@ -184,10 +181,7 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         // Training history.
-        const SectionHeader(
-          'Training history',
-          caption: 'Daily Challenge scores, last 14 days',
-        ),
+        const SectionHeader('Last 14 days'),
         Panel(child: _HistoryChart(days: recentDailyHistory(p, app.now, 14))),
         // Settings.
         const SectionHeader('Settings'),

@@ -158,7 +158,7 @@ class _StoneDuelGameState extends State<StoneDuelGame> {
         ? t.textMuted
         : _playerTurn
         ? Brand.amber
-        : Brand.indigo;
+        : Brand.blue;
     return SafeArea(
       top: false,
       child: ContentWidth(

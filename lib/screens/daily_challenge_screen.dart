@@ -21,7 +21,7 @@ enum _Stage { intro, playing, between, submitting, done }
 
 /// Illustration and colour for a round.
 (ArtKind, Color) _styleFor(DailyRound r) => switch (r.kind) {
-  RoundKind.trivia => (ArtKind.quiz, Brand.indigo),
+  RoundKind.trivia => (ArtKind.quiz, Brand.blue),
   RoundKind.strategy => (stoneDuelInfo.art, stoneDuelInfo.color),
   RoundKind.miniGame =>
     r.title == speedMathInfo.title

@@ -6,7 +6,6 @@ import '../core/theme.dart';
 import '../data/exam_subjects.dart';
 import '../services/app_state.dart';
 import '../widgets/art.dart';
-import '../widgets/shell_scope.dart';
 import '../widgets/ui.dart';
 import 'launch.dart';
 
@@ -20,25 +19,15 @@ class ArenaScreen extends StatelessWidget {
     final drills = subjectsMineFirst(p.subjects);
     return TabPage(
       children: [
-        const PageHeader(
-          eyebrow: 'Compete and train',
-          title: 'Arena',
-          subtitle: 'Duel other players, or sharpen a skill in a quick game.',
-        ),
+        const PageHeader(title: 'Arena'),
         // 1. Live duels.
         _DuelHero(
           won: p.duelsWon,
           played: p.duelsPlayed,
           simulated: app.backend.simulatedDuels,
         ),
-        // 2. Daily competition.
-        const SectionHeader('Daily competition'),
-        _DailyCompetition(played: app.playedDailyToday, score: app.todayScore),
         // 3. Quick games.
-        const SectionHeader(
-          'Quick games',
-          caption: 'Each one trains a different skill',
-        ),
+        const SectionHeader('Games'),
         LayoutBuilder(
           builder: (context, c) {
             final wide = c.maxWidth > 560;
@@ -60,10 +49,7 @@ class ArenaScreen extends StatelessWidget {
           },
         ),
         // 4. Practice arena: subject drills.
-        const SectionHeader(
-          'Practice arena',
-          caption: 'Five-question subject drills, explained as you go',
-        ),
+        const SectionHeader('Subject drills'),
         SizedBox(
           height: 44,
           child: ListView.separated(
@@ -107,7 +93,7 @@ class _DuelHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
-    final bg = t.isDark ? const Color(0xFF2E2754) : const Color(0xFF23204A);
+    final bg = t.isDark ? const Color(0xFF0E2A66) : Brand.navy;
     final lost = played - won;
     final rate = played == 0 ? null : (won / played * 100).round();
     return Container(
@@ -226,57 +212,6 @@ class _HeroStat extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.65),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DailyCompetition extends StatelessWidget {
-  const _DailyCompetition({required this.played, required this.score});
-  final bool played;
-  final int? score;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arena;
-    return Panel(
-      onTap: played
-          ? () => ShellScope.maybeOf(context)?.goTo(Tabs.rankings)
-          : () => openDaily(context),
-      child: Row(
-        children: [
-          ArtTile(kind: ArtKind.daily, color: t.accent, size: 64),
-          const SizedBox(width: Space.l),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Daily Challenge', style: context.type.titleMedium),
-                const SizedBox(height: 2),
-                Text(
-                  played
-                      ? 'You scored $score today. See how you rank.'
-                      : 'Same 3 rounds for everyone today. Only your first '
-                            'attempt counts.',
-                  style: context.type.bodySmall,
-                ),
-                const SizedBox(height: Space.s),
-                played
-                    ? Tag(
-                        'Completed',
-                        color: t.correct,
-                        icon: Icons.check_rounded,
-                      )
-                    : Tag(
-                        'Open now',
-                        color: t.accent,
-                        icon: Icons.schedule_rounded,
-                      ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: t.textMuted),
         ],
       ),
     );

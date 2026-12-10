@@ -76,13 +76,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         return TabPage(
           onRefresh: _refresh,
           children: [
-            PageHeader(
-              eyebrow: 'Rankings',
-              title: scopeName,
-              subtitle: _period == LeaderboardPeriod.today
-                  ? 'Today\'s Daily Challenge scores'
-                  : 'Points this week · resets Friday',
-            ),
+            PageHeader(title: scopeName),
             SegmentedTabs<LeaderboardScope>(
               values: [
                 for (final s in LeaderboardScope.values)

@@ -7,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 /// dark (surfaces, text, borders, the accent tone) lives in [ArenaTokens],
 /// read with `context.arena`.
 abstract final class Brand {
-  static const indigo = Color(0xFF6255E8);
-  static const indigoBright = Color(0xFF897AFF);
+  static const blue = Color(0xFF1D6FE8);
+  static const blueBright = Color(0xFF7FBBFF);
+
+  /// Deep blue for feature cards that carry white text.
+  static const navy = Color(0xFF0B3D91);
   static const coral = Color(0xFFF27679);
   static const amber = Color(0xFFF5B942);
   static const teal = Color(0xFF36B99A);
@@ -123,14 +126,14 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
 
   static const light = ArenaTokens(
     isDark: false,
-    background: Color(0xFFF5F6FA),
+    background: Color(0xFFF4F9FF),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFEEEFF5),
-    border: Color(0xFFE7E8F0),
-    text: Color(0xFF20243A),
-    textMuted: Color(0xFF676C7F),
-    accent: Brand.indigo,
-    accentFill: Brand.indigo,
+    surfaceAlt: Color(0xFFE6F0FC),
+    border: Color(0xFFD5E4F7),
+    text: Color(0xFF0C1E3E),
+    textMuted: Color(0xFF4A5C7C),
+    accent: Color(0xFF1257C4),
+    accentFill: Brand.blue,
     correct: Brand.teal,
     correctInk: Color(0xFF187B63),
     wrong: Brand.coral,
@@ -142,14 +145,14 @@ class ArenaTokens extends ThemeExtension<ArenaTokens> {
 
   static const dark = ArenaTokens(
     isDark: true,
-    background: Color(0xFF17182B),
-    surface: Color(0xFF24263F),
-    surfaceAlt: Color(0xFF2D2F4B),
-    border: Color(0xFF353750),
-    text: Color(0xFFF6F5FC),
-    textMuted: Color(0xFFA9ABC0),
-    accent: Brand.indigoBright,
-    accentFill: Color(0xFF7062F2),
+    background: Color(0xFF08142E),
+    surface: Color(0xFF12244A),
+    surfaceAlt: Color(0xFF1A2F5C),
+    border: Color(0xFF223559),
+    text: Color(0xFFF2F7FF),
+    textMuted: Color(0xFFA8BBDD),
+    accent: Brand.blueBright,
+    accentFill: Color(0xFF1756C0),
     correct: Brand.teal,
     correctInk: Color(0xFF5ED3B4),
     wrong: Brand.coral,

@@ -450,7 +450,7 @@ class InitialsAvatar extends StatelessWidget {
   final bool ring;
 
   static const _palette = [
-    Brand.indigo,
+    Brand.blue,
     Brand.teal,
     Brand.coral,
     Brand.sky,

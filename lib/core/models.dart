@@ -5,19 +5,19 @@ import 'dart:convert';
 /// as `learn_<name>`, so they never change; [label] and [bgcseId] follow the
 /// BEC subject list (`examSubjects` and the `subjects` table).
 enum Subject {
-  math('Mathematics', 'mathematics', 0xFF6255E8),
-  science('Science Double Award', 'science_double', 0xFF36B99A),
-  english('English Language', 'english', 0xFFF27679),
-  geography('Geography', 'geography', 0xFF4C9BE8),
-  history('Social Studies', 'social_studies', 0xFFF5B942),
+  math('Mathematics', 'mathematics', 0xFF1D6FE8),
+  science('Science Double Award', 'science_double', 0xFF1F9E8A),
+  english('English Language', 'english', 0xFF4C9BE8),
+  geography('Geography', 'geography', 0xFF2E9CB0),
+  history('Social Studies', 'social_studies', 0xFFE0A030),
   scienceSingle('Science Single Award', 'science_single', 0xFF2FA58A),
-  chemistry('Chemistry', 'chemistry', 0xFF9B6BE0),
+  chemistry('Chemistry', 'chemistry', 0xFF3A5BD9),
   physics('Physics', 'physics', 0xFF3F7FD6),
-  biology('Biology', 'biology', 0xFF4CAF6A),
-  socialBiology('Human & Social Biology', 'human_social_biology', 0xFFE0708F),
-  computerStudies('Computer Studies', 'computer_studies', 0xFF5A6ACF),
-  commerce('Commerce', 'commerce', 0xFFE8904C),
-  accounting('Accounting', 'accounting', 0xFF2E9CB0),
+  biology('Biology', 'biology', 0xFF3BB8A0),
+  socialBiology('Human & Social Biology', 'human_social_biology', 0xFF5AA9E6),
+  computerStudies('Computer Studies', 'computer_studies', 0xFF2848B8),
+  commerce('Commerce', 'commerce', 0xFFF0A23B),
+  accounting('Accounting', 'accounting', 0xFF2A8FB5),
   businessStudies('Business Studies', 'business_studies', 0xFFD9A43B);
 
   /// Subjects every student meets, used for the Daily Challenge and duels so

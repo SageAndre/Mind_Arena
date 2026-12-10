@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/catalog.dart';
-import '../core/daily.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../data/exam_subjects.dart';
@@ -36,10 +35,6 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final p = app.profile;
-    final featured = subjectOfTheDay(
-      app.todaySeed,
-      mine: practiceSubjectsFor(p.subjects),
-    );
 
     // The student's own subjects first, then the rest.
     final mine = {for (final id in p.subjects) ?examSubjectById(id)?.practice};
@@ -59,21 +54,11 @@ class _LearnScreenState extends State<LearnScreen> {
     final notes = studyNotes
         .where((n) => _matches(n.title) || _matches(n.summary))
         .toList();
-    final recentSubjects = [
-      for (final id in app.recentActivities)
-        for (final s in Subject.values)
-          if (s.activityId == id) s,
-    ];
     final searching = _query.isNotEmpty;
 
     return TabPage(
       children: [
-        const PageHeader(
-          eyebrow: 'Learning library',
-          title: 'Learn',
-          subtitle:
-              'Untimed practice where every answer teaches you something.',
-        ),
+        const PageHeader(title: 'Learn'),
         TextField(
           controller: _search,
           onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
@@ -93,37 +78,8 @@ class _LearnScreenState extends State<LearnScreen> {
                 : null,
           ),
         ),
-        if (!searching) ...[
-          const SizedBox(height: Space.xl),
-          _FeaturedSubject(
-            subject: featured,
-            best: p.bestScores[featured.practiceId],
-          ),
-          if (recentSubjects.isNotEmpty) ...[
-            const SectionHeader('Recently practised'),
-            Wrap(
-              spacing: Space.s,
-              runSpacing: Space.s,
-              children: [
-                for (final s in recentSubjects)
-                  ActionChip(
-                    avatar: ArenaArt(kind: s.art, color: s.color, size: 20),
-                    label: Text(s.label),
-                    labelStyle: context.type.titleSmall,
-                    side: BorderSide(color: context.arena.border),
-                    backgroundColor: context.arena.surface,
-                    shape: const StadiumBorder(),
-                    onPressed: () => openSubjectPractice(context, s),
-                  ),
-              ],
-            ),
-          ],
-        ],
         if (!searching && mySyllabi.isNotEmpty) ...[
-          const SectionHeader(
-            'Your topics',
-            caption: 'Your score on every syllabus topic, and what to work on',
-          ),
+          const SectionHeader('Your topics'),
           Panel(
             padding: EdgeInsets.zero,
             child: Column(
@@ -144,11 +100,7 @@ class _LearnScreenState extends State<LearnScreen> {
           ),
         ],
         if (subjects.isNotEmpty) ...[
-          SectionHeader(
-            'Subjects',
-            caption:
-                'Bars show your best quiz score out of $subjectQuizMaxScore',
-          ),
+          const SectionHeader('Subjects'),
           if (!searching && comingSoon.isNotEmpty) ...[
             Text(
               'Questions for ${_listNames(comingSoon)} are being written.',
@@ -182,7 +134,6 @@ class _LearnScreenState extends State<LearnScreen> {
         if (notes.isNotEmpty) ...[
           SectionHeader(
             'Study skills',
-            caption: 'Short guides on how to revise and sit exams',
             trailing: Tag(
               '${p.notesRead.length}/${studyNotes.length} read',
               color: Brand.amber,
@@ -214,74 +165,6 @@ class _LearnScreenState extends State<LearnScreen> {
                 'Try a subject name like "Science" or a topic like "exam".',
           ),
       ],
-    );
-  }
-}
-
-class _FeaturedSubject extends StatelessWidget {
-  const _FeaturedSubject({required this.subject, required this.best});
-  final Subject subject;
-  final int? best;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arena;
-    final c = subject.color;
-    return Pressable(
-      onTap: () => openSubjectPractice(context, subject),
-      semanticLabel: 'Subject of the day: ${subject.label}',
-      child: Container(
-        padding: const EdgeInsets.all(Space.xl),
-        decoration: BoxDecoration(
-          color: t.tint(c, 1.1),
-          borderRadius: BorderRadius.circular(Radii.xl),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'SUBJECT OF THE DAY',
-                    style: context.type.labelSmall!.copyWith(
-                      color: t.ink(c),
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: Space.s),
-                  Text(subject.label, style: context.type.headlineSmall),
-                  const SizedBox(height: Space.xs),
-                  Text(subject.blurb, style: context.type.bodySmall),
-                  const SizedBox(height: Space.l),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.play_circle_fill_rounded,
-                        color: t.ink(c),
-                        size: 22,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          best == null
-                              ? 'Start a $subjectQuizQuestions-question quiz'
-                              : 'Best $best · try to beat it',
-                          style: context.type.titleSmall!.copyWith(
-                            color: t.ink(c),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: Space.m),
-            ArenaArt(kind: subject.art, color: c, size: 104),
-          ],
-        ),
-      ),
     );
   }
 }
