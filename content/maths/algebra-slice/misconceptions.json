@@ -1,0 +1,385 @@
+{
+  "meta": {
+    "slice": "BGCSE Mathematics pilot: algebra vertical slice (spec v1.1)",
+    "status": "DRAFT: every item needs a Mathematics teacher's review before it counts towards mastery",
+    "generated": "2026-12-11"
+  },
+  "misconceptions": [
+    {
+      "id": "GEN-ARITH",
+      "description": "Arithmetic slip with no specific algebra error (a filler distractor)"
+    },
+    {
+      "id": "DN-ADD-ABS",
+      "description": "Adds the sizes of the numbers and ignores their signs"
+    },
+    {
+      "id": "DN-SUB-NEG",
+      "description": "Treats subtracting a negative as subtracting (−3 − (−8) = −11)"
+    },
+    {
+      "id": "DN-MUL-SIGN",
+      "description": "Wrong sign rule when multiplying or dividing negatives"
+    },
+    {
+      "id": "DN-IGNORE-SIGN",
+      "description": "Drops a negative sign partway through the working"
+    },
+    {
+      "id": "DN-ORDER",
+      "description": "Subtracts in the wrong order"
+    },
+    {
+      "id": "DN-POWER-SIGN",
+      "description": "Wrong sign for a power of a negative number, or confuses −a² with (−a)²"
+    },
+    {
+      "id": "OP-ORDER",
+      "description": "Ignores the order of operations"
+    },
+    {
+      "id": "IX-MUL-INDICES",
+      "description": "Multiplies indices when multiplying powers (a³ × a⁴ = a¹²)"
+    },
+    {
+      "id": "IX-DOUBLE-BASE",
+      "description": "Adds or multiplies the bases or coefficients as well as the indices"
+    },
+    {
+      "id": "IX-POWER-ADD",
+      "description": "Adds indices for a power of a power ((p²)⁵ = p⁷)"
+    },
+    {
+      "id": "IX-POWER-AS-MULT",
+      "description": "Treats a power as multiplication by the index (2⁵ = 10, a³ = 3a)"
+    },
+    {
+      "id": "IX-ZERO",
+      "description": "Thinks a⁰ = 0 or a⁰ = a"
+    },
+    {
+      "id": "IX-NEG-AS-NEGATIVE",
+      "description": "Thinks a negative index makes the number negative (2⁻³ = −8)"
+    },
+    {
+      "id": "IX-SUB-WHEN-MULT",
+      "description": "Subtracts indices when multiplying, or adds when dividing"
+    },
+    {
+      "id": "IX-COEFF-NOT-POWERED",
+      "description": "Raises the letter to the power but not the number in front"
+    },
+    {
+      "id": "IX-FRAC-DIVIDE",
+      "description": "Treats a fractional index as multiplying by the fraction (25^½ = 12.5)"
+    },
+    {
+      "id": "IX-FRAC-NUMERATOR",
+      "description": "Takes the root but ignores the numerator of a fractional index"
+    },
+    {
+      "id": "SURD-ADD-UNDER-ROOT",
+      "description": "Adds under one root (√12 + √27 = √39)"
+    },
+    {
+      "id": "SURD-NOT-SIMPLIFIED",
+      "description": "Splits off a square factor but does not take its root"
+    },
+    {
+      "id": "SURD-RATIONALISE",
+      "description": "Rationalises the denominator incorrectly"
+    },
+    {
+      "id": "SUB-SQUARE-COEFF",
+      "description": "Squares the coefficient as well (3p² read as (3p)²)"
+    },
+    {
+      "id": "SUB-SQUARE-AS-DOUBLE",
+      "description": "Doubles instead of squaring (x² read as 2x)"
+    },
+    {
+      "id": "SUB-DROP-TERM",
+      "description": "Leaves out a factor or term of the formula (for example the ½)"
+    },
+    {
+      "id": "SUBJ-WRONG-INVERSE",
+      "description": "Uses the same operation instead of the inverse"
+    },
+    {
+      "id": "SUBJ-ORDER",
+      "description": "Undoes the operations in the wrong order"
+    },
+    {
+      "id": "SUBJ-PARTIAL",
+      "description": "Applies an operation to only one term of a side"
+    },
+    {
+      "id": "SUBJ-ROOT-POWER",
+      "description": "Forgets to take a root or square, or uses the wrong root"
+    },
+    {
+      "id": "SUBJ-ROOT-TERMWISE",
+      "description": "Takes a root term by term (√(a² − b²) = a − b)"
+    },
+    {
+      "id": "SUBJ-NOT-COLLECTED",
+      "description": "Leaves the subject on both sides instead of collecting and factorising"
+    },
+    {
+      "id": "SUBJ-FRACTION-INVERT",
+      "description": "Inverts a fraction coefficient the wrong way"
+    },
+    {
+      "id": "LT-UNLIKE",
+      "description": "Combines unlike terms (2x + 3y = 5xy, x² + x = x³)"
+    },
+    {
+      "id": "LT-SIGN",
+      "description": "Loses the sign attached to a term"
+    },
+    {
+      "id": "LT-ORDER",
+      "description": "Thinks ab and ba are different terms"
+    },
+    {
+      "id": "LT-MULT-AS-ADD",
+      "description": "Adds when the terms are multiplied (2a × 3a = 5a)"
+    },
+    {
+      "id": "LT-DROP-POWER",
+      "description": "Multiplies letters but drops the power (a × a = a)"
+    },
+    {
+      "id": "MEAS-AREA-PERIM",
+      "description": "Confuses area and perimeter"
+    },
+    {
+      "id": "EX-FIRST-TERM-ONLY",
+      "description": "Multiplies only the first term in the bracket"
+    },
+    {
+      "id": "EX-NEG-BRACKET",
+      "description": "Sign error when multiplying a bracket by a negative"
+    },
+    {
+      "id": "EX-SQUARE-BINOMIAL",
+      "description": "Squares each term of a bracket ((x + 4)² = x² + 16)"
+    },
+    {
+      "id": "EX-MISSING-MIDDLE",
+      "description": "Leaves out the cross terms of a double bracket"
+    },
+    {
+      "id": "EX-ADD-CONSTANTS",
+      "description": "Adds the constants instead of multiplying them"
+    },
+    {
+      "id": "EX-INCOMPLETE",
+      "description": "Stops before every bracket is multiplied out"
+    },
+    {
+      "id": "FAC-PARTIAL",
+      "description": "Does not take out the highest common factor (not fully factorised)"
+    },
+    {
+      "id": "FAC-DIVIDE-ONE-TERM",
+      "description": "Divides only one term by the common factor"
+    },
+    {
+      "id": "FAC-LOSE-ONE",
+      "description": "Drops the 1 left when a whole term is taken out (x² + x = x(x))"
+    },
+    {
+      "id": "FAC-OVER-FACTOR",
+      "description": "Takes out a factor that is not common to every term"
+    },
+    {
+      "id": "FAC-DROP-COMMON",
+      "description": "Loses the common factor when factorising further"
+    },
+    {
+      "id": "FAC-GROUP-INCOMPLETE",
+      "description": "Groups terms but does not take out the common bracket"
+    },
+    {
+      "id": "FAC-PRODUCT-ONLY",
+      "description": "Picks a factor pair that gives the right product but the wrong sum"
+    },
+    {
+      "id": "FAC-SIGN-PAIR",
+      "description": "Picks the right numbers with the wrong signs"
+    },
+    {
+      "id": "FAC-A-PLACEMENT",
+      "description": "Puts the factors in the wrong brackets when a ≠ 1"
+    },
+    {
+      "id": "FAC-A-IGNORED",
+      "description": "Ignores the coefficient of x² when factorising"
+    },
+    {
+      "id": "FAC-PAIR-SEARCH",
+      "description": "Does not check all factor pairs before deciding"
+    },
+    {
+      "id": "DOTS-AS-SQUARE",
+      "description": "Writes a² − b² as (a − b)²"
+    },
+    {
+      "id": "DOTS-SUM",
+      "description": "Thinks a sum of two squares factorises like a difference"
+    },
+    {
+      "id": "DOTS-NOT-ROOTED",
+      "description": "Uses the coefficient instead of its square root"
+    },
+    {
+      "id": "DOTS-NON-SQUARE",
+      "description": "Treats a term that is not a perfect square as one"
+    },
+    {
+      "id": "AF-CANCEL-TERMS",
+      "description": "Cancels terms across + or − instead of common factors"
+    },
+    {
+      "id": "AF-ADD-DENOMS",
+      "description": "Adds or subtracts numerators and denominators separately"
+    },
+    {
+      "id": "AF-NOT-SCALED",
+      "description": "Changes the denominator but not the numerator"
+    },
+    {
+      "id": "AF-SIMPLEST-FORM",
+      "description": "Does not recognise a fraction already in its simplest form"
+    },
+    {
+      "id": "EQ-INVERSE-SIGN",
+      "description": "Moves a term across the = sign without changing its sign"
+    },
+    {
+      "id": "EQ-DIVIDE-WRONG",
+      "description": "Divides the wrong way round (3x = 15 gives x = 1/5)"
+    },
+    {
+      "id": "EQ-STOP-EARLY",
+      "description": "Stops one step early (gives 3x, not x)"
+    },
+    {
+      "id": "EQ-NEG-COEFF",
+      "description": "Mishandles a negative coefficient of x (6 − x = 2 gives x = −4)"
+    },
+    {
+      "id": "EQ-PARTIAL-DISTRIBUTE",
+      "description": "Multiplies only some terms when clearing fractions"
+    },
+    {
+      "id": "EQ-FORM-WRONG",
+      "description": "Forms the wrong equation from the words"
+    },
+    {
+      "id": "EQ-WRONG-QUANTITY",
+      "description": "Solves correctly but gives a different quantity from the one asked"
+    },
+    {
+      "id": "EQ-WORK-FORWARD",
+      "description": "Applies the operations in the story forwards instead of undoing them"
+    },
+    {
+      "id": "SIM-SWAP-VALUES",
+      "description": "Swaps the values of x and y"
+    },
+    {
+      "id": "SIM-SUB-SIGN",
+      "description": "Sign error when subtracting one equation from the other"
+    },
+    {
+      "id": "SIM-ADD-INSTEAD-SUB",
+      "description": "Adds the equations when they should be subtracted (or the reverse)"
+    },
+    {
+      "id": "QE-ZERO-PRODUCT-SIGN",
+      "description": "Takes the number in the bracket as the root ((x − 3) = 0 gives x = −3)"
+    },
+    {
+      "id": "QE-NOT-ZERO",
+      "description": "Factorises when the equation is not equal to zero"
+    },
+    {
+      "id": "QE-DIVIDE-BY-X",
+      "description": "Divides by x and loses the root x = 0"
+    },
+    {
+      "id": "QE-ONE-ROOT",
+      "description": "Gives only one root of a quadratic"
+    },
+    {
+      "id": "QE-A-NOT-ONE",
+      "description": "Ignores the coefficient of x in a bracket (2x − 1 = 0 gives x = 1)"
+    },
+    {
+      "id": "QE-A-INVERT",
+      "description": "Inverts the root from a bracket like (2x − 1) (gives x = 2)"
+    },
+    {
+      "id": "QE-REJECT-INVALID",
+      "description": "Keeps a root that makes no sense in the context"
+    },
+    {
+      "id": "QE-REARRANGE-SIGN",
+      "description": "Sign error when rearranging to = 0"
+    },
+    {
+      "id": "QF-NEG-B",
+      "description": "Uses b instead of −b in the formula"
+    },
+    {
+      "id": "QF-DISC-SIGN",
+      "description": "Sign error in b² − 4ac (often with a negative c)"
+    },
+    {
+      "id": "QF-DENOM",
+      "description": "Divides only part of the numerator by 2a, or uses the wrong denominator"
+    },
+    {
+      "id": "QF-FORMULA-MISREMEMBERED",
+      "description": "Misremembers the discriminant (for example b² − 2ac)"
+    },
+    {
+      "id": "QF-DISC-MEANING",
+      "description": "Misreads what the discriminant says about the number of roots"
+    },
+    {
+      "id": "IN-NEG-FLIP",
+      "description": "Does not reverse the inequality when multiplying or dividing by a negative"
+    },
+    {
+      "id": "IN-FLIP-UNNEEDED",
+      "description": "Reverses the inequality when it should not"
+    },
+    {
+      "id": "IN-ENDPOINT",
+      "description": "Confuses strict and inclusive inequalities at an endpoint"
+    },
+    {
+      "id": "REG-SHADE-SIDE",
+      "description": "Chooses the wrong side of a boundary line"
+    },
+    {
+      "id": "REG-STRICT",
+      "description": "Confuses a strict inequality (dashed line) with an inclusive one (solid line)"
+    },
+    {
+      "id": "REG-AXIS-SWAP",
+      "description": "Swaps x and y"
+    },
+    {
+      "id": "REG-PARTIAL-CHECK",
+      "description": "Checks only some of the inequalities that define a region"
+    },
+    {
+      "id": "REG-DIRECTION-WORDS",
+      "description": "Reads 'at least' or 'at most' the wrong way"
+    }
+  ]
+}
