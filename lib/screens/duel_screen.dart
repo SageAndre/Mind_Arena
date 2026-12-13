@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/motion.dart';
 import '../core/models.dart';
 import '../core/catalog.dart';
+import '../core/mastery_engine.dart';
 import '../core/theme.dart';
 import '../data/question_bank.dart';
 import '../games/question_card.dart';
@@ -78,7 +79,11 @@ class _DuelScreenState extends State<DuelScreen> {
         return;
       }
       _conn = conn;
-      _questions = pickQuestions(conn.seed, DuelScreen.questionCount);
+      _questions = pickQuestions(
+        conn.seed,
+        DuelScreen.questionCount,
+        multipleChoiceOnly: true,
+      );
       setState(() => _stage = _Stage.matched);
       await Future<void>.delayed(const Duration(seconds: 2));
       if (mounted) _startQuestion(0);
@@ -121,7 +126,14 @@ class _DuelScreenState extends State<DuelScreen> {
     final correct = choice == q.answerIndex;
     _myMs = _watch.elapsedMilliseconds;
     _conn!.sendAnswer(_q, correct: correct, elapsedMs: _myMs);
-    _app.recordAnswer(q, correct: correct);
+    // Duels are evidence of activity only: they carry no mastery weight.
+    _app.recordAnswer(
+      q,
+      correct: correct,
+      choice: choice,
+      responseMs: _myMs,
+      mode: AttemptMode.duel,
+    );
     if (correct) {
       _myCorrect++;
     } else {

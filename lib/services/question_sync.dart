@@ -102,6 +102,7 @@ class QuestionSync {
 /// usable question for this version of the app.
 Question? questionFromRow(Map<String, dynamic> row) {
   try {
+    if ((row['format'] ?? 'mcq') != 'mcq') return _typedFromRow(row);
     final subject = Subject.values.asNameMap()[row['subject']];
     final options = List<String>.from(row['options'] as List);
     final answer = (row['answer_index'] as num).toInt();
@@ -131,4 +132,51 @@ Question? questionFromRow(Map<String, dynamic> row) {
   } catch (_) {
     return null;
   }
+}
+
+/// A numeric or short-answer row: `format` with its `answer_key`
+/// ({value, tolerance, units} or {accepted: [...]}). Other formats, such as
+/// structured, wait for a version that can show them.
+Question? _typedFromRow(Map<String, dynamic> row) {
+  final subject = Subject.values.asNameMap()[row['subject']];
+  final key = row['answer_key'];
+  final prompt = row['prompt'] as String;
+  final explanation = row['explanation'] as String;
+  if (subject == null ||
+      key is! Map ||
+      prompt.trim().isEmpty ||
+      explanation.trim().isEmpty) {
+    return null;
+  }
+  final TypedAnswer typed;
+  switch (row['format']) {
+    case 'numeric':
+      final value = key['value'];
+      if (value is! num) return null;
+      final units = key['units'];
+      typed = TypedAnswer.numeric(
+        value.toDouble(),
+        tolerance: (key['tolerance'] as num? ?? 0).toDouble().abs(),
+        units: units is String && units.trim().isNotEmpty ? units : null,
+      );
+    case 'short':
+      final accepted = [
+        for (final a in key['accepted'] as List? ?? const [])
+          if (a is String && a.trim().isNotEmpty) a,
+      ];
+      if (accepted.isEmpty) return null;
+      typed = TypedAnswer.short(accepted);
+    default:
+      return null;
+  }
+  return Question(
+    id: row['id'] as String,
+    subject: subject,
+    topics: List<String>.from(row['topics'] as List? ?? const []),
+    prompt: prompt,
+    typed: typed,
+    explanation: explanation,
+    tip: row['tip'] as String? ?? '',
+    difficulty: Difficulty.values.asNameMap()[row['difficulty']],
+  );
 }

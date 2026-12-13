@@ -31,7 +31,7 @@ class DailyRound {
 /// Today's challenge is the same for every player, because everything is
 /// derived from the date seed. That keeps leaderboards fair.
 List<DailyRound> dailyPlan(int seed) {
-  final questions = pickQuestions(seed, 5);
+  final questions = pickQuestions(seed, 5, multipleChoiceOnly: true);
   final mini = seed.isEven
       ? DailyRound(
           kind: RoundKind.miniGame,

@@ -55,7 +55,7 @@ class HomeScreen extends StatelessWidget {
       for (final id in app.recentActivities)
         if (resolveActivity(id) case final r?) (id, r),
     ];
-    final weak = app.mastery.weakest(app.subjectCodes, today: app.today);
+    final steps = app.nextSteps(app.subjectCodes);
 
     return TabPage(
       children: [
@@ -92,22 +92,23 @@ class HomeScreen extends StatelessWidget {
           score: app.todayScore,
           rounds: dailyPlan(app.todaySeed),
         ),
-        // Weakest syllabus topics, from recent answers.
-        if (weak.isNotEmpty) ...[
+        // Next steps from the knowledge model, most useful first.
+        if (steps.isNotEmpty) ...[
           const SectionHeader(
             'Focus areas',
-            caption: 'Topics where your recent answers show room to grow',
+            caption: 'From your answers: what to review or work on next',
           ),
           Panel(
             key: const Key('focusAreas'),
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                for (final (i, (topic, m)) in weak.indexed) ...[
+                for (final (i, step) in steps.indexed) ...[
                   if (i > 0) const Divider(height: 1),
                   _FocusRow(
-                    subject: examSubjectByCode(topic.subjectCode)?.label ?? '',
-                    child: TopicRow(topic: topic, mastery: m),
+                    subject:
+                        examSubjectByCode(step.topic.subjectCode)?.label ?? '',
+                    child: TopicRow(topic: step.topic, reason: step.reason),
                   ),
                 ],
               ],

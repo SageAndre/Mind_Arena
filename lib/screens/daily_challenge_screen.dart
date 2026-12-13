@@ -136,7 +136,13 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
               key: ValueKey('round$_roundIndex'),
               child: _plan[_roundIndex].build(
                 _onRoundFinished,
-                (q, correct) => _app.recordAnswer(q, correct: correct),
+                (q, correct, choice, ms, typed) => _app.recordAnswer(
+                  q,
+                  correct: correct,
+                  choice: choice,
+                  response: typed,
+                  responseMs: ms,
+                ),
               ),
             ),
             _Stage.between => KeyedSubtree(

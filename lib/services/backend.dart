@@ -1,3 +1,4 @@
+import '../core/mastery_engine.dart';
 import '../core/models.dart';
 
 /// Everything Mind Arena needs from a server. The app only talks to this
@@ -47,6 +48,47 @@ abstract class ArenaBackend {
 
   /// Matchmaking for a live 1v1 duel.
   Future<DuelConnection> findDuel(PlayerProfile me);
+
+  /// Sends answers (evidence) from one session. The server marks each
+  /// answer itself, stores every attempt id once, and returns the
+  /// recomputed state of every objective touched. Throws when offline or
+  /// when the server can't take them yet, so they stay queued.
+  Future<AttemptSyncResult> submitAttempts(
+    PlayerProfile me,
+    AttemptSession session,
+    List<Attempt> attempts,
+  );
+
+  /// The server's knowledge model for this player: every objective with
+  /// evidence. Empty when nothing is stored online.
+  Future<List<ObjectiveState>> fetchObjectiveStates();
+
+  /// Why the server's state for [objectiveId] is what it is: every attempt
+  /// with its weight, newest first.
+  Future<List<WeightedAttempt>> explainMastery(String objectiveId);
+}
+
+/// A sitting: the answers given in one mode in one go.
+class AttemptSession {
+  const AttemptSession({
+    required this.id,
+    required this.mode,
+    required this.startedAt,
+  });
+
+  final String id;
+  final AttemptMode mode;
+  final DateTime startedAt;
+}
+
+class AttemptSyncResult {
+  const AttemptSyncResult({required this.rejected, required this.states});
+
+  /// Attempt ids the server will never accept (too old, unknown question).
+  final Set<String> rejected;
+
+  /// The server's recomputed state of every objective touched.
+  final List<ObjectiveState> states;
 }
 
 class DuelOpponent {

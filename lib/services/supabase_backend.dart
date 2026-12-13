@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/mastery_engine.dart';
 import '../core/models.dart';
 import '../data/bec_centres.dart';
 import 'backend.dart';
@@ -159,8 +160,9 @@ class SupabaseBackend implements ArenaBackend {
       var query = client
           .from('questions')
           .select(
-            'id, subject, topics, prompt, options, answer_index, explanation, '
-            'tip, difficulty, active, updated_at',
+            // Every column, so rows keep downloading before and after
+            // mastery.sql adds the typed-answer columns.
+            '*',
           );
       if (since != null) {
         query = query.gt('updated_at', since.toUtc().toIso8601String());
@@ -176,4 +178,67 @@ class SupabaseBackend implements ArenaBackend {
 
   @override
   Future<DuelConnection> findDuel(PlayerProfile me) => _duels.findDuel(me);
+
+  @override
+  Future<AttemptSyncResult> submitAttempts(
+    PlayerProfile me,
+    AttemptSession session,
+    List<Attempt> attempts,
+  ) async {
+    await _upsertPlayer(me);
+    // See submit_attempts() in supabase/mastery.sql. Only the answer is
+    // sent: the server marks it against its own answer key.
+    final res = await client.rpc<Map<String, dynamic>>(
+      'submit_attempts',
+      params: {
+        'p_session': {
+          'id': session.id,
+          'mode': session.mode.wire,
+          'started_at': session.startedAt.toUtc().toIso8601String(),
+        },
+        'p_attempts': [
+          for (final a in attempts)
+            {
+              'id': a.id,
+              'question_id': a.questionId,
+              'answer': a.choice < 0 || a.response != null ? null : a.choice,
+              if (a.response != null) 'response': a.response,
+              'response_ms': a.responseMs,
+              'hinted': a.hinted,
+              'answered_at': a.answeredAt.toUtc().toIso8601String(),
+            },
+        ],
+      },
+    );
+    return AttemptSyncResult(
+      rejected: {
+        for (final r in (res['rejected'] as List).cast<Map<String, dynamic>>())
+          r['id'] as String,
+      },
+      states: [
+        for (final r in (res['states'] as List).cast<Map<String, dynamic>>())
+          ObjectiveState.fromServer(r),
+      ],
+    );
+  }
+
+  @override
+  Future<List<ObjectiveState>> fetchObjectiveStates() async {
+    await _userId();
+    final rows = await client.from('student_objective_state').select();
+    return [for (final r in rows) ObjectiveState.fromServer(r)];
+  }
+
+  @override
+  Future<List<WeightedAttempt>> explainMastery(String objectiveId) async {
+    await _userId();
+    final rows = await client.rpc<List<dynamic>>(
+      'explain_mastery',
+      params: {'p_objective': objectiveId},
+    );
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        WeightedAttempt.fromServer(r),
+    ];
+  }
 }

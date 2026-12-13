@@ -8,19 +8,24 @@ import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/art.dart';
 
-/// Shows a question and its options. When [selected] is non-null the answer
-/// is revealed (use -1 for "time ran out").
+/// Shows a question and its options, or an answer box for a typed
+/// question. When [selected] is non-null the answer is revealed (use -1 for
+/// "time ran out"); for a typed question [typed] is then what was submitted.
 class QuestionCard extends StatelessWidget {
   const QuestionCard({
     super.key,
     required this.question,
     required this.selected,
     required this.onSelect,
+    this.typed,
+    this.onSubmitTyped,
   });
 
   final Question question;
   final int? selected;
   final ValueChanged<int> onSelect;
+  final String? typed;
+  final ValueChanged<String>? onSubmitTyped;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +54,16 @@ class QuestionCard extends StatelessWidget {
         const SizedBox(height: Space.m),
         Text(question.prompt, style: context.type.headlineSmall),
         const SizedBox(height: Space.xxl),
+        if (question.typed case final key?)
+          _TypedAnswerField(
+            answer: key,
+            revealed: revealed,
+            submitted: typed,
+            onSubmit: (v) {
+              Motion.answerTick(correct: key.accepts(v));
+              onSubmitTyped?.call(v);
+            },
+          ),
         for (var i = 0; i < question.options.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.m),
@@ -76,6 +91,109 @@ class QuestionCard extends StatelessWidget {
 }
 
 enum _OptionState { idle, correct, wrong, dimmed }
+
+/// The answer box for a typed question, with its Check button. Once
+/// revealed it shows what was submitted, marked right or wrong.
+class _TypedAnswerField extends StatefulWidget {
+  const _TypedAnswerField({
+    required this.answer,
+    required this.revealed,
+    required this.submitted,
+    required this.onSubmit,
+  });
+
+  final TypedAnswer answer;
+  final bool revealed;
+  final String? submitted;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  State<_TypedAnswerField> createState() => _TypedAnswerFieldState();
+}
+
+class _TypedAnswerFieldState extends State<_TypedAnswerField> {
+  final _text = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(() => setState(() {}));
+  }
+
+  @override
+  void didUpdateWidget(_TypedAnswerField old) {
+    super.didUpdateWidget(old);
+    if (widget.revealed && widget.submitted != null) {
+      _text.text = widget.submitted!;
+    }
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final v = _text.text.trim();
+    if (v.isEmpty || widget.revealed) return;
+    FocusScope.of(context).unfocus();
+    widget.onSubmit(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final a = widget.answer;
+    final right = widget.revealed && a.accepts(widget.submitted ?? '');
+    final mark = !widget.revealed
+        ? null
+        : right
+        ? t.correct
+        : t.wrong;
+    OutlineInputBorder border(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(Radii.md),
+      borderSide: BorderSide(color: c, width: 1.5),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _text,
+          readOnly: widget.revealed,
+          autofocus: false,
+          textInputAction: TextInputAction.done,
+          maxLength: 200, // the server keeps at most 200 characters
+          onSubmitted: (_) => _submit(),
+          style: context.type.titleMedium,
+          decoration: InputDecoration(
+            labelText: a.isNumeric ? 'Your answer (a number)' : 'Your answer',
+            suffixText: a.units,
+            counterText: '',
+            filled: true,
+            fillColor: mark == null ? t.surface : t.tint(mark, 1.1),
+            enabledBorder: border(mark ?? t.border),
+            focusedBorder: border(mark ?? t.accentFill),
+            suffixIcon: mark == null
+                ? null
+                : Icon(
+                    right ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                    color: mark,
+                    semanticLabel: right ? 'Correct' : 'Incorrect',
+                  ),
+          ),
+        ),
+        if (!widget.revealed) ...[
+          const SizedBox(height: Space.m),
+          FilledButton(
+            onPressed: _text.text.trim().isEmpty ? null : _submit,
+            child: const Text('Check answer'),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 class _OptionTile extends StatefulWidget {
   const _OptionTile({

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 /// The BGCSE subjects that have questions in the app. Enum names are
 /// stored in saved progress (e.g. `learn_history`) and accepted by the server
@@ -34,15 +35,190 @@ enum Subject {
 
 enum Difficulty { easy, medium, hard }
 
-/// A multiple-choice question. Every question carries an explanation, and
-/// most a study tip, so wrong answers become a learning moment.
+/// The key for a question answered by typing rather than picking. Marking
+/// must stay the same as `mark_typed()` in supabase/mastery.sql, which
+/// marks the same answer on the server.
+class TypedAnswer {
+  /// A number, right within [tolerance]. Units may be typed or left out.
+  const TypedAnswer.numeric(double this.value, {this.tolerance = 0, this.units})
+    : accepted = const [];
+
+  /// A word or phrase from [accepted], ignoring case, spacing, punctuation
+  /// and a leading "a", "an" or "the".
+  const TypedAnswer.short(this.accepted)
+    : value = null,
+      tolerance = 0,
+      units = null;
+
+  final double? value;
+  final double tolerance;
+  final String? units;
+  final List<String> accepted;
+
+  bool get isNumeric => value != null;
+
+  /// What the answer panel shows as the right answer.
+  String get display => isNumeric
+      ? '${_plain(value!)}${units == null ? '' : ' $units'}'
+      : accepted.first;
+
+  bool accepts(String input) {
+    if (isNumeric) {
+      final n = parseNumber(input);
+      return n != null &&
+          (n - value!).abs() <= tolerance + 1e-9 * (1 + value!.abs());
+    }
+    final tight = compact(input);
+    final said = normaliseText(input);
+    if (said.isEmpty || tight.isEmpty) return false;
+    final words = said.split(' ').length;
+    final hedged = RegExp(r'\bor\b').hasMatch(said);
+    for (final a in accepted) {
+      if (compact(a) case final k when k.isNotEmpty && k == tight) {
+        return true;
+      }
+      // Wording only for word answers: dropping brackets and spacing would
+      // make "(x+3)(x+4)" look like "x+3x+4".
+      if (_mathy.hasMatch(a)) continue;
+      final key = normaliseText(a);
+      if (key.isEmpty) continue;
+      if (said == key) return true;
+      // A short sentence around a worded key also counts ("they are poor
+      // conductors of heat"), but not a list of guesses ("x or y").
+      // shortcut: phrase matching, not meaning; explain-type items need
+      // a teacher-written list or later a rubric marker.
+      if (!hedged &&
+          RegExp('[a-z]').hasMatch(key) &&
+          words <= key.split(' ').length + 3 &&
+          ' $said '.contains(' $key ')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static final _mathy = RegExp(
+    '[()+*/\u00d7\u00f7=^\u221a<>\u2264\u2265\u00b1$_sup\u207b]',
+  );
+
+  static const _vulgar = {
+    '\u00bd': ' 1/2',
+    '\u2153': ' 1/3',
+    '\u2154': ' 2/3',
+    '\u00bc': ' 1/4',
+    '\u00be': ' 3/4',
+    '\u2155': ' 1/5',
+    '\u2156': ' 2/5',
+    '\u2157': ' 3/5',
+    '\u2158': ' 4/5',
+    '\u2159': ' 1/6',
+    '\u215a': ' 5/6',
+    '\u215b': ' 1/8',
+  };
+
+  /// A maths-friendly form: brackets kept, spaces dropped except between
+  /// digits ("3 1/2" is not "31/2"), "*" as "×", "sqrt" as "√", "x²" as
+  /// "x^2", "½" as " 1/2", and no leading "x =".
+  static String compact(String s) {
+    var t = s
+        .toLowerCase()
+        .replaceAll(RegExp('[\u2212\u2013\u2014]'), '-')
+        .replaceAll('*', '\u00d7')
+        .replaceAll('sqrt', '\u221a')
+        .replaceAll('\u2044', '/');
+    _vulgar.forEach((k, v) => t = t.replaceAll(k, v));
+    t = t
+        .replaceAllMapped(
+          RegExp('[$_sup\u207b]+'),
+          (m) => '^${m[0]!.split('').map((c) => _superscripts[c]).join()}',
+        )
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()
+        .replaceAll(RegExp(r' (?!\d)|(?<!\d) '), '')
+        .replaceFirst(RegExp(r'\.$'), '')
+        .replaceFirst(RegExp('^[a-z]='), '');
+    return t;
+  }
+
+  static String _plain(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  /// Lower case, one dash style, no punctuation, single spaces, and no
+  /// leading article.
+  static String normaliseText(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp('[\u2212\u2013\u2014]'), '-')
+      .replaceAll(RegExp('[.,;:!?\'"()]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .replaceFirst(RegExp(r'^(a|an|the) '), '');
+
+  static const _sup =
+      '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079';
+
+  static const _superscripts = {
+    '\u2070': '0',
+    '\u00b9': '1',
+    '\u00b2': '2',
+    '\u00b3': '3',
+    '\u2074': '4',
+    '\u2075': '5',
+    '\u2076': '6',
+    '\u2077': '7',
+    '\u2078': '8',
+    '\u2079': '9',
+    '\u207b': '-',
+  };
+
+  /// The number typed in [input], or null. Accepts thousands separators
+  /// ("6 000", "6,000"), any minus sign, a fraction ("3/4"), standard form
+  /// ("7.2 x 10^-4", "7.2×10⁻⁴"), a prefix such as "P" or "x =", and any
+  /// units after the number ("2.5 hours", "12 cm²"): the bank's mark schemes
+  /// don't require units. Two answers ("5 or 6") are not a number.
+  static double? parseNumber(String input) {
+    final lower = input.toLowerCase();
+    if (RegExp(r'\b(or|and)\b').hasMatch(lower)) return null;
+    final s = lower
+        .replaceAll(RegExp('[\u2212\u2013\u2014]'), '-')
+        .replaceAll(RegExp(r'[\s,]'), '')
+        .replaceFirst(RegExp(r'\.$'), '')
+        .replaceFirst(RegExp(r'^[a-z$£=]+'), '');
+    final m = RegExp(
+      '^(?:([-+]?\\d+)/(\\d+)|([-+]?(?:\\d+\\.?\\d*|\\.\\d+))'
+      '(?:(?:x|\u00d7|\\*)10(?:\\^([-+]?\\d+)|(\u207b?[$_sup]+)))?)(.*)\$',
+    ).firstMatch(s);
+    if (m == null) return null;
+    final rest = m[6]!;
+    if (rest.isNotEmpty &&
+        (!RegExp('^[a-z°%\$µμ][a-z0-9°%\$/µμ^\\-$_sup\u207b]*\$')
+                .hasMatch(rest) ||
+            RegExp(r'\d\d|^(or|and)').hasMatch(rest))) {
+      return null;
+    }
+    if (m[1] != null) {
+      final d = double.parse(m[2]!);
+      return d == 0 ? null : double.parse(m[1]!) / d;
+    }
+    final base = double.parse(m[3]!);
+    final exp = m[4] ?? m[5]?.split('').map((c) => _superscripts[c]).join();
+    if (exp == null) return base;
+    final e = int.parse(exp);
+    return e.abs() > 300 ? null : base * math.pow(10, e);
+  }
+}
+
+/// A question. Multiple choice unless [typed] is set; then [options] is
+/// empty and the student types the answer. Every question carries an
+/// explanation, and most a study tip, so wrong answers become a learning
+/// moment.
 class Question {
   const Question({
     required this.id,
     required this.subject,
     required this.prompt,
-    required this.options,
-    required this.answerIndex,
+    this.options = const [],
+    this.answerIndex = -1,
+    this.typed,
     required this.explanation,
     this.tip = '',
     this.difficulty,
@@ -67,7 +243,12 @@ class Question {
   /// As set by the question writer, when known.
   final Difficulty? difficulty;
 
-  String get answer => options[answerIndex];
+  /// Set for a question answered by typing.
+  final TypedAnswer? typed;
+
+  bool get isMultipleChoice => typed == null;
+
+  String get answer => typed?.display ?? options[answerIndex];
 }
 
 class StudyNote {

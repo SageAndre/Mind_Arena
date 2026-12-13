@@ -77,8 +77,20 @@ Online features go through the `ArenaBackend` interface in
 - **Database setup.** Paste `supabase/schema.sql` into the Supabase SQL
   Editor and run it, and turn on *Authentication > Sign In / Providers >
   Allow anonymous sign-ins*. Then run `supabase/topics.sql` the same way to
-  load the syllabus topics, and `supabase/questions.sql` to load the
-  questions. All three files are safe to re-run.
+  load the syllabus topics, `supabase/questions.sql` to load the
+  questions, `supabase/mastery.sql` for the mastery engine, and then
+  `supabase/bank.sql` for the draft question bank. All five files are safe
+  to re-run.
+- **Mastery engine.** Every quiz answer is stored as evidence (an attempt)
+  and turned into a level per topic by mastery model v0 from the
+  architecture spec: `lib/core/mastery_engine.dart` on the phone and the
+  same formula in `supabase/mastery.sql` on the server. The server marks
+  answers itself, its figures replace the phone's once answers are sent,
+  and attempts are never edited (corrections go through `adjudicate()`,
+  which only the service role can call). Until curriculum objectives are
+  written, syllabus topics (e.g. `0563/1/1.1`) stand in for objectives.
+  `test/mastery_engine_test.dart` holds the spec's model acceptance tests;
+  one that v0 fails is kept, skipped, with the finding.
 - **Subjects and topics.** `lib/data/exam_subjects.dart` lists the BGCSE and
   BSSE subjects with their BEC codes. Syllabus topics live in
   `supabase/seed/topics.csv`; after editing it, run
@@ -91,6 +103,16 @@ Online features go through the `ArenaBackend` interface in
   that is not on a single syllabus topic, has a repeated option, or has a
   bad answer letter; otherwise it regenerates `lib/data/bec_questions.dart`
   (the copy built into the app) and `supabase/questions.sql`.
+- **Draft question bank.** `supabase/seed/bank/` holds one questions.json
+  per subject (Form 4 Mathematics and Science Double Award so far), with
+  multiple-choice, numeric, short and structured questions. None has been
+  checked by a teacher yet. Run `python tool/gen_bank_sql.py` after editing a
+  file to regenerate `supabase/bank.sql`. It leaves out the questions in a
+  file's `meta.excluded` and structured questions, which the app can't show
+  yet. Typed answers are marked by `TypedAnswer` in `lib/core/models.dart`
+  on the phone and by `mark_typed()` in `supabase/mastery.sql` on the server;
+  change both together. `test/bank_test.dart` checks that every question
+  marks its own answers right.
 - **Publishing a question fix without an app release.** Run the new
   `supabase/questions.sql` in the SQL Editor. Phones download the changed
   rows on their next sync (app start or sign-up) and keep them for offline

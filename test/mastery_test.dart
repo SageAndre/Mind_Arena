@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mindarena/app.dart';
 import 'package:mindarena/core/mastery.dart';
+import 'package:mindarena/core/mastery_engine.dart';
 import 'package:mindarena/core/models.dart';
 import 'package:mindarena/data/exam_subjects.dart';
 import 'package:mindarena/data/question_bank.dart';
+import 'package:mindarena/data/syllabus_topic.dart';
 import 'package:mindarena/screens/topics_screen.dart';
 import 'package:mindarena/services/app_state.dart';
 import 'package:mindarena/services/mock_backend.dart';
@@ -156,7 +158,69 @@ void main() {
       expect(again.mastery.isEmpty, isTrue);
     });
 
-    testWidgets('weak topics show on Home and on the topics screen', (
+    test('answers queue offline, then the server figure wins', () async {
+      SharedPreferences.setMockInitialValues({});
+      final server = MockBackend(latency: Duration.zero)
+        ..attemptsOffline = true;
+      final s = AppState(
+        backend: server,
+        prefs: await SharedPreferences.getInstance(),
+        clock: () => DateTime(2026, 12, 10, 10),
+      );
+      await s.createProfile(
+        name: 'Neo',
+        school: '',
+        region: 'Central',
+        nation: 'Botswana',
+        level: StudyLevel.form5,
+        subjects: ['mathematics'],
+      );
+      // A Maths topic that has at least three questions tagged with it.
+      final counts = <String, List<Question>>{};
+      for (final q in questionBank) {
+        for (final id in objectivesFor(q.topics)) {
+          if (id.startsWith('0563/')) counts.putIfAbsent(id, () => []).add(q);
+        }
+      }
+      final topic = counts.entries.firstWhere((e) => e.value.length >= 3);
+      final fractions = topic.key;
+      final qs = topic.value.take(3).toList();
+      for (final q in qs) {
+        await s.recordAnswer(
+          q,
+          correct: true,
+          choice: q.answerIndex,
+          responseMs: 15000,
+        );
+      }
+      // Offline: worked out on the phone and kept for later.
+      expect(s.unsyncedAnswers, 3);
+      expect(s.objectiveState(fractions)!.provisional, isTrue);
+      expect(server.attempts, isEmpty);
+
+      server.attemptsOffline = false;
+      await s.syncWithServer();
+      expect(s.unsyncedAnswers, 0);
+      expect(server.attempts, hasLength(3));
+      final st = s.objectiveState(fractions)!;
+      expect(st.provisional, isFalse);
+      expect(st.distinctQuestions, 3);
+      expect(st.level, MasteryLevel.notAssessed); // Confidence still low.
+
+      // Sending again stores nothing twice.
+      await s.syncWithServer();
+      expect(server.attempts, hasLength(3));
+
+      // The explanation lists every answer behind the figure.
+      final why = await s.explainMastery(fractions);
+      expect(why, hasLength(3));
+      expect(
+        why.every((w) => w.reasons.contains('Practice counts half')),
+        isTrue,
+      );
+    });
+
+    testWidgets('next steps show on Home and on the topics screen', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(400, 900) * 2;
@@ -174,13 +238,12 @@ void main() {
       await tester.pumpWidget(MindArenaApp(state: s!));
       await tester.pumpAndSettle();
 
-      // Home: the weak topic, with a way to practise it.
+      // Home: the topic the answers count towards (Fractions is part of
+      // 1.1), with a way to practise it.
+      const numbers = '0563/1/1.1';
       expect(find.byKey(const Key('focusAreas')), findsOneWidget);
-      expect(find.text('Fractions'), findsOneWidget);
-      expect(
-        find.byKey(const Key('practise-0563/1/1.1/fractions')),
-        findsOneWidget,
-      );
+      expect(find.text(topicById(numbers)!.label), findsOneWidget);
+      expect(find.byKey(const Key('practise-$numbers')), findsOneWidget);
 
       // The subject's topics screen.
       await tester.pumpWidget(
@@ -193,9 +256,18 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('Practised 1 of'), findsOneWidget);
-      expect(find.text('Work on next'), findsOneWidget);
-      expect(find.text('0%'), findsWidgets);
+      // One question repeated is too little evidence for a level, so the
+      // next step is to check what the student knows, not "weak".
+      expect(find.text('Next steps'), findsOneWidget);
+      expect(find.text('CHECK WHAT YOU KNOW'), findsWidgets);
+      expect(find.textContaining('Not assessed'), findsWidgets);
       expect(find.text('Not practised yet'), findsWidgets);
+
+      // Tapping the topic explains its figure.
+      await tester.tap(find.byKey(const Key('why-$numbers')).first);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('masterySheet')), findsOneWidget);
+      expect(find.text('Answers that count'), findsOneWidget);
     });
   });
 }

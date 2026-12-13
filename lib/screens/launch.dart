@@ -48,7 +48,7 @@ void openSubjectPractice(BuildContext context, Subject s) {
         bestKey: s.practiceId,
         length: '$subjectQuizQuestions questions',
         rules: const [
-          'Read each question carefully, then pick one answer.',
+          'Read each question carefully. Pick an answer, or type one in.',
           'There is no timer. Take the time you need.',
           'After every answer you see why it is right or wrong.',
         ],
@@ -95,7 +95,7 @@ void openTopicPractice(BuildContext context, SyllabusTopic topic) {
             '${pool.length.clamp(1, subjectQuizQuestions)} '
             '${pool.length == 1 ? 'question' : 'questions'}',
         rules: const [
-          'Read each question carefully, then pick one answer.',
+          'Read each question carefully. Pick an answer, or type one in.',
           'There is no timer. Take the time you need.',
           'After every answer you see why it is right or wrong.',
         ],

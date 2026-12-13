@@ -516,15 +516,23 @@ List<Question> questionsFor(Subject s) =>
 
 /// Picks [count] questions deterministically for [seed] so every player gets
 /// the same daily set. Without a [subject], picks from [Subject.general].
+/// [multipleChoiceOnly] leaves out typed questions, for timed shared games.
 /// The pool is sorted by id first, so the pick doesn't depend on the order
 /// questions arrived in.
-List<Question> pickQuestions(int seed, int count, {Subject? subject}) {
+List<Question> pickQuestions(
+  int seed,
+  int count, {
+  Subject? subject,
+  bool multipleChoiceOnly = false,
+}) {
   final pool =
       (subject == null
-            ? questionBank
-                  .where((q) => Subject.general.contains(q.subject))
-                  .toList()
-            : questionsFor(subject))
+              ? questionBank
+                    .where((q) => Subject.general.contains(q.subject))
+                    .toList()
+              : questionsFor(subject))
+          .where((q) => !multipleChoiceOnly || q.isMultipleChoice)
+          .toList()
         ..sort((a, b) => a.id.compareTo(b.id));
   pool.shuffle(Random(seed));
   return pool.take(count).toList();

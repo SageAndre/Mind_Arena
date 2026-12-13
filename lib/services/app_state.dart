@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/mastery.dart';
+import '../core/mastery_engine.dart';
 import '../core/models.dart';
 import '../core/scoring.dart';
 import '../data/exam_subjects.dart';
+import '../data/syllabus_topic.dart';
 import 'backend.dart';
 import 'question_sync.dart';
 
@@ -44,7 +46,28 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       _mastery = MasteryLog(); // Corrupt data: start the log again.
     }
+    _attempts = [
+      for (final raw in prefs.getStringList(_attemptsKey) ?? const <String>[])
+        ?_tryAttempt(raw),
+    ];
+    try {
+      final raw = jsonDecode(prefs.getString(_statesKey) ?? '[]') as List;
+      _serverStates = {
+        for (final r in raw.cast<Map<String, dynamic>>())
+          r['objective_id'] as String: ObjectiveState.fromServer(r),
+      };
+    } catch (_) {
+      _serverStates = {}; // Refetched from the server on the next sync.
+    }
     _questions = QuestionSync(backend: backend, prefs: prefs)..load();
+  }
+
+  static Attempt? _tryAttempt(String raw) {
+    try {
+      return Attempt.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
   }
 
   static ActivitySubmission? _tryDecode(String raw) {
@@ -72,6 +95,17 @@ class AppState extends ChangeNotifier {
   /// the profile so the profile format is unchanged.
   static const _masteryKey = 'mastery.v1';
 
+  /// Every answer as evidence for the mastery engine
+  /// (`core/mastery_engine.dart`), oldest first, until the server has it.
+  static const _attemptsKey = 'attempts.v1';
+  static const _attemptLimit = 3000;
+
+  /// The server's knowledge model, last fetched.
+  static const _statesKey = 'objectiveStates.v1';
+
+  /// A gap this long between answers starts a new session.
+  static const _sessionGap = Duration(minutes: 30);
+
   final ArenaBackend backend;
   final SharedPreferences prefs;
   final DateTime Function() _clock;
@@ -84,6 +118,17 @@ class AppState extends ChangeNotifier {
   /// Downloads corrected and new questions (see `question_sync.dart`).
   late final QuestionSync _questions;
   late MasteryLog _mastery;
+  late List<Attempt> _attempts;
+  late Map<String, ObjectiveState> _serverStates;
+
+  /// Derived from [_attempts] and [_serverStates]; cleared when either
+  /// changes.
+  final Map<String, ObjectiveState?> _localStates = {};
+  Set<String>? _pendingObjectives;
+  Set<String>? _knownObjectives;
+  final Map<AttemptMode, ({String id, DateTime started, DateTime last})>
+  _sessions = {};
+  Future<void>? _sendingAttempts;
   Future<void>? _flushing;
   final _random = Random.secure();
 
@@ -207,15 +252,254 @@ class AppState extends ChangeNotifier {
       ?examSubjectById(id)?.code,
   ];
 
-  /// Counts a quiz answer towards accuracy and towards the mastery of every
-  /// topic the question is tagged with.
-  Future<void> recordAnswer(Question question, {required bool correct}) async {
+  /// Counts a quiz answer towards accuracy and, as evidence, towards the
+  /// mastery of every topic the question is tagged with. [choice] is the
+  /// option picked (-1 when time ran out), [response] what was typed for a
+  /// typed question, and [responseMs] how long it took.
+  Future<void> recordAnswer(
+    Question question, {
+    required bool correct,
+    int? choice,
+    String? response,
+    int responseMs = 0,
+    AttemptMode mode = AttemptMode.quickPractice,
+  }) async {
     profile.questionsAnswered++;
     if (correct) profile.questionsCorrect++;
     _mastery.record(question, correct: correct, day: today);
+
+    final at = now.toUtc();
+    final prev = _attempts.lastWhereOrNull((a) => a.questionId == question.id);
+    _attempts.add(
+      Attempt(
+        id: _newId(),
+        sessionId: _session(mode, at),
+        questionId: question.id,
+        objectives: objectivesFor(question.topics),
+        choice:
+            choice ??
+            (!question.isMultipleChoice
+                ? 0
+                : correct
+                ? question.answerIndex
+                : -1),
+        score: correct ? 1 : 0,
+        responseMs: responseMs.clamp(0, 3600000),
+        mode: mode,
+        familiarity: prev == null
+            ? Familiarity.first
+            : at.difference(prev.answeredAt) < const Duration(hours: 24)
+            ? Familiarity.repeatRecent
+            : Familiarity.repeat,
+        answeredAt: at,
+        multipleChoice: question.isMultipleChoice,
+        difficulty: question.difficulty,
+        response: question.isMultipleChoice ? null : response,
+      ),
+    );
+    _trimAttempts();
+    _derivedChanged();
     await prefs.setString(_masteryKey, _mastery.encode());
+    await _saveAttempts();
     await _save();
+    unawaited(_sendAttempts());
   }
+
+  /// The session for [mode], continuing the last one unless there was a
+  /// long gap.
+  String _session(AttemptMode mode, DateTime at) {
+    final s = _sessions[mode];
+    if (s != null && at.difference(s.last) < _sessionGap) {
+      _sessions[mode] = (id: s.id, started: s.started, last: at);
+      return s.id;
+    }
+    final id = _newId();
+    _sessions[mode] = (id: id, started: at, last: at);
+    return id;
+  }
+
+  /// Keeps the log bounded: drops the oldest answers the server already
+  /// has, and only then the oldest of the rest.
+  void _trimAttempts() {
+    var extra = _attempts.length - _attemptLimit;
+    if (extra <= 0) return;
+    _attempts.removeWhere((a) => a.synced && extra-- > 0);
+    if (_attempts.length > _attemptLimit) {
+      _attempts.removeRange(0, _attempts.length - _attemptLimit);
+    }
+  }
+
+  void _derivedChanged() {
+    _localStates.clear();
+    _pendingObjectives = null;
+    _knownObjectives = null;
+  }
+
+  Set<String> get _unsentObjectives => _pendingObjectives ??= {
+    for (final a in _attempts)
+      if (!a.synced) ...a.objectives,
+  };
+
+  Set<String> get _known => _knownObjectives ??= {
+    ..._serverStates.keys,
+    for (final a in _attempts) ...a.objectives,
+  };
+
+  /// Answers not yet accepted by the server.
+  int get unsyncedAnswers => _attempts.where((a) => !a.synced).length;
+
+  /// The knowledge-model state of one objective, or null with no evidence.
+  /// The server's figure wins; the phone's own (marked provisional) shows
+  /// while answers on it are still waiting to be sent.
+  ObjectiveState? objectiveState(String objectiveId) {
+    final server = _serverStates[objectiveId];
+    if (server != null && !_unsentObjectives.contains(objectiveId)) {
+      return server;
+    }
+    return _localStates.putIfAbsent(
+          objectiveId,
+          () => MasteryEngine.state(objectiveId, _attempts),
+        ) ??
+        server;
+  }
+
+  /// A topic rolled up from the objectives at and under it.
+  TopicRollup rollup(String topicId) {
+    final prefix = '$topicId/';
+    return TopicRollup([
+      for (final id in _known)
+        if (id == topicId || id.startsWith(prefix)) ?objectiveState(id),
+    ]);
+  }
+
+  /// One clear next step per objective, in the spec's priority order:
+  /// due for review, below Secure, too little evidence, then stretch.
+  /// Steps that need data the app doesn't have yet (prerequisite gaps,
+  /// misconceptions, declared status) come later.
+  List<NextStep> nextSteps(Iterable<String> subjectCodes, {int limit = 3}) {
+    final codes = subjectCodes.toSet();
+    final steps = <NextStep>[];
+    for (final id in _known) {
+      final topic = topicById(id);
+      if (topic == null || !codes.contains(topic.subjectCode)) continue;
+      final s = objectiveState(id);
+      if (s == null) continue;
+      // Below Secure because the answers are weak is "needs work"; below
+      // Secure only for want of evidence (a high estimate, low confidence)
+      // is a call to check what they know, never a weakness.
+      final reason = s.dueForReview(now)
+          ? StepReason.dueForReview
+          : s.level == MasteryLevel.emerging ||
+                (s.level == MasteryLevel.developing && s.estimate < 70)
+          ? StepReason.needsWork
+          : s.level == MasteryLevel.notAssessed ||
+                s.level == MasteryLevel.developing
+          ? StepReason.lowConfidence
+          : s.level == MasteryLevel.secure && s.depth != Depth.advanced
+          ? StepReason.stretch
+          : null;
+      if (reason != null) steps.add(NextStep(topic, s, reason));
+    }
+    steps.sort((a, b) {
+      final p = a.reason.index.compareTo(b.reason.index);
+      if (p != 0) return p;
+      return switch (a.reason) {
+        StepReason.dueForReview => a.state.nextReview!.compareTo(
+          b.state.nextReview!,
+        ),
+        StepReason.needsWork => a.state.estimate.compareTo(b.state.estimate),
+        StepReason.lowConfidence => b.state.confidence.compareTo(
+          a.state.confidence,
+        ),
+        StepReason.stretch => a.topic.id.compareTo(b.topic.id),
+      };
+    });
+    return steps.take(limit).toList();
+  }
+
+  /// Every answer behind [objectiveId]'s figure, newest first, with its
+  /// weight. From the server when its figure is the one shown.
+  Future<List<WeightedAttempt>> explainMastery(String objectiveId) async {
+    if (_serverStates.containsKey(objectiveId) &&
+        !_unsentObjectives.contains(objectiveId)) {
+      try {
+        return await backend.explainMastery(objectiveId);
+      } catch (e) {
+        debugPrint('Explanation from the phone instead: $e');
+      }
+    }
+    return MasteryEngine.weigh(objectiveId, _attempts).reversed.toList();
+  }
+
+  /// Sends unsent answers, one session at a time. One send at a time.
+  Future<void> _sendAttempts() => _sendingAttempts ??= _pushAttempts()
+      .whenComplete(() => _sendingAttempts = null);
+
+  Future<void> _pushAttempts() async {
+    while (true) {
+      final p = _profile;
+      if (p == null) return;
+      final unsent = [
+        for (final a in _attempts)
+          if (!a.synced) a,
+      ];
+      if (unsent.isEmpty) return;
+      final sid = unsent.first.sessionId;
+      final batch = [
+        for (final a in unsent)
+          if (a.sessionId == sid) a,
+      ].take(100).toList();
+      final session = AttemptSession(
+        id: sid,
+        mode: batch.first.mode,
+        startedAt: batch.first.answeredAt,
+      );
+      final AttemptSyncResult result;
+      try {
+        result = await backend.submitAttempts(p, session, batch);
+      } catch (e) {
+        debugPrint('Answers not sent yet: $e');
+        return; // Offline, or the server can't take them yet.
+      }
+      if (_profile != p) return;
+      final sent = {for (final a in batch) a.id};
+      _attempts = [
+        for (final a in _attempts)
+          if (!result.rejected.contains(a.id))
+            sent.contains(a.id) ? a.markSynced() : a,
+      ];
+      for (final s in result.states) {
+        _serverStates[s.objectiveId] = s;
+      }
+      _derivedChanged();
+      await _saveAttempts();
+      await _saveStates();
+      notifyListeners();
+    }
+  }
+
+  /// Replaces the cached knowledge model with the server's.
+  Future<void> _refreshStates() async {
+    if (_attempts.any((a) => !a.synced)) return;
+    try {
+      final states = await backend.fetchObjectiveStates();
+      _serverStates = {for (final s in states) s.objectiveId: s};
+      _derivedChanged();
+      await _saveStates();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Could not fetch mastery: $e');
+    }
+  }
+
+  Future<void> _saveAttempts() => prefs.setStringList(_attemptsKey, [
+    for (final a in _attempts) jsonEncode(a.toJson()),
+  ]);
+
+  Future<void> _saveStates() => prefs.setString(
+    _statesKey,
+    jsonEncode([for (final s in _serverStates.values) s.toServerJson()]),
+  );
 
   /// Records a practice game. Returns true for a new personal best.
   Future<bool> recordPractice(
@@ -268,9 +552,15 @@ class AppState extends ChangeNotifier {
     _profile = null;
     _recent = const [];
     _mastery = MasteryLog();
+    _attempts = [];
+    _serverStates = {};
+    _sessions.clear();
+    _derivedChanged();
     await prefs.remove(_profileKey);
     await prefs.remove(_recentKey);
     await prefs.remove(_masteryKey);
+    await prefs.remove(_attemptsKey);
+    await prefs.remove(_statesKey);
     notifyListeners();
   }
 
@@ -282,6 +572,8 @@ class AppState extends ChangeNotifier {
     final p = _profile;
     if (p == null) return;
     await _flushPending();
+    await _sendAttempts();
+    if (_profile == p) await _refreshStates();
     if (_pending.isNotEmpty || _profile != p) return;
     try {
       final standing = await backend.fetchStanding(today);
@@ -409,6 +701,33 @@ class AppState extends ChangeNotifier {
   Future<void> _save() async {
     notifyListeners();
     await prefs.setString(_profileKey, profile.encode());
+  }
+}
+
+/// Why a topic is suggested next, in priority order.
+enum StepReason {
+  dueForReview('Due for review'),
+  needsWork('Needs work'),
+  lowConfidence('Check what you know'),
+  stretch('Stretch');
+
+  const StepReason(this.label);
+  final String label;
+}
+
+class NextStep {
+  const NextStep(this.topic, this.state, this.reason);
+  final SyllabusTopic topic;
+  final ObjectiveState state;
+  final StepReason reason;
+}
+
+extension<T> on List<T> {
+  T? lastWhereOrNull(bool Function(T) test) {
+    for (var i = length - 1; i >= 0; i--) {
+      if (test(this[i])) return this[i];
+    }
+    return null;
   }
 }
 

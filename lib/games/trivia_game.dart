@@ -37,6 +37,8 @@ class TriviaGame extends StatefulWidget {
 class _TriviaGameState extends State<TriviaGame> {
   int _index = 0;
   int? _selected;
+  String? _typed;
+  bool _right = false;
   int _score = 0;
   int _correct = 0;
   final _outcomes = <bool>[];
@@ -55,9 +57,13 @@ class _TriviaGameState extends State<TriviaGame> {
     super.dispose();
   }
 
-  void _answer(int choice) {
+  /// [choice] is the option picked, -1 when time ran out, or 0 with
+  /// [typed] for a typed question.
+  void _answer(int choice, {String? typed}) {
     if (_selected != null) return;
-    final correct = choice == _q.answerIndex;
+    final correct =
+        choice >= 0 &&
+        (_q.typed?.accepts(typed ?? '') ?? choice == _q.answerIndex);
     var gained = 0;
     if (correct) {
       gained = TriviaGame.pointsPerCorrect;
@@ -71,9 +77,17 @@ class _TriviaGameState extends State<TriviaGame> {
       _lessons.add(_q.tip);
     }
     _outcomes.add(correct);
-    widget.onAnswer?.call(_q, correct);
+    widget.onAnswer?.call(
+      _q,
+      correct,
+      choice,
+      _watch.elapsedMilliseconds,
+      typed,
+    );
     setState(() {
       _selected = choice;
+      _typed = typed;
+      _right = correct;
       _score += gained;
     });
     // Bring the explanation into view on small screens.
@@ -104,6 +118,7 @@ class _TriviaGameState extends State<TriviaGame> {
     setState(() {
       _index++;
       _selected = null;
+      _typed = null;
       _watch.reset();
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -190,12 +205,14 @@ class _TriviaGameState extends State<TriviaGame> {
                             question: _q,
                             selected: _selected,
                             onSelect: _answer,
+                            typed: _typed,
+                            onSubmitTyped: (v) => _answer(0, typed: v),
                           ),
                           if (revealed) ...[
                             const SizedBox(height: Space.xs),
                             ExplanationPanel(
                               question: _q,
-                              correct: _selected == _q.answerIndex,
+                              correct: _right,
                               timedOut: _selected == -1,
                             ),
                           ],

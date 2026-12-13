@@ -146,7 +146,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
             child: widget.builder(
               _finish,
               widget.countsAnswers
-                  ? (q, c) => AppScope.read(context).recordAnswer(q, correct: c)
+                  ? (q, c, choice, ms, typed) => AppScope.read(context)
+                        .recordAnswer(
+                          q,
+                          correct: c,
+                          choice: choice,
+                          response: typed,
+                          responseMs: ms,
+                        )
                   : null,
             ),
           ),

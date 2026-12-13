@@ -19,7 +19,8 @@
 --     topics, and questions the practice questions. All four are read-only
 --     to the app.
 --   * After this file, run supabase/topics.sql to load the topics, then
---     supabase/questions.sql to load the questions.
+--     supabase/questions.sql to load the questions, then
+--     supabase/mastery.sql for the evidence and mastery engine.
 --   * Nobody can list the players table. Boards are read through the
 --     leaderboard() function, which returns names, schools, regions and
 --     scores only (no ids), capped at 200 rows.

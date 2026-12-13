@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../core/mastery_engine.dart';
 import '../core/models.dart';
 import '../core/scoring.dart';
 import 'backend.dart';
@@ -107,6 +108,53 @@ class MockBackend implements ArenaBackend {
       xpAwarded: xp,
       pointsAwarded: points,
     );
+  }
+
+  /// Attempts "on the server", by id.
+  final Map<String, Attempt> attempts = {};
+
+  /// When true, [submitAttempts] fails as if the server were unreachable.
+  bool attemptsOffline = false;
+
+  @override
+  Future<AttemptSyncResult> submitAttempts(
+    PlayerProfile me,
+    AttemptSession session,
+    List<Attempt> batch,
+  ) async {
+    await Future<void>.delayed(latency);
+    if (attemptsOffline) throw StateError('offline');
+    final touched = <String>{};
+    for (final a in batch) {
+      if (attempts.containsKey(a.id)) continue;
+      attempts[a.id] = a.markSynced();
+      touched.addAll(a.objectives);
+    }
+    final all = attempts.values.toList();
+    return AttemptSyncResult(
+      rejected: const {},
+      states: [for (final id in touched) ?_serverState(id, all)],
+    );
+  }
+
+  @override
+  Future<List<ObjectiveState>> fetchObjectiveStates() async {
+    final all = attempts.values.toList();
+    final ids = {for (final a in all) ...a.objectives};
+    return [for (final id in ids) ?_serverState(id, all)];
+  }
+
+  @override
+  Future<List<WeightedAttempt>> explainMastery(String objectiveId) async =>
+      MasteryEngine.weigh(
+        objectiveId,
+        attempts.values.toList(),
+      ).reversed.toList();
+
+  /// The engine's state, as the server would store it (not provisional).
+  static ObjectiveState? _serverState(String id, List<Attempt> all) {
+    final s = MasteryEngine.state(id, all);
+    return s == null ? null : ObjectiveState.fromServer(s.toServerJson());
   }
 
   static const _firstNames = [

@@ -121,9 +121,14 @@ class _LearnScreenState extends State<LearnScreen> {
                   _SyllabusCard(
                     subject: s,
                     coverage: app.mastery.coverage(s.code),
-                    weak: app.mastery.weakest([
-                      s.code,
-                    ], today: app.today).length,
+                    weak: app
+                        .nextSteps([s.code], limit: 99)
+                        .where(
+                          (n) =>
+                              n.reason == StepReason.needsWork ||
+                              n.reason == StepReason.dueForReview,
+                        )
+                        .length,
                   ),
               ],
             ),

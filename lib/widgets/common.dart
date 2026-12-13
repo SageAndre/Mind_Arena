@@ -31,7 +31,16 @@ class GameResult {
 typedef GameFinished = void Function(GameResult result);
 
 /// Called after each quiz answer, so it can count towards topic mastery.
-typedef AnswerRecorded = void Function(Question question, bool correct);
+/// [choice] is the option picked (-1 when time ran out, 0 for a typed
+/// answer), [responseMs] how long the student took and [response] what they
+/// typed, for a typed question.
+typedef AnswerRecorded = void Function(
+  Question question,
+  bool correct,
+  int choice,
+  int responseMs,
+  String? response,
+);
 
 /// Compact live score shown in game headers.
 class ScoreChip extends StatelessWidget {
