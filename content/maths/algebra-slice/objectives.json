@@ -1,0 +1,537 @@
+{
+  "meta": {
+    "slice": "BGCSE Mathematics pilot: algebra vertical slice (spec v1.1)",
+    "status": "DRAFT: every item needs a Mathematics teacher's review before it counts towards mastery",
+    "generated": "2026-12-11"
+  },
+  "objectives": [
+    {
+      "id": "MA-1.1-01",
+      "version": 1,
+      "title": "Calculate with directed (negative) numbers",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "1.1",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/1/1.1/directed-numbers",
+      "prerequisites": [],
+      "draft_form_term": "Form 4, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-1.1-02",
+      "version": 1,
+      "title": "Use the laws of indices with whole-number, zero and negative indices",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "1.1",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/1/1.1/indices",
+      "prerequisites": [
+        {
+          "objective": "MA-1.1-01",
+          "type": "supporting",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-1.1-03",
+      "version": 1,
+      "title": "Evaluate fractional indices and simplify surds",
+      "tier": "extended",
+      "papers": [
+        3
+      ],
+      "syllabus_ref": "1.1",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/1/1.1/indices",
+      "prerequisites": [
+        {
+          "objective": "MA-1.1-02",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "Tier needs checking against the syllabus: surds may sit in core.",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.1-01",
+      "version": 1,
+      "title": "Substitute numbers into formulae and expressions",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.1",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.1/substitution",
+      "prerequisites": [
+        {
+          "objective": "MA-1.1-01",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-02",
+          "type": "supporting",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.1-02",
+      "version": 1,
+      "title": "Change the subject of a formula where the subject appears once",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.1",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.1/subject-of-the-formula",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-01",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-03",
+          "type": "supporting",
+          "scope": "advanced"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "Advanced items need roots, so they lean on MA-1.1-03.",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.1-03",
+      "version": 1,
+      "title": "Change the subject where the subject appears twice or inside a power or root",
+      "tier": "extended",
+      "papers": [
+        3
+      ],
+      "syllabus_ref": "3.1",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.1/subject-of-the-formula",
+      "prerequisites": [
+        {
+          "objective": "MA-3.1-02",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-3.2-03",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 5, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.2-01",
+      "version": 1,
+      "title": "Simplify expressions by collecting like terms",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.2",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.2",
+      "prerequisites": [
+        {
+          "objective": "MA-1.1-01",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.2-02",
+      "version": 1,
+      "title": "Expand single brackets and products of two brackets",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.2",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.2",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-01",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-01",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.2-03",
+      "version": 1,
+      "title": "Factorise by taking out common factors",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.2",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.2",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-02",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.2-04",
+      "version": 1,
+      "title": "Factorise quadratic expressions x² + bx + c and ax² + bx + c",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.2",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.2",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-02",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-3.2-03",
+          "type": "supporting",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "Check whether a ≠ 1 is core or extended.",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.2-05",
+      "version": 1,
+      "title": "Factorise a difference of two squares",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.2",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.2",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-02",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-02",
+          "type": "supporting",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.2-06",
+      "version": 1,
+      "title": "Simplify, add, subtract, multiply and divide algebraic fractions",
+      "tier": "extended",
+      "papers": [
+        3
+      ],
+      "syllabus_ref": "3.2",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.2",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-04",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-3.2-05",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-3.2-03",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 5, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-01",
+      "version": 1,
+      "title": "Solve linear equations in one unknown",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/equations",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-01",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-3.2-02",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-02",
+      "version": 1,
+      "title": "Solve equations with fractional terms",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/equations",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-01",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "Spec also lists Fractions (1.1) as required; not a slice objective.",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-03",
+      "version": 1,
+      "title": "Form an equation from a worded problem and solve it",
+      "tier": "core",
+      "papers": [
+        2,
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/equations",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-01",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 2",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-04",
+      "version": 1,
+      "title": "Solve simultaneous linear equations by elimination or substitution",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/equations",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-01",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-01",
+          "type": "supporting",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 3",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-05",
+      "version": 1,
+      "title": "Solve quadratic equations by factorisation",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/equations",
+      "prerequisites": [
+        {
+          "objective": "MA-3.2-04",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-3.2-05",
+          "type": "supporting",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 5, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-06",
+      "version": 1,
+      "title": "Solve quadratic equations using the formula",
+      "tier": "extended",
+      "papers": [
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/equations",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-05",
+          "type": "supporting",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-03",
+          "type": "required",
+          "scope": "advanced"
+        }
+      ],
+      "draft_form_term": "Form 5, Term 1",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-07",
+      "version": 1,
+      "title": "Solve linear inequalities and show them on a number line",
+      "tier": "core",
+      "papers": [
+        1,
+        2,
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/inequalities",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-01",
+          "type": "required",
+          "scope": "all"
+        },
+        {
+          "objective": "MA-1.1-01",
+          "type": "required",
+          "scope": "advanced"
+        }
+      ],
+      "draft_form_term": "Form 4, Term 3",
+      "notes": "",
+      "status": "draft"
+    },
+    {
+      "id": "MA-3.3-08",
+      "version": 1,
+      "title": "Represent inequalities as regions in the plane",
+      "tier": "extended",
+      "papers": [
+        3
+      ],
+      "syllabus_ref": "3.3",
+      "syllabus": "BEC 0563 (version unverified, see spec v1.1 Phase 1)",
+      "app_topic": "0563/3/3.3/inequalities",
+      "prerequisites": [
+        {
+          "objective": "MA-3.3-07",
+          "type": "required",
+          "scope": "all"
+        }
+      ],
+      "draft_form_term": "Form 5, Term 1",
+      "notes": "Spec also requires straight-line graphs (3.5), outside the slice. Items describe graphs in words for now; diagrams to be added.",
+      "status": "draft"
+    }
+  ]
+}
