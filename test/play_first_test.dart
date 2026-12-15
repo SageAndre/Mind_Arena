@@ -220,6 +220,22 @@ void main() {
     );
   });
 
+  testWidgets('a full-screen loader sits in the middle', (tester) async {
+    // Laid out as on the Daily Challenge while the score is saved.
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AnimatedSwitcher(
+            duration: Duration(milliseconds: 100),
+            child: LoadingState(label: 'Saving your score…'),
+          ),
+        ),
+      ),
+    );
+    final screen = tester.getCenter(find.byType(Scaffold));
+    expect(tester.getCenter(find.byType(Column)), screen);
+  });
+
   testWidgets('the Daily Challenge leads while no ladder is open', (
     tester,
   ) async {

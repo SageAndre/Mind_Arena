@@ -725,20 +725,23 @@ class LoadingState extends StatelessWidget {
   final String? label;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.xxxl),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox.square(
-          dimension: 28,
-          child: CircularProgressIndicator(strokeWidth: 3),
-        ),
-        if (label != null) ...[
-          const SizedBox(height: Space.m),
-          Text(label!, style: context.type.bodySmall),
+  // Centred in the whole space on a full screen, one row tall in a list.
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.xxxl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox.square(
+            dimension: 28,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+          if (label != null) ...[
+            const SizedBox(height: Space.m),
+            Text(label!, style: context.type.bodySmall),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }
