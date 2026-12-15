@@ -15,10 +15,12 @@ import '../games/speed_math_game.dart';
 import '../games/stone_duel_game.dart';
 import '../games/trivia_game.dart';
 import '../services/app_state.dart';
+import '../services/backend.dart';
 import 'daily_challenge_screen.dart';
 import 'duel_screen.dart';
 import 'note_screen.dart';
 import 'practice_screen.dart';
+import 'ranked_screen.dart';
 import 'topics_screen.dart';
 
 /// Every way into an activity goes through here, so each one is presented
@@ -140,6 +142,14 @@ void openDaily(BuildContext context) =>
     _push(context, const DailyChallengeScreen());
 
 void openDuel(BuildContext context) => _push(context, const DuelScreen());
+
+/// Completes when the student leaves the ranked match, so the caller can
+/// refresh ratings and results.
+Future<void> openRanked(BuildContext context, RankedLadder ladder) =>
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => RankedScreen(ladder: ladder)),
+    );
 
 /// Opens whatever a "recently practised" id points at.
 void openActivity(BuildContext context, String activityId) {

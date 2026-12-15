@@ -20,7 +20,10 @@ class QuestionSync {
   final ArenaBackend backend;
   final SharedPreferences prefs;
 
-  static const cacheKey = 'questions.v1';
+  /// v2 from the question lifecycle: a v1 cache may hold rows that are
+  /// sealed for ranked play now, so it is dropped and downloaded again.
+  static const cacheKey = 'questions.v2';
+  static const _oldCacheKeys = ['questions.v1'];
 
   /// Each refresh looks this far back again, for a change that was saved
   /// while the previous download was running.
@@ -38,6 +41,9 @@ class QuestionSync {
   void load() {
     _rows.clear();
     _newest = null;
+    for (final k in _oldCacheKeys) {
+      prefs.remove(k);
+    }
     final raw = prefs.getString(cacheKey);
     if (raw != null) {
       try {
@@ -87,7 +93,7 @@ class QuestionSync {
     final byId = {for (final q in bundledQuestions) q.id: q};
     for (final row in _rows.values) {
       final id = row['id'] as String;
-      if (row['active'] == false) {
+      if (row['active'] == false || !_practiceEligible(row)) {
         byId.remove(id);
       } else if (questionFromRow(row) case final q?) {
         byId[id] = q;
@@ -97,6 +103,14 @@ class QuestionSync {
     useQuestions(byId.values.toList());
   }
 }
+
+/// Practice may use only practice and retired questions; anything else is
+/// sealed for ranked play (`lifecycle`, supabase/competitive.sql). Rows
+/// from before the lifecycle have no such column.
+bool _practiceEligible(Map<String, dynamic> row) => switch (row['lifecycle']) {
+  null || 'practice' || 'retired' => true,
+  _ => false,
+};
 
 /// A question from a `questions` table row, or null when the row is not a
 /// usable question for this version of the app.

@@ -372,6 +372,28 @@ class MockBackend implements ArenaBackend {
       accuracy: 0.45 + r.skill * 0.45,
     );
   }
+
+  // Ranked play needs the server: sealed questions and real ratings can't
+  // be simulated on the phone. No ladders, so the app never starts a run.
+  @override
+  Future<List<RankedLadder>> rankedLadders(PlayerProfile me) async => const [];
+
+  @override
+  Future<RankedStart> rankedFindMatch(
+    PlayerProfile me,
+    String ladderId,
+  ) async => const RankedStart(error: 'closed');
+
+  @override
+  Future<RankedStep> rankedNext(String runId) =>
+      throw UnsupportedError('Ranked play needs the server');
+
+  @override
+  Future<String?> rankedAnswer(String runId, int index, int answer) =>
+      throw UnsupportedError('Ranked play needs the server');
+
+  @override
+  Future<List<RankedResult>> rankedHistory() async => const [];
 }
 
 class _Rival {

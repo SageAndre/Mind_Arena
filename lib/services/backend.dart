@@ -66,6 +66,270 @@ abstract class ArenaBackend {
   /// Why the server's state for [objectiveId] is what it is: every attempt
   /// with its weight, newest first.
   Future<List<WeightedAttempt>> explainMastery(String objectiveId);
+
+  // Ranked play (supabase/ranked.sql). The server holds the questions and
+  // the answers: the phone gets one question at a time and only learns
+  // whether each answer was right. Throws when offline.
+
+  /// The ranked ladders for this student, with their rating on each.
+  /// Empty when this backend has no ranked play.
+  Future<List<RankedLadder>> rankedLadders(PlayerProfile me);
+
+  /// Find match: reserves an opponent's recorded run or a new set (the
+  /// opponent stays hidden), or resumes the run in progress.
+  Future<RankedStart> rankedFindMatch(PlayerProfile me, String ladderId);
+
+  /// Start or continue: the open question, or the result once the run is
+  /// over. The first call starts the match clock.
+  Future<RankedStep> rankedNext(String runId);
+
+  /// Locks in [answer] (0–3) for the question at [index]. Returns an error
+  /// code, or null when locked. Right or wrong is not revealed.
+  Future<String?> rankedAnswer(String runId, int index, int answer);
+
+  /// This student's ranked runs, newest first, including results that
+  /// arrived later.
+  Future<List<RankedResult>> rankedHistory();
+}
+
+/// One ranked ladder: All-rounder (mixed subjects, the overall rating) or
+/// one subject's specialist ladder.
+class RankedLadder {
+  const RankedLadder({
+    required this.id,
+    required this.subject,
+    required this.eligible,
+    required this.open,
+    required this.setSize,
+    required this.seconds,
+    required this.matches,
+    required this.provisional,
+    this.population = '',
+    this.rating,
+  });
+
+  factory RankedLadder.fromJson(Map<String, dynamic> j) => RankedLadder(
+    id: j['id'] as String,
+    subject: j['kind'] == 'overall'
+        ? null
+        : Subject.values.asNameMap()[j['subject']],
+    population: j['population'] as String? ?? '',
+    eligible: j['eligible'] == true,
+    open: j['open'] == true,
+    setSize: (j['set_size'] as num?)?.toInt() ?? 0,
+    seconds: (j['seconds'] as num?)?.toInt() ?? 0,
+    rating: (j['rating'] as num?)?.toDouble(),
+    matches: (j['matches'] as num?)?.toInt() ?? 0,
+    provisional: j['provisional'] != false,
+  );
+
+  final String id;
+
+  /// Null for the All-rounder ladder.
+  final Subject? subject;
+
+  /// Who the ladder is for, e.g. "Form 4".
+  final String population;
+
+  /// Whether this student belongs to the ladder's population.
+  final bool eligible;
+
+  /// Switched on and with enough ranked questions to deal a set.
+  final bool open;
+  final int setSize;
+  final int seconds;
+
+  /// Null before the first ranked match.
+  final double? rating;
+  final int matches;
+  final bool provisional;
+
+  String get title =>
+      subject == null ? 'All-rounder' : '${subject!.label} specialist';
+}
+
+/// The opponent, revealed only with the result (blind format).
+class RankedOpponent {
+  const RankedOpponent({
+    required this.name,
+    required this.region,
+    this.school,
+    this.score = 0,
+  });
+
+  factory RankedOpponent.fromJson(Map<String, dynamic> j) => RankedOpponent(
+    name: j['name'] as String? ?? 'Opponent',
+    school: j['school'] as String?,
+    region: j['region'] as String? ?? '',
+    score: (j['score'] as num?)?.toInt() ?? 0,
+  );
+
+  final String name;
+  final String? school;
+  final String region;
+  final int score;
+}
+
+class RankedStart {
+  const RankedStart({
+    this.runId = '',
+    this.total = 0,
+    this.seconds = 0,
+    this.error,
+  });
+
+  factory RankedStart.fromJson(Map<String, dynamic> j) => RankedStart(
+    runId: j['run_id'] as String? ?? '',
+    total: (j['total'] as num?)?.toInt() ?? 0,
+    seconds: (j['seconds'] as num?)?.toInt() ?? 0,
+    error: j['error'] as String?,
+  );
+
+  final String runId;
+  final int total;
+
+  /// The whole match's time allowance.
+  final int seconds;
+
+  /// `closed`, `not_eligible` or `pool_empty`; null when found.
+  final String? error;
+}
+
+class RankedStep {
+  const RankedStep({
+    this.question,
+    this.index = 0,
+    this.total = 0,
+    this.timeLeft = Duration.zero,
+    this.result,
+    this.error,
+  });
+
+  factory RankedStep.fromJson(Map<String, dynamic> j) {
+    if (j['error'] != null) return RankedStep(error: j['error'] as String);
+    if (j['done'] == true) {
+      return RankedStep(
+        result: RankedResult.fromJson(j['result'] as Map<String, dynamic>),
+      );
+    }
+    final q = j['question'] as Map<String, dynamic>;
+    return RankedStep(
+      // The answer is not sent: answerIndex stays -1.
+      question: Question(
+        id: q['id'] as String,
+        subject: Subject.values.asNameMap()[q['subject']] ?? Subject.math,
+        prompt: q['prompt'] as String,
+        options: List<String>.from(q['options'] as List),
+        explanation: '',
+        topics: const [],
+      ),
+      index: (j['index'] as num).toInt(),
+      total: (j['total'] as num).toInt(),
+      timeLeft: Duration(milliseconds: (j['remaining_ms'] as num).toInt()),
+    );
+  }
+
+  final Question? question;
+  final int index;
+  final int total;
+
+  /// Until the match deadline, which the server keeps.
+  final Duration timeLeft;
+
+  /// Set when the run is over.
+  final RankedResult? result;
+
+  /// `lapsed`: the reservation ran out before Start.
+  final String? error;
+  bool get done => result != null;
+}
+
+/// One settled match from a run's point of view.
+class RankedMatchResult {
+  const RankedMatchResult({
+    required this.opponent,
+    required this.outcome,
+    this.net,
+    this.matchChange,
+    this.recalcChange,
+    this.ratingAfter,
+  });
+
+  factory RankedMatchResult.fromJson(Map<String, dynamic> j) {
+    final r = j['rating'];
+    double? n(String k) => r is Map ? (r[k] as num?)?.toDouble() : null;
+    return RankedMatchResult(
+      opponent: RankedOpponent.fromJson(j['opponent'] as Map<String, dynamic>),
+      outcome: j['outcome'] as String? ?? 'draw',
+      net: n('net'),
+      matchChange: n('match'),
+      recalcChange: n('recalc'),
+      ratingAfter: n('rating_after'),
+    );
+  }
+
+  final RankedOpponent opponent;
+
+  /// `win`, `draw` or `loss`.
+  final String outcome;
+
+  /// Rating change, net of any recalculation it caused.
+  final double? net;
+  final double? matchChange;
+  final double? recalcChange;
+  final double? ratingAfter;
+}
+
+/// reserved/playing: not finished. pending: recorded, waiting for an
+/// opponent. settled: at least one result. void: never matched (set
+/// expired, or the run was unfinished); no rating change.
+enum RankedStatus { reserved, playing, pending, settled, void_ }
+
+class RankedResult {
+  const RankedResult({
+    required this.runId,
+    required this.ladderId,
+    required this.status,
+    required this.score,
+    required this.total,
+    this.answered = 0,
+    this.xp = 0,
+    this.startedAt,
+    this.results = const [],
+  });
+
+  factory RankedResult.fromJson(Map<String, dynamic> j) => RankedResult(
+    runId: j['run_id'] as String,
+    ladderId: j['ladder_id'] as String,
+    startedAt: DateTime.tryParse('${j['started_at']}'),
+    status: switch (j['status']) {
+      'reserved' => RankedStatus.reserved,
+      'playing' => RankedStatus.playing,
+      'settled' => RankedStatus.settled,
+      'void' => RankedStatus.void_,
+      _ => RankedStatus.pending,
+    },
+    score: (j['score'] as num?)?.toInt() ?? 0,
+    answered: (j['answered'] as num?)?.toInt() ?? 0,
+    total: (j['total'] as num?)?.toInt() ?? 0,
+    xp: (j['xp'] as num?)?.toInt() ?? 0,
+    results: [
+      for (final r in (j['results'] as List? ?? const []))
+        RankedMatchResult.fromJson(r as Map<String, dynamic>),
+    ],
+  );
+
+  final String runId;
+  final String ladderId;
+  final DateTime? startedAt;
+  final RankedStatus status;
+
+  /// Correct answers.
+  final int score;
+  final int answered;
+  final int total;
+  final int xp;
+  final List<RankedMatchResult> results;
 }
 
 /// A sitting: the answers given in one mode in one go.

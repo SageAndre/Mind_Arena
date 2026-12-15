@@ -118,6 +118,31 @@ void main() {
     expect(notified, isNotEmpty);
   });
 
+  test('sealed ranked questions never reach practice, even from an old '
+      'cache', () async {
+    // A cache from before the lifecycle, holding a bank row.
+    SharedPreferences.setMockInitialValues({
+      'questions.v1':
+          '{"newest":"2026-12-10T08:00:00Z","rows":[{"id":"MA-1-Q01",'
+          '"subject":"math","topics":[],"prompt":"Sealed?","options":'
+          '["a","b","c","d"],"answer_index":0,"explanation":"e",'
+          '"active":true,"updated_at":"2026-12-10T08:00:00Z"}]}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    backend.serverQuestions.addAll([
+      _row('new-1')..['lifecycle'] = 'practice',
+      _row('old-r')..['lifecycle'] = 'retired',
+      _row('MA-2-Q01')..['lifecycle'] = 'ranked_active',
+    ]);
+    final s = await start(prefs: prefs);
+    expect(_find('MA-1-Q01'), isNull, reason: 'old cache dropped');
+    expect(prefs.getString('questions.v1'), isNull);
+    await s.syncWithServer();
+    expect(_find('new-1'), isNotNull);
+    expect(_find('old-r'), isNotNull, reason: 'retired joins practice');
+    expect(_find('MA-2-Q01'), isNull);
+  });
+
   test('a corrupt cache falls back to the built-in questions', () async {
     SharedPreferences.setMockInitialValues({QuestionSync.cacheKey: '{oops'});
     await start(prefs: await SharedPreferences.getInstance());

@@ -2,7 +2,8 @@
 --
 -- Implements the evidence, knowledge-model and explanation parts of
 -- "Mind Arena Foundational Architecture & Product Specification v1.1".
--- Run after schema.sql. Safe to run again: it only adds tables and replaces
+-- Run after schema.sql and competitive.sql (submit_attempts() checks the
+-- question lifecycle). Safe to run again: it only adds tables and replaces
 -- functions, and never drops or rewrites data.
 --
 -- What is here
@@ -48,7 +49,8 @@ alter table public.questions add constraint questions_format_check check (
 );
 
 -- updated_at moves only when a question really changes (as in schema.sql,
--- now including the typed-answer columns).
+-- now including the typed-answer columns and, from competitive.sql, the
+-- lifecycle, so a question retiring into practice reaches phones).
 create or replace function public.questions_touch()
 returns trigger
 language plpgsql
@@ -58,11 +60,11 @@ begin
   if tg_op = 'UPDATE' and (
     new.subject, new.topics, new.prompt, new.options, new.answer_index,
     new.explanation, new.tip, new.difficulty, new.active, new.format,
-    new.answer_key
+    new.answer_key, new.lifecycle
   ) is not distinct from (
     old.subject, old.topics, old.prompt, old.options, old.answer_index,
     old.explanation, old.tip, old.difficulty, old.active, old.format,
-    old.answer_key
+    old.answer_key, old.lifecycle
   ) then
     new.updated_at := old.updated_at;
   else
@@ -118,6 +120,9 @@ create table if not exists public.attempts (
   received_at timestamptz not null default now(),
   check (marks_earned <= marks_available)
 );
+-- Databases built before typed answers have attempts without response.
+alter table public.attempts
+  add column if not exists response text check (char_length(response) <= 200);
 
 create index if not exists attempts_player_question_idx
   on public.attempts (player_id, question_id, answered_at);
@@ -759,9 +764,15 @@ begin
       continue;
     end if;
 
+    -- Practice marks only practice-eligible questions. This function runs
+    -- with definer rights and bypasses row security, so without the
+    -- lifecycle check it would tell a student whether an answer to a
+    -- sealed ranked question is right. Sealed ids are reported exactly
+    -- like unknown ones.
     select * into qrow from public.questions qq
     where qq.id = a ->> 'question_id';
-    if not found or not qrow.active then
+    if not found or not qrow.active
+      or qrow.lifecycle not in ('practice', 'retired') then
       v_rejected := v_rejected || jsonb_build_object('id', v_id,
         'reason', 'unknown_question');
       continue;

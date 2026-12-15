@@ -20,7 +20,11 @@
 --     to the app.
 --   * After this file, run supabase/topics.sql to load the topics, then
 --     supabase/questions.sql to load the questions, then
+--     supabase/competitive.sql (question lifecycle, ratings), then
+--     supabase/ranked.sql (ranked matches), then
 --     supabase/mastery.sql for the evidence and mastery engine.
+--   * Questions have a lifecycle (competitive.sql). The app can read only
+--     practice and retired questions; ranked questions are sealed.
 --   * Nobody can list the players table. Boards are read through the
 --     leaderboard() function, which returns names, schools, regions and
 --     scores only (no ids), capped at 200 rows.

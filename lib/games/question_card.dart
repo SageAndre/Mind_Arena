@@ -80,7 +80,11 @@ class QuestionCard extends StatelessWidget {
               onTap: revealed
                   ? null
                   : () {
-                      Motion.answerTick(correct: i == question.answerIndex);
+                      // No answer on the phone (ranked): the caller ticks
+                      // once the server has marked it.
+                      if (question.answerIndex >= 0) {
+                        Motion.answerTick(correct: i == question.answerIndex);
+                      }
                       onSelect(i);
                     },
             ),

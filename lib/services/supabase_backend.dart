@@ -241,4 +241,57 @@ class SupabaseBackend implements ArenaBackend {
         WeightedAttempt.fromServer(r),
     ];
   }
+
+  @override
+  Future<List<RankedLadder>> rankedLadders(PlayerProfile me) async {
+    // Eligibility reads the study level, so the profile goes up first.
+    await _upsertPlayer(me);
+    final rows = await client.rpc<List<dynamic>>('ranked_ladders');
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        RankedLadder.fromJson(r),
+    ];
+  }
+
+  @override
+  Future<RankedStart> rankedFindMatch(PlayerProfile me, String ladderId) async {
+    await _upsertPlayer(me);
+    return RankedStart.fromJson(
+      await client.rpc<Map<String, dynamic>>(
+        'ranked_find_match',
+        params: {'p_ladder': ladderId},
+      ),
+    );
+  }
+
+  @override
+  Future<RankedStep> rankedNext(String runId) async => RankedStep.fromJson(
+    await client.rpc<Map<String, dynamic>>(
+      'ranked_next',
+      params: {'p_run': runId},
+    ),
+  );
+
+  @override
+  Future<String?> rankedAnswer(String runId, int index, int answer) async =>
+      (await client.rpc<Map<String, dynamic>>(
+            'ranked_answer',
+            params: {
+              'p_run': runId,
+              'p_index': index,
+              'p_answer': answer,
+              'p_client_answered_at': DateTime.now().toUtc().toIso8601String(),
+            },
+          ))['error']
+          as String?;
+
+  @override
+  Future<List<RankedResult>> rankedHistory() async {
+    await _userId();
+    final rows = await client.rpc<List<dynamic>>('my_ranked_runs');
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        RankedResult.fromJson(r),
+    ];
+  }
 }
