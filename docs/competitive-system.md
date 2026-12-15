@@ -955,17 +955,12 @@ them.
   policy. The practice interface receives only practice-eligible
   questions (Practice and Retired). Ranked delivery uses the protected
   server path.
-- **Decided: bank.sql is on hold** until the lifecycle, the access
-  policies and the delivery functions exist. Unreleased rows must not be
-  added to a publicly readable table on the assumption that a status will
-  protect them. The Form 4 draft bank (832 Mathematics and 550 Science
-  Double Award questions) enters as Unreleased, **provided it has
-  genuinely never been exposed**.
-- **Open: the Form 4 bank's exposure.** Its source files
+- **Decided: the Form 4 bank is practice only.** Its source files
   (`supabase/seed/bank/*.json`, `supabase/bank.sql`), answers included,
   were pushed on 2026-12-13 to a GitHub repository that is **public**.
-  The bank has not been in the app or the database, but it has been
-  publicly readable on GitHub. See "Content storage" below.
+  All 1,272 questions in `bank.sql` are therefore Practice and can never
+  be ranked. The ranked pool is built from questions that were never
+  published. See "Content storage" below.
 - **Decided in principle: content storage.** Unreleased and ranked
   content must never be kept in a public location, including a public
   source repository. *Where ranked content is authored and stored is

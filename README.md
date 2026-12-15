@@ -112,7 +112,8 @@ Online features go through the `ArenaBackend` interface in
   yet. Typed answers are marked by `TypedAnswer` in `lib/core/models.dart`
   on the phone and by `mark_typed()` in `supabase/mastery.sql` on the server;
   change both together. `test/bank_test.dart` checks that every question
-  marks its own answers right.
+  marks its own answers right. These questions are practice only. Questions
+  for ranked play go straight into the database and are never committed here.
 - **Publishing a question fix without an app release.** Run the new
   `supabase/questions.sql` in the SQL Editor. Phones download the changed
   rows on their next sync (app start or sign-up) and keep them for offline

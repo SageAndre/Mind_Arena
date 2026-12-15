@@ -37,9 +37,8 @@
 -- practice       never meant for ranked play
 -- First run only: existing rows become 'practice', except the draft bank
 -- (ids like MA-1.1-01-Q01). bank.sql was loaded on 2026-12-12, before the
--- lifecycle existed, so those rows are sealed as 'unreleased' here. Whether
--- they count as exposed is an open decision (docs: "Open: the Form 4 bank's
--- exposure"); unreleased keeps both outcomes possible, practice would not.
+-- lifecycle existed, so those rows are sealed as 'unreleased' here. The
+-- bank was since found public on GitHub, and bank.sql makes it 'practice'.
 do $$
 begin
   if not exists (
