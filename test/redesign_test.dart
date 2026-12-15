@@ -192,7 +192,7 @@ void main() {
           reason: 'daily already played',
         );
 
-        for (final tab in ['Learn', 'Arena', 'Ranks', 'Profile', 'Home']) {
+        for (final tab in ['Ranks', 'Study', 'Profile', 'Play']) {
           await tester.tap(find.byKey(ValueKey('nav-$tab')));
           await tester.pumpAndSettle();
           // Scroll to the bottom to build every section.
@@ -330,7 +330,7 @@ void main() {
       ))!;
       await tester.pumpWidget(MindArenaApp(state: state));
       await tester.pumpAndSettle();
-      final ctx = tester.element(find.byKey(const ValueKey('nav-Home')));
+      final ctx = tester.element(find.byKey(const ValueKey('nav-Play')));
 
       Future<void> visit(void Function() open) async {
         open();

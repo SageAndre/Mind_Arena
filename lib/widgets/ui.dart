@@ -146,6 +146,55 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
+/// The quiet label at the right of a [SectionHeader].
+class SectionNote extends StatelessWidget {
+  const SectionNote(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    // Leaves room for the title on narrow phones and with large text.
+    constraints: BoxConstraints(
+      maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+    ),
+    child: Text(
+      text,
+      textAlign: TextAlign.end,
+      style: context.type.titleSmall!.copyWith(color: context.arena.textMuted),
+    ),
+  );
+}
+
+/// 1284 → "1,284".
+String formatNumber(num n) => n.round().toString().replaceAllMapped(
+  RegExp(r'\B(?=(\d{3})+$)'),
+  (_) => ',',
+);
+
+/// Shown in place of ranked details that have not loaded: loading, or a
+/// retry when offline.
+class RankedUnavailable extends StatelessWidget {
+  const RankedUnavailable({
+    super.key,
+    required this.failed,
+    required this.onRetry,
+  });
+
+  final bool failed;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => failed
+      ? Panel(
+          onTap: onRetry,
+          child: Text(
+            'Ranked details need a connection. Tap to try again.',
+            style: context.type.bodySmall,
+          ),
+        )
+      : const LoadingState();
+}
+
 /// Scales its child down slightly while pressed, for tactile tiles.
 class Pressable extends StatefulWidget {
   const Pressable({

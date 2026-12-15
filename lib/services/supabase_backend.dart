@@ -288,10 +288,21 @@ class SupabaseBackend implements ArenaBackend {
   @override
   Future<List<RankedResult>> rankedHistory() async {
     await _userId();
-    final rows = await client.rpc<List<dynamic>>('my_ranked_runs');
+    final rows = await client.rpc<List<dynamic>>(
+      'my_ranked_runs',
+      params: {'p_limit': rankedHistoryLimit},
+    );
     return [
       for (final r in rows.cast<Map<String, dynamic>>())
         RankedResult.fromJson(r),
     ];
   }
+
+  // TODO: call the ladder rankings function once ranked.sql has one.
+  @override
+  Future<List<LeaderboardEntry>> ladderLeaderboard({
+    required PlayerProfile me,
+    required String ladderId,
+    required LeaderboardScope scope,
+  }) async => const [];
 }

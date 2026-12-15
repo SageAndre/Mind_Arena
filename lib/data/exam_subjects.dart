@@ -105,12 +105,6 @@ List<Subject> practiceSubjectsFor(Iterable<String> ids) => [
   ...{for (final id in ids) ?examSubjectById(id)?.practice},
 ];
 
-/// All practice subjects, the student's own ([ids]) first.
-List<Subject> subjectsMineFirst(Iterable<String> ids) {
-  final mine = practiceSubjectsFor(ids);
-  return [...mine, ...Subject.values.where((s) => !mine.contains(s))];
-}
-
 ExamSubject? examSubjectById(String id) {
   for (final s in examSubjects) {
     if (s.id == id) return s;

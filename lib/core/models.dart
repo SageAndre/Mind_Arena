@@ -291,9 +291,6 @@ enum LeaderboardPeriod {
 
   const LeaderboardPeriod(this.label);
   final String label;
-
-  /// The periods offered as tabs on the Rankings screen.
-  static const tabs = [today, week];
 }
 
 /// What the student is studying for. Required at sign-up because question

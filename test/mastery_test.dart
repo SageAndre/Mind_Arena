@@ -220,7 +220,7 @@ void main() {
       );
     });
 
-    testWidgets('next steps show on Home and on the topics screen', (
+    testWidgets('next steps show on Study and on the topics screen', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(400, 900) * 2;
@@ -238,7 +238,9 @@ void main() {
       await tester.pumpWidget(MindArenaApp(state: s!));
       await tester.pumpAndSettle();
 
-      // Home: the topic the answers count towards (Fractions is part of
+      await tester.tap(find.byKey(const ValueKey('nav-Study')));
+      await tester.pumpAndSettle();
+      // Study: the topic the answers count towards (Fractions is part of
       // 1.1), with a way to practise it.
       const numbers = '0563/1/1.1';
       expect(find.byKey(const Key('focusAreas')), findsOneWidget);

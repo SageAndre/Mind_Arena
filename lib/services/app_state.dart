@@ -14,6 +14,7 @@ import '../data/exam_subjects.dart';
 import '../data/syllabus_topic.dart';
 import 'backend.dart';
 import 'question_sync.dart';
+import 'ranked_overview.dart';
 
 export '../core/scoring.dart' show Points, Xp;
 
@@ -550,6 +551,7 @@ class AppState extends ChangeNotifier {
   /// replay today's Daily Challenge.
   Future<void> resetProgress() async {
     _profile = null;
+    _ranked = null;
     _recent = const [];
     _mastery = MasteryLog();
     _attempts = [];
@@ -634,6 +636,36 @@ class AppState extends ChangeNotifier {
       period: period,
       day: today,
     );
+  }
+
+  RankedOverview? _ranked;
+  bool _rankedFailed = false;
+
+  /// Ranked ladders and runs; null until they have loaded once.
+  RankedOverview? get ranked => _ranked;
+
+  /// True when they have never loaded and the last try failed (offline).
+  bool get rankedFailed => _ranked == null && _rankedFailed;
+
+  /// Reloads [ranked]. Keeps what is shown when the server can't be
+  /// reached.
+  Future<void> refreshRanked() async {
+    final p = _profile;
+    if (p == null) return;
+    try {
+      final ladders = await backend.rankedLadders(p);
+      final runs = ladders.isEmpty
+          ? const <RankedResult>[]
+          : await backend.rankedHistory();
+      if (_profile != p) return;
+      _ranked = RankedOverview(ladders: ladders, runs: runs);
+      _rankedFailed = false;
+    } catch (e) {
+      debugPrint('Could not load ranked play: $e');
+      if (_profile != p) return;
+      _rankedFailed = true;
+    }
+    notifyListeners();
   }
 
   /// One flush at a time; a call during a flush waits for it.

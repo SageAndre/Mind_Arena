@@ -394,6 +394,13 @@ class MockBackend implements ArenaBackend {
 
   @override
   Future<List<RankedResult>> rankedHistory() async => const [];
+
+  @override
+  Future<List<LeaderboardEntry>> ladderLeaderboard({
+    required PlayerProfile me,
+    required String ladderId,
+    required LeaderboardScope scope,
+  }) async => const [];
 }
 
 class _Rival {

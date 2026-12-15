@@ -6,7 +6,6 @@ import '../games/speed_math_game.dart';
 import '../games/stone_duel_game.dart';
 import '../games/trivia_game.dart';
 import '../widgets/common.dart';
-import 'models.dart';
 
 enum RoundKind { trivia, miniGame, strategy }
 
@@ -72,12 +71,4 @@ List<DailyRound> dailyPlan(int seed) {
           StoneDuelGame(seed: seed, aiSkill: 0.8, onFinished: done),
     ),
   ];
-}
-
-/// Subject of the day for the practice shortcut, rotating through the
-/// student's own subjects ([mine]), or through all of them if none have
-/// questions yet.
-Subject subjectOfTheDay(int seed, {List<Subject> mine = const []}) {
-  final from = mine.isEmpty ? Subject.values : mine;
-  return from[seed % from.length];
 }

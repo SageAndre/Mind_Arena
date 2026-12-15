@@ -324,7 +324,7 @@ class _RankedScreenState extends State<RankedScreen> {
           pending
               ? 'Your run is recorded. When a matched student plays the '
                     'same questions, the result and your rating change '
-                    'appear in Arena.'
+                    'appear on your Profile.'
               : 'Only finished runs are matched, so there is no rating '
                     'change.',
           ?xp,

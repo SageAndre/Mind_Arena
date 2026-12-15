@@ -90,7 +90,18 @@ abstract class ArenaBackend {
   /// This student's ranked runs, newest first, including results that
   /// arrived later.
   Future<List<RankedResult>> rankedHistory();
+
+  /// Ratings on one ladder, highest first, with the rating as
+  /// [LeaderboardEntry.score]. Empty until the server has ladder rankings.
+  Future<List<LeaderboardEntry>> ladderLeaderboard({
+    required PlayerProfile me,
+    required String ladderId,
+    required LeaderboardScope scope,
+  });
 }
+
+/// The most runs [ArenaBackend.rankedHistory] returns (the server's cap).
+const rankedHistoryLimit = 100;
 
 /// One ranked ladder: All-rounder (mixed subjects, the overall rating) or
 /// one subject's specialist ladder.
@@ -143,6 +154,9 @@ class RankedLadder {
   final double? rating;
   final int matches;
   final bool provisional;
+
+  /// Whether this student can start a match on it now.
+  bool get playable => open && eligible;
 
   String get title =>
       subject == null ? 'All-rounder' : '${subject!.label} specialist';

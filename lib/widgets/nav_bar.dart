@@ -4,7 +4,7 @@ import '../core/motion.dart';
 import '../core/theme.dart';
 
 /// The navigation glyphs, drawn as thin line icons.
-enum NavGlyph { home, book, bolt, bars, person }
+enum NavGlyph { book, bolt, bars, person }
 
 class NavItem {
   const NavItem(this.label, this.glyph);
@@ -145,17 +145,6 @@ class _GlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     switch (glyph) {
-      case NavGlyph.home:
-        canvas.drawPath(
-          Path()
-            ..moveTo(4, 10.5)
-            ..lineTo(12, 3.8)
-            ..lineTo(20, 10.5)
-            ..lineTo(20, 20)
-            ..lineTo(4, 20)
-            ..close(),
-          p,
-        );
       case NavGlyph.book:
         canvas.drawPath(
           Path()

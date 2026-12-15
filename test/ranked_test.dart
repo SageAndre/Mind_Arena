@@ -188,7 +188,7 @@ void main() {
         final state = (await tester.runAsync(() => _state(server)))!;
         await tester.pumpWidget(MindArenaApp(state: state));
         await tester.pumpAndSettle();
-        final ctx = tester.element(find.byKey(const ValueKey('nav-Home')));
+        final ctx = tester.element(find.byKey(const ValueKey('nav-Play')));
         openRanked(ctx, _RankedServer.ladder);
         await tester.pumpAndSettle();
 
@@ -229,13 +229,14 @@ void main() {
     );
   }
 
-  testWidgets('Arena lists the ranked ladders', (tester) async {
+  testWidgets('Play leads with the open ranked ladder', (tester) async {
     final state = (await tester.runAsync(() => _state(_RankedServer())))!;
     await tester.pumpWidget(MindArenaApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('nav-Arena')));
-    await tester.pumpAndSettle();
     expect(find.text('All-rounder'), findsOneWidget);
-    expect(find.textContaining('Unrated'), findsOneWidget);
+    expect(find.text('Unranked'), findsOneWidget);
+    expect(find.text('Play to earn your rating'), findsOneWidget);
+    expect(find.byKey(const Key('findRanked')), findsOneWidget);
+    expect(find.byKey(const Key('arenaSoon')), findsNothing);
   });
 }

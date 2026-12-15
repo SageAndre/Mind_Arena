@@ -8,6 +8,8 @@ import '../core/theme.dart';
 import '../data/exam_subjects.dart';
 import '../data/study_notes.dart';
 import '../services/app_state.dart';
+import '../services/backend.dart';
+import '../services/ranked_overview.dart';
 import '../widgets/scenes.dart';
 import '../widgets/ui.dart';
 import 'onboarding_screen.dart';
@@ -53,85 +55,45 @@ class ProfileScreen extends StatelessWidget {
     final t = context.arena;
     final achievements = achievementsFor(p, notesTotal: studyNotes.length);
     final earned = achievements.where((a) => a.earned).length;
-    final longest = longestStreak(p.dailyScores.keys);
-    // The student's subjects (or the general ones), plus any other subject
-    // they have already scored in.
-    final mine = practiceSubjectsFor(p.subjects);
-    final shown = mine.isEmpty ? Subject.general : mine;
-    final meterSubjects = [
-      for (final s in subjectsMineFirst(p.subjects))
-        if (shown.contains(s) || p.bestScores[s.practiceId] != null) s,
-    ];
+    final ranked = app.ranked;
 
     return TabPage(
+      onRefresh: app.refreshRanked,
       children: [
-        _Header(profile: p, onEdit: () => _editProfile(context)),
-        const SectionHeader('Progress', top: Space.xxl),
-        _StatGrid(
-          items: [
-            ('${app.currentStreak}', 'Day streak', 'Longest: $longest'),
-            ('${p.dailyScores.length}', 'Daily challenges', 'Completed'),
-            (
-              p.questionsAnswered == 0 ? '–' : '${(p.accuracy * 100).round()}%',
-              'Accuracy',
-              '${p.questionsCorrect} of ${p.questionsAnswered} correct',
-            ),
-            (
-              '${p.duelsWon}–${p.duelsPlayed - p.duelsWon}',
-              'Duel record',
-              '${p.duelsPlayed} played',
-            ),
-          ],
-        ),
+        _Header(profile: p, streak: app.currentStreak),
+        if (ranked == null) ...[
+          const SectionHeader('Ranked record', top: Space.xxl),
+          RankedUnavailable(
+            failed: app.rankedFailed,
+            onRetry: app.refreshRanked,
+          ),
+        ] else ...[
+          SectionHeader(
+            'Ranked record',
+            top: Space.xxl,
+            trailing: switch (ranked.record.winRate) {
+              final r? => SectionNote('$r% win rate'),
+              null => null,
+            },
+          ),
+          _RankedRecordView(ranked: ranked),
+          const SectionHeader('Arena ratings', top: Space.xxl),
+          _ArenaRatings(
+            ranked: ranked,
+            subjects: practiceSubjectsFor(p.subjects),
+          ),
+        ],
         SectionHeader(
           'Badges',
-          trailing: Tag(
-            '$earned / ${achievements.length}',
-            color: Brand.amber,
-            icon: Icons.workspace_premium_rounded,
-          ),
+          top: Space.xxl,
+          trailing: SectionNote('$earned of ${achievements.length}'),
         ),
         _BadgeGrid(achievements: achievements),
         const SectionHeader(
-          'Subject mastery',
-          caption: 'Best quiz score in each subject',
+          'Last 14 days',
+          top: Space.xxl,
+          trailing: SectionNote('Daily Challenge points'),
         ),
-        Panel(
-          child: Column(
-            children: [
-              for (final (i, s) in meterSubjects.indexed) ...[
-                if (i > 0) const SizedBox(height: Space.l),
-                _MeterRow(
-                  index: i,
-                  art: s.art,
-                  color: s.color,
-                  label: s.label,
-                  value: p.bestScores[s.practiceId],
-                  max: subjectQuizMaxScore,
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SectionHeader('Game records', caption: 'Personal bests'),
-        Panel(
-          child: Column(
-            children: [
-              for (final (i, g) in practiceGames.indexed) ...[
-                if (i > 0) const SizedBox(height: Space.l),
-                _MeterRow(
-                  index: i,
-                  art: g.art,
-                  color: g.color,
-                  label: '${g.title} · ${g.skill}',
-                  value: p.bestScores[g.id],
-                  max: g.maxScore,
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SectionHeader('Last 14 days', caption: 'Daily Challenge scores'),
         Panel(
           padding: const EdgeInsets.all(Space.xl),
           child: _HistoryChart(days: recentDailyHistory(p, app.now, 14)),
@@ -163,195 +125,259 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.profile, required this.onEdit});
+  const _Header({required this.profile, required this.streak});
   final PlayerProfile profile;
-  final VoidCallback onEdit;
+  final int streak;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
     final p = profile;
     final initial = p.name.trim().isEmpty ? '?' : p.name.trim()[0];
-    final into = p.xp % PlayerProfile.xpPerLevel;
-    return Column(
+    return Row(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 76,
-              height: 76,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: t.accentFill,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                initial.toUpperCase(),
-                style: context.type.headlineMedium!.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: Space.l),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    p.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.headlineSmall,
-                  ),
-                  const SizedBox(height: 2),
-                  _IconLine(
-                    icon: Icons.school_rounded,
-                    text: p.hasSchool ? p.school : 'Independent learner',
-                  ),
-                  if (p.level != null)
-                    _IconLine(
-                      icon: Icons.menu_book_rounded,
-                      text:
-                          '${p.level!.label} · ${p.subjects.length} '
-                          '${p.subjects.length == 1 ? 'subject' : 'subjects'}',
-                    ),
-                  _IconLine(
-                    icon: Icons.place_rounded,
-                    text: '${p.region}, ${p.nation}',
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: 'Edit profile',
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_rounded),
-            ),
-          ],
+        Container(
+          width: 76,
+          height: 76,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: t.accentFill,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            initial.toUpperCase(),
+            style: context.type.headlineMedium!.copyWith(color: Colors.white),
+          ),
         ),
-        const SizedBox(height: Space.xl),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text('Level ${p.xpLevel}', style: context.type.titleMedium),
-            const SizedBox(width: Space.s),
-            CountUp(
-              value: p.xp,
-              format: (v) => '$v XP',
-              style: context.type.bodyMedium!.copyWith(color: t.textMuted),
-            ),
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Text(
-                '${PlayerProfile.xpPerLevel - into} XP to level '
-                '${p.xpLevel + 1}',
-                maxLines: 1,
+        const SizedBox(width: Space.l),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                p.name,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: context.type.labelSmall,
+                style: context.type.headlineSmall,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.s),
-        ProgressBar(
-          value: p.levelProgress,
-          color: t.accentFill,
-          trackColor: t.surfaceAlt,
-          height: 10,
+              const SizedBox(height: 2),
+              Text(
+                [
+                  'Level ${p.xpLevel}',
+                  ?p.level?.label,
+                  if (streak > 0) '$streak-day streak',
+                ].join(' · '),
+                style: context.type.bodyMedium!.copyWith(color: t.textMuted),
+              ),
+              const SizedBox(height: Space.s),
+              ProgressBar(
+                value: p.levelProgress,
+                color: t.accentFill,
+                trackColor: t.surfaceAlt,
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-class _IconLine extends StatelessWidget {
-  const _IconLine({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 2),
-    child: Row(
-      children: [
-        Icon(icon, size: 15, color: context.arena.textMuted),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.type.bodySmall,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// Two columns of tinted stat tiles on phones, four on wide screens.
-class _StatGrid extends StatelessWidget {
-  const _StatGrid({required this.items});
-
-  /// Value, label and detail line.
-  final List<(String, String, String)> items;
+/// Wins, losses and draws in ranked matches, with the latest results: a
+/// recorded run's result arrives after the student has left the match.
+class _RankedRecordView extends StatelessWidget {
+  const _RankedRecordView({required this.ranked});
+  final RankedOverview ranked;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.arena;
-    return LayoutBuilder(
-      builder: (context, c) {
-        final cols = c.maxWidth > 560 ? 4 : 2;
-        const gap = Space.m;
-        final w = (c.maxWidth - gap * (cols - 1)) / cols;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
+    final r = ranked.record;
+    final recent = ranked.runs.take(3).toList();
+    final notes = [
+      if (ranked.runs.length >= rankedHistoryLimit)
+        'From your last $rankedHistoryLimit matches.',
+      if (r.waiting > 0)
+        '${r.waiting} ${r.waiting == 1 ? 'match' : 'matches'} waiting for '
+            'results.',
+      if (r.played == 0 && r.waiting == 0)
+        'No ranked matches yet. Your record starts with your first match.',
+      'Practice duels aren\'t counted.',
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          spacing: Space.m,
           children: [
-            for (final (i, (value, label, detail)) in items.indexed)
-              SizedBox(
-                width: w,
+            for (final (i, (n, label)) in [
+              (r.wins, r.wins == 1 ? 'win' : 'wins'),
+              (r.losses, r.losses == 1 ? 'loss' : 'losses'),
+              (r.draws, r.draws == 1 ? 'draw' : 'draws'),
+            ].indexed)
+              Expanded(
                 child: Semantics(
-                  label: '$label: $value. $detail',
+                  key: Key('record-$i'),
+                  label: '$n $label',
                   excludeSemantics: true,
                   child: Container(
-                    padding: const EdgeInsets.all(Space.l),
+                    padding: const EdgeInsets.symmetric(vertical: Space.l),
                     decoration: BoxDecoration(
-                      // Checkerboard, so neighbours always differ.
-                      color: t.tile((i ~/ cols + i % cols) % 2),
+                      color: context.arena.tile(i),
                       borderRadius: BorderRadius.circular(Radii.xl),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(value, style: context.type.headlineSmall),
-                        ),
-                        Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.type.titleSmall,
-                        ),
-                        Text(
-                          detail,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.type.labelSmall,
-                        ),
+                        Text('$n', style: context.type.headlineSmall),
+                        Text(label, style: context.type.bodySmall),
                       ],
                     ),
                   ),
                 ),
               ),
           ],
-        );
-      },
+        ),
+        const SizedBox(height: Space.s),
+        Text(notes.join(' '), style: context.type.bodySmall),
+        if (recent.isNotEmpty) ...[
+          const SizedBox(height: Space.l),
+          Text('Recent results', style: context.type.titleSmall),
+          for (final run in recent)
+            _RecentResult(
+              result: run,
+              ladder: ranked.ladders
+                  .where((l) => l.id == run.ladderId)
+                  .firstOrNull
+                  ?.title,
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _RecentResult extends StatelessWidget {
+  const _RecentResult({required this.result, this.ladder});
+  final RankedResult result;
+  final String? ladder;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    final r = result;
+    final m = r.results.isEmpty ? null : r.results.last;
+    final (text, color) = switch (r.status) {
+      RankedStatus.reserved ||
+      RankedStatus.playing => ('In progress', t.textMuted),
+      RankedStatus.pending => ('Waiting for an opponent', t.textMuted),
+      RankedStatus.void_ => ('Not rated', t.textMuted),
+      RankedStatus.settled => (
+        '${switch (m?.outcome) {
+              'win' => 'Won',
+              'draw' => 'Drew',
+              _ => 'Lost',
+            }}'
+            '${m == null ? '' : ' vs ${m.opponent.name}'}'
+            '${m?.net == null ? '' : ' · ${m!.net! >= 0 ? '+' : '−'}${m.net!.abs().round()}'}',
+        m?.outcome == 'loss' ? t.wrong : t.correct,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${ladder ?? 'Ranked'} · ${r.score}/${r.total}',
+              style: context.type.bodySmall,
+            ),
+          ),
+          Text(
+            text,
+            style: context.type.labelMedium!.copyWith(color: t.ink(color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Overall first, then each subject.
+class _ArenaRatings extends StatelessWidget {
+  const _ArenaRatings({required this.ranked, required this.subjects});
+  final RankedOverview ranked;
+  final List<Subject> subjects;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(Subject?, RankedLadder?)>[
+      (null, ranked.overall),
+      for (final s in subjects) (s, ranked.specialist(s)),
+    ];
+    final rated = [
+      for (final (_, l) in rows)
+        if (l?.rating != null) l!,
+    ];
+    final note = rated.any((l) => l.provisional)
+        ? 'Provisional ratings settle after a few more matches.'
+        : rated.isNotEmpty
+        ? null
+        : ranked.isOpen(subjects)
+        ? 'Play a ranked match to get your first rating.'
+        : 'Ranked duels open soon. Your first match gives you a rating.';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, (s, l)) in rows.indexed) ...[
+          if (i > 0) const SizedBox(height: Space.m),
+          _row(context, s, l),
+        ],
+        if (note != null) ...[
+          const SizedBox(height: Space.s),
+          Text(note, style: context.type.bodySmall),
+        ],
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, Subject? s, RankedLadder? l) {
+    final rating = l?.rating;
+    return Panel(
+      key: ValueKey('rating-${s?.name ?? 'overall'}'),
+      radius: Radii.lg,
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Space.m,
+          children: [
+            Text(s?.shortLabel ?? 'Overall', style: context.type.titleMedium),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.l,
+              children: [
+                // Every unrated ladder is provisional too; the tag is for
+                // ratings.
+                if (rating != null && l!.provisional)
+                  Tag('Provisional', color: context.arena.warning)
+                else
+                  Text(
+                    s == null ? 'All-rounder' : 'Specialist',
+                    style: context.type.bodySmall,
+                  ),
+                Text(
+                  rating != null
+                      ? formatNumber(rating)
+                      : s == null
+                      ? 'Unranked'
+                      : 'Unrated',
+                  style: context.type.titleMedium,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -510,88 +536,6 @@ class _BadgeGrid extends StatelessWidget {
   }
 }
 
-class _MeterRow extends StatelessWidget {
-  const _MeterRow({
-    required this.index,
-    required this.art,
-    required this.color,
-    required this.label,
-    required this.value,
-    required this.max,
-  });
-
-  final int index;
-  final ArtKind art;
-  final Color color;
-  final String label;
-  final int? value;
-
-  /// Null when the score is uncapped: no bar is drawn.
-  final int? max;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arena;
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: t.tile(index),
-            shape: BoxShape.circle,
-          ),
-          child: ArtDisc(kind: art, color: color, size: 38),
-        ),
-        const SizedBox(width: Space.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.type.titleSmall,
-                    ),
-                  ),
-                  Text(
-                    value == null
-                        ? 'Not played'
-                        : max == null
-                        ? '$value'
-                        : '$value / $max',
-                    style: context.type.labelSmall!.copyWith(
-                      color: value == null ? t.textMuted : t.text,
-                    ),
-                  ),
-                ],
-              ),
-              if (max != null) ...[
-                const SizedBox(height: 6),
-                ProgressBar(
-                  value: (value ?? 0) / max!,
-                  color: t.accentFill,
-                  trackColor: t.surfaceAlt,
-                  height: 6,
-                ),
-              ] else if (value != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  'No score cap: keep pushing',
-                  style: context.type.labelSmall,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Bars of recent Daily Challenge scores, the best one darker.
 class _HistoryChart extends StatelessWidget {
   const _HistoryChart({required this.days});
@@ -606,8 +550,8 @@ class _HistoryChart extends StatelessWidget {
     if (played.isEmpty) {
       return const EmptyState(
         icon: Icons.insights_rounded,
-        title: 'No history yet',
-        message: 'Complete a Daily Challenge and your scores will chart here.',
+        title: 'No scores yet',
+        message: 'Play today\'s Daily Challenge to start your chart',
       );
     }
     final maxScore = played
@@ -643,7 +587,10 @@ class _HistoryChart extends StatelessWidget {
                   ),
                 ),
               ),
-              Text('Best ${best.$2}', style: context.type.titleSmall),
+              Text(
+                'Best ${formatNumber(best.$2!)}',
+                style: context.type.titleSmall,
+              ),
             ],
           ),
           const SizedBox(height: Space.l),

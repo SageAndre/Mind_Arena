@@ -1,13 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/catalog.dart';
 import '../core/models.dart';
+import '../core/scoring.dart';
 import '../core/theme.dart';
+import '../data/exam_subjects.dart';
 import '../services/app_state.dart';
+import '../services/backend.dart';
+import '../widgets/shell_scope.dart';
 import '../widgets/ui.dart';
 import 'launch.dart';
 
+/// Ranks: the Arena ladders, today's Daily Challenge and weekly points.
 class LeaderboardScreen extends StatefulWidget {
-  const LeaderboardScreen({super.key});
+  const LeaderboardScreen({super.key, required this.view});
+
+  /// The chosen board, which other tabs can set. While null it is Arena once
+  /// ranked play is open to the student, and Daily before that.
+  final ValueNotifier<RanksView?> view;
 
   @override
   State<LeaderboardScreen> createState() => _LeaderboardScreenState();
@@ -15,194 +25,385 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   LeaderboardScope _scope = LeaderboardScope.school;
-  LeaderboardPeriod _period = LeaderboardPeriod.today;
+
+  /// The ladder shown on Arena; null is Overall.
+  Subject? _subject;
   Future<List<LeaderboardEntry>>? _future;
   Future<List<LeaderboardEntry>>? _lastWeek;
   String? _loadedFor;
 
-  void _load(AppState app) {
-    if (!app.profile.hasSchool && _scope == LeaderboardScope.school) {
-      _scope = LeaderboardScope.region; // Independent: no school board.
-    }
-    _future = app.leaderboard(scope: _scope, period: _period);
-    _lastWeek = _period == LeaderboardPeriod.week
-        ? app
-              .leaderboard(scope: _scope, period: LeaderboardPeriod.lastWeek)
-              // A missing strip is fine; the main board reports errors.
-              .catchError((Object _) => <LeaderboardEntry>[])
-        : null;
+  @override
+  void initState() {
+    super.initState();
+    widget.view.addListener(_changed);
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final app = AppScope.of(context);
-    // Reload when the player's score or profile changes.
-    final key =
-        '${app.todayScore}|${app.profile.xp}|${app.profile.school}|'
-        '${app.profile.region}';
-    if (key != _loadedFor) {
-      _loadedFor = key;
-      _load(app);
+  void dispose() {
+    widget.view.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  /// Loads the board when the choice, or the student's score or profile,
+  /// has changed.
+  void _ensureLoaded(AppState app, RanksView view, RankedLadder? ladder) {
+    final p = app.profile;
+    final key = [
+      view,
+      _scope,
+      if (view == RanksView.arena) ...[ladder?.id, ladder?.rating],
+      app.today,
+      app.todayScore,
+      p.xp,
+      p.school,
+      p.region,
+    ].join('|');
+    if (key == _loadedFor) return;
+    _loadedFor = key;
+    _lastWeek = null;
+    switch (view) {
+      case RanksView.arena:
+        _future = ladder == null
+            ? Future.value(const [])
+            : app.backend.ladderLeaderboard(
+                me: p,
+                ladderId: ladder.id,
+                scope: _scope,
+              );
+      case RanksView.daily:
+        _future = app.leaderboard(
+          scope: _scope,
+          period: LeaderboardPeriod.today,
+        );
+      case RanksView.weekly:
+        _future = app.leaderboard(
+          scope: _scope,
+          period: LeaderboardPeriod.week,
+        );
+        _lastWeek = app
+            .leaderboard(scope: _scope, period: LeaderboardPeriod.lastWeek)
+            // A missing strip is fine; the main board reports errors.
+            .catchError((Object _) => <LeaderboardEntry>[]);
     }
   }
 
-  void _change({LeaderboardScope? scope, LeaderboardPeriod? period}) {
-    setState(() {
-      _scope = scope ?? _scope;
-      _period = period ?? _period;
-      _load(AppScope.read(context));
-    });
-  }
+  void _reload() => setState(() => _loadedFor = null);
 
   Future<void> _refresh() async {
-    _change();
-    await _future;
+    await AppScope.read(context).refreshRanked();
+    if (mounted) _reload();
   }
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final p = app.profile;
-    final scopeName = switch (_scope) {
-      LeaderboardScope.school => p.hasSchool ? p.school : 'School',
-      LeaderboardScope.region => p.region,
-      LeaderboardScope.nation => p.nation,
-    };
+    final ranked = app.ranked;
+    final mine = practiceSubjectsFor(p.subjects);
+    final view =
+        widget.view.value ??
+        (ranked?.isOpen(mine) ?? false ? RanksView.arena : RanksView.daily);
+    if (!p.hasSchool && _scope == LeaderboardScope.school) {
+      _scope = LeaderboardScope.region; // Independent: no school board.
+    }
+    if (!mine.contains(_subject)) _subject = null; // Subject dropped.
+    final ladder = _subject == null
+        ? ranked?.overall
+        : ranked?.specialist(_subject!);
+    _ensureLoaded(app, view, ladder);
+
     return FutureBuilder<List<LeaderboardEntry>>(
       future: _future,
-      builder: (context, snap) {
-        final loading = snap.connectionState != ConnectionState.done;
-        return TabPage(
-          onRefresh: _refresh,
-          children: [
-            PageHeader(
-              title: 'Ranks',
-              trailing: _PeriodPicker(
-                selected: _period,
-                onChanged: (v) => _change(period: v),
-              ),
-            ),
-            SegmentedTabs<LeaderboardScope>(
-              values: [
-                for (final s in LeaderboardScope.values)
-                  if (s != LeaderboardScope.school || p.hasSchool) s,
-              ],
-              labelOf: (s) => s.label,
-              selected: _scope,
-              onChanged: (s) => _change(scope: s),
-            ),
+      builder: (context, snap) => TabPage(
+        onRefresh: _refresh,
+        children: [
+          PageHeader(
+            title: 'Ranks',
+            trailing: SectionNote(switch (view) {
+              RanksView.arena => 'Arena rating',
+              RanksView.daily => 'Today',
+              RanksView.weekly => 'This week',
+            }),
+          ),
+          SegmentedTabs<RanksView>(
+            values: RanksView.values,
+            labelOf: (v) => v.label,
+            selected: view,
+            onChanged: (v) => widget.view.value = v,
+          ),
+          if (view == RanksView.arena) ...[
             const SizedBox(height: Space.m),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.place_rounded,
-                  size: 16,
-                  color: context.arena.textMuted,
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    scopeName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.bodySmall,
-                  ),
-                ),
-              ],
+            _LadderChips(
+              subjects: mine,
+              selected: _subject,
+              onChanged: (s) => setState(() => _subject = s),
             ),
-            const SizedBox(height: Space.xl),
-            if (loading)
-              const LoadingState(label: 'Loading rankings…')
-            else if (snap.hasError)
-              ErrorState(
-                message:
-                    'We couldn\'t load the rankings. Check your '
-                    'connection and try again.',
-                onRetry: _change,
-              )
-            else ...[
-              ..._board(context, snap.data!),
-              const SizedBox(height: Space.l),
-              Text(
-                _period == LeaderboardPeriod.today
-                    ? 'Today\'s Daily Challenge scores'
-                    : 'Resets Friday',
-                textAlign: TextAlign.center,
-                style: context.type.bodySmall,
-              ),
-              if (app.backend.simulatedRankings) ...[
-                const SizedBox(height: Space.l),
-                const SimulatedNotice(
-                  'Preview mode: other players on these boards are simulated '
-                  'on this device until online rankings are connected.',
-                ),
-              ],
-              if (_lastWeek != null)
-                _LastWeekTop(
-                  future: _lastWeek!,
-                  showSchool: _scope != LeaderboardScope.school,
-                ),
-            ],
           ],
-        );
-      },
+          const SizedBox(height: Space.s),
+          _ScopeTabs(
+            values: [
+              for (final s in LeaderboardScope.values)
+                if (s != LeaderboardScope.school || p.hasSchool) s,
+            ],
+            selected: _scope,
+            onChanged: (s) => setState(() => _scope = s),
+          ),
+          const SizedBox(height: Space.l),
+          if (view == RanksView.arena && ranked == null)
+            RankedUnavailable(
+              failed: app.rankedFailed,
+              onRetry: app.refreshRanked,
+            )
+          else if (snap.connectionState != ConnectionState.done)
+            const LoadingState(label: 'Loading rankings…')
+          else if (snap.hasError)
+            ErrorState(
+              message:
+                  'We couldn\'t load the rankings. Check your '
+                  'connection and try again.',
+              onRetry: _reload,
+            )
+          else ...[
+            ..._board(app, view, ladder, snap.data!),
+            const SizedBox(height: Space.l),
+            Text(
+              switch (view) {
+                RanksView.arena =>
+                  'Overall comes from All-rounder matches only.',
+                RanksView.daily =>
+                  'Resets at midnight. Never changes your Arena rating.',
+                RanksView.weekly => 'Resets Friday',
+              },
+              textAlign: TextAlign.center,
+              style: context.type.bodySmall,
+            ),
+            if (view != RanksView.arena && app.backend.simulatedRankings) ...[
+              const SizedBox(height: Space.l),
+              const SimulatedNotice(
+                'Preview mode: other players on these boards are simulated '
+                'on this device until online rankings are connected.',
+              ),
+            ],
+            if (_lastWeek != null)
+              _LastWeekTop(
+                future: _lastWeek!,
+                showSchool: _scope != LeaderboardScope.school,
+              ),
+          ],
+        ],
+      ),
     );
   }
 
-  List<Widget> _board(BuildContext context, List<LeaderboardEntry> entries) {
-    final myIndex = entries.indexWhere((e) => e.isMe);
-    final showSchool = _scope != LeaderboardScope.school;
-    final showRegion = _scope == LeaderboardScope.nation;
+  List<Widget> _board(
+    AppState app,
+    RanksView view,
+    RankedLadder? ladder,
+    List<LeaderboardEntry> entries,
+  ) {
     if (entries.isEmpty) {
       return [
-        EmptyState(
-          icon: Icons.leaderboard_rounded,
-          title: 'No scores yet',
-          message: 'Be the first on this board.',
-          action: FilledButton(
-            onPressed: () => openDaily(context),
-            child: const Text('Play today\'s challenge'),
+        if (view == RanksView.arena)
+          EmptyState(
+            icon: Icons.leaderboard_rounded,
+            title: 'No ladder rankings yet',
+            message: ladder?.open ?? false
+                ? 'Check back once more ranked duels have been played.'
+                : 'Ladder rankings appear once ranked duels open',
+          )
+        else
+          EmptyState(
+            icon: Icons.leaderboard_rounded,
+            title: 'No scores yet',
+            message: 'Be the first on this board.',
+            action: FilledButton(
+              onPressed: () => openDaily(context),
+              child: const Text('Play today\'s challenge'),
+            ),
           ),
-        ),
       ];
     }
-    final podium = entries.take(3).toList();
-    final rest = entries.skip(3).toList();
+    final myIndex = entries.indexWhere((e) => e.isMe);
+    final top = entries.take(topPlaces).toList();
+    final around = aroundMe(entries);
+    Widget row(int i) => _RankRow(
+      rank: entries.rankAt(i),
+      entry: entries[i],
+      showSchool: _scope != LeaderboardScope.school,
+      showRegion: _scope == LeaderboardScope.nation,
+    );
     return [
-      if (myIndex < 0) ...[
-        _JoinPrompt(isToday: _period == LeaderboardPeriod.today),
-        const SizedBox(height: Space.xl),
-      ] else ...[
-        _YourRank(entries: entries, myIndex: myIndex),
-        const SizedBox(height: Space.xl),
-      ],
-      if (podium.length == 3)
-        _Podium(entries: podium)
+      if (myIndex < 0)
+        _JoinPrompt(view: view)
       else
-        for (final (i, e) in podium.indexed)
-          _RankRow(
-            rank: entries.rankAt(i),
-            entry: e,
-            showSchool: showSchool,
-            showRegion: showRegion,
-          ),
-      for (final (i, e) in rest.indexed)
-        _RankRow(
-          rank: entries.rankAt(i + 3),
-          entry: e,
-          showSchool: showSchool,
-          showRegion: showRegion,
+        _YouCard(
+          entries: entries,
+          myIndex: myIndex,
+          scope: _scope,
+          view: view,
+          subject: ladder?.subject,
+          change: ladder == null
+              ? 0
+              : app.ranked!.changeSince(ladder.id, weekStart(app.now)),
         ),
+      const SizedBox(height: Space.xl),
+      if (top.length >= 3) _Podium(entries: top.take(3).toList()),
+      for (var i = top.length >= 3 ? 3 : 0; i < top.length; i++) row(i),
+      if (around.isNotEmpty) ...[
+        const SizedBox(height: Space.l),
+        Row(
+          children: [
+            const Expanded(child: Divider()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              child: Text('Around you', style: context.type.bodySmall),
+            ),
+            const Expanded(child: Divider()),
+          ],
+        ),
+        for (final i in around) row(i),
+      ],
     ];
+  }
+}
+
+/// Places always shown at the top of a board.
+const topPlaces = 5;
+
+/// Indices of the two places above the student, the student, and two below,
+/// leaving out anyone already in the top [topPlaces]. Empty when the student
+/// is in the top or not on the board.
+///
+/// The server sends only part of a long board, so a neighbour in the list
+/// may really be far away: the walk stops where places are missing.
+List<int> aroundMe(List<LeaderboardEntry> entries) {
+  final me = entries.indexWhere((e) => e.isMe);
+  if (me < topPlaces) return const [];
+  bool follows(int i) {
+    final above = entries.rankAt(i - 1), rank = entries.rankAt(i);
+    if (rank == above) return true;
+    var tied = 0;
+    for (var j = i - 1; j >= 0 && entries.rankAt(j) == above; j--) {
+      tied++;
+    }
+    return rank == above + tied;
+  }
+
+  var from = me, to = me;
+  while (from > topPlaces && me - from < 2 && follows(from)) {
+    from--;
+  }
+  while (to < entries.length - 1 && to - me < 2 && follows(to + 1)) {
+    to++;
+  }
+  return [for (var i = from; i <= to; i++) i];
+}
+
+/// Overall, then the student's subjects.
+class _LadderChips extends StatelessWidget {
+  const _LadderChips({
+    required this.subjects,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<Subject> subjects;
+  final Subject? selected;
+  final ValueChanged<Subject?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        spacing: Space.s,
+        children: [
+          for (final s in [null, ...subjects])
+            ChoiceChip(
+              key: ValueKey('ladderChip-${s?.name ?? 'overall'}'),
+              label: Text(s?.shortLabel ?? 'Overall'),
+              labelStyle: context.type.titleSmall!.copyWith(
+                color: s == selected ? Colors.white : t.text,
+              ),
+              selected: s == selected,
+              showCheckmark: false,
+              side: BorderSide.none,
+              backgroundColor: t.surface,
+              selectedColor: t.deep,
+              shape: const StadiumBorder(),
+              onSelected: (_) => onChanged(s),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// School, Region, National: plain labels, the chosen one underlined.
+class _ScopeTabs extends StatelessWidget {
+  const _ScopeTabs({
+    required this.values,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<LeaderboardScope> values;
+  final LeaderboardScope selected;
+  final ValueChanged<LeaderboardScope> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arena;
+    return Wrap(
+      spacing: Space.l,
+      children: [
+        for (final s in values)
+          Semantics(
+            button: true,
+            selected: s == selected,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(s),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.xs,
+                  vertical: Space.s,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      width: 2.5,
+                      color: s == selected ? t.accent : Colors.transparent,
+                    ),
+                  ),
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    s.label,
+                    style: context.type.titleSmall!.copyWith(
+                      color: s == selected ? t.text : t.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 
 /// Shown when the player is not on the board yet.
 class _JoinPrompt extends StatelessWidget {
-  const _JoinPrompt({required this.isToday});
-  final bool isToday;
+  const _JoinPrompt({required this.view});
+  final RanksView view;
 
   @override
   Widget build(BuildContext context) {
@@ -214,15 +415,16 @@ class _JoinPrompt extends StatelessWidget {
           Icon(Icons.flag_rounded, color: t.accent),
           const SizedBox(width: Space.m),
           Expanded(
-            child: Text(
-              isToday
-                  ? 'Play today\'s Daily Challenge to get on the board.'
-                  : 'Play the Daily Challenge or practise to earn '
-                        'points this week.',
-              style: context.type.bodyMedium,
-            ),
+            child: Text(switch (view) {
+              RanksView.arena => 'Play a ranked duel to get on this ladder.',
+              RanksView.daily =>
+                'Play today\'s Daily Challenge to get on the board.',
+              RanksView.weekly =>
+                'Play the Daily Challenge or practise to earn points this '
+                    'week.',
+            }, style: context.type.bodyMedium),
           ),
-          if (isToday)
+          if (view == RanksView.daily)
             TextButton(
               onPressed: () => openDaily(context),
               child: const Text('Play'),
@@ -233,114 +435,112 @@ class _JoinPrompt extends StatelessWidget {
   }
 }
 
-/// The player's rank, board size and the gap to the player just ahead.
-class _YourRank extends StatelessWidget {
-  const _YourRank({required this.entries, required this.myIndex});
+/// The student's place, what it is for, and how it is moving: the rating
+/// change this week on Arena, the gap to the next place elsewhere.
+class _YouCard extends StatelessWidget {
+  const _YouCard({
+    required this.entries,
+    required this.myIndex,
+    required this.scope,
+    required this.view,
+    required this.subject,
+    required this.change,
+  });
+
   final List<LeaderboardEntry> entries;
   final int myIndex;
+  final LeaderboardScope scope;
+  final RanksView view;
+
+  /// The Specialist ladder's subject; null for Overall.
+  final Subject? subject;
+
+  /// Arena rating points won or lost this week.
+  final int change;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arena;
-    final me = entries[myIndex];
+    final score = formatNumber(entries[myIndex].score);
     final rank = entries.rankAt(myIndex);
-    // The server always returns the player just ahead of us, so the entry
-    // above ours is the one to catch even when the list skips ranks.
-    final ahead = myIndex > 0 ? entries[myIndex - 1] : null;
-    final aheadRank = myIndex > 0 ? entries.rankAt(myIndex - 1) : null;
-    final gap = ahead == null ? null : ahead.score - me.score;
+    final where = switch (scope) {
+      LeaderboardScope.school => 'at school',
+      LeaderboardScope.region => 'in region',
+      LeaderboardScope.nation => 'nationally',
+    };
+    final arena = view == RanksView.arena;
+    final rising = arena && change > 0;
+    final trend = !arena
+        ? _gap(rank)
+        : change == 0
+        ? null
+        : '${rising ? '+' : '−'}${change.abs()} this week';
+    final trendColor = !rising
+        ? t.textMuted
+        : t.isDark
+        ? const Color(0xFF7EE0C4)
+        : t.correctInk;
     return Panel(
-      color: t.deep,
-      padding: const EdgeInsets.all(Space.xl),
-      child: Row(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'YOUR RANK',
-                style: context.type.labelSmall!.copyWith(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  letterSpacing: 1.2,
-                ),
-              ),
-              Text(
-                '#$rank',
-                style: context.type.displaySmall!.copyWith(color: Colors.white),
-              ),
-            ],
-          ),
-          const SizedBox(width: Space.l),
-          Expanded(
-            child: Column(
+      key: const Key('youCard'),
+      color: t.tileBlue,
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Space.m,
+          runSpacing: Space.xs,
+          children: [
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(switch (view) {
+                  RanksView.arena =>
+                    '${subject?.shortLabel ?? 'Overall'} rating $score',
+                  RanksView.daily => 'Daily Challenge · $score points',
+                  RanksView.weekly => 'Weekly points · $score',
+                }, style: context.type.bodySmall),
                 Text(
-                  '${me.score} points · of ${entries.boardSize}',
-                  style: context.type.titleMedium!.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  gap == null
-                      ? 'You\'re top of this board.'
-                      : gap == 0
-                      ? 'Tied with #$aheadRank.'
-                      : '$gap points behind #$aheadRank',
-                  style: context.type.bodySmall!.copyWith(
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
+                  '${view == RanksView.daily ? 'Today: ' : ''}#$rank $where',
+                  style: context.type.headlineSmall,
                 ),
               ],
             ),
-          ),
-          Icon(
-            gap == null
-                ? Icons.emoji_events_rounded
-                : Icons.trending_up_rounded,
-            color: const Color(0xFFFFC857),
-            size: 28,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "This week" / "Today", tappable to switch the board's period.
-class _PeriodPicker extends StatelessWidget {
-  const _PeriodPicker({required this.selected, required this.onChanged});
-  final LeaderboardPeriod selected;
-  final ValueChanged<LeaderboardPeriod> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arena;
-    return PopupMenuButton<LeaderboardPeriod>(
-      key: const Key('period'),
-      tooltip: 'Choose period',
-      initialValue: selected,
-      onSelected: onChanged,
-      position: PopupMenuPosition.under,
-      itemBuilder: (_) => [
-        for (final v in LeaderboardPeriod.tabs)
-          PopupMenuItem(value: v, child: Text(v.label)),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.s),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              selected.label,
-              style: context.type.titleSmall!.copyWith(color: t.textMuted),
-            ),
-            Icon(Icons.expand_more_rounded, size: 20, color: t.textMuted),
+            if (trend != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (rising) ...[
+                    Icon(
+                      Icons.trending_up_rounded,
+                      size: 20,
+                      color: trendColor,
+                    ),
+                    const SizedBox(width: Space.xs),
+                  ],
+                  Text(
+                    trend,
+                    style: context.type.titleSmall!.copyWith(color: trendColor),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
     );
+  }
+
+  String _gap(int rank) {
+    // The server always sends the next place up, so the nearest entry above
+    // with a better place is the one to catch.
+    for (var i = myIndex - 1; i >= 0; i--) {
+      final r = entries.rankAt(i);
+      if (r < rank) {
+        final gap = entries[i].score - entries[myIndex].score;
+        return gap == 0 ? 'Level with #$r' : '${formatNumber(gap)} behind #$r';
+      }
+    }
+    return 'Top of the board';
   }
 }
 
@@ -445,7 +645,7 @@ class _PodiumColumn extends StatelessWidget {
                   style: context.type.headlineMedium!.copyWith(color: ink),
                 ),
                 Text(
-                  '${entry.score}',
+                  formatNumber(entry.score),
                   style: context.type.titleSmall!.copyWith(color: ink),
                 ),
               ],
@@ -513,7 +713,7 @@ class _RankRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  me ? '${entry.name} (you)' : entry.name,
+                  me ? 'You' : entry.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.type.titleMedium!.copyWith(color: fg),
@@ -532,7 +732,7 @@ class _RankRow extends StatelessWidget {
           ),
           const SizedBox(width: Space.s),
           Text(
-            '${entry.score}',
+            formatNumber(entry.score),
             style: context.type.titleMedium!.copyWith(
               color: fg,
               fontFeatures: figures,
@@ -615,7 +815,10 @@ class _LastWeekTop extends StatelessWidget {
                             style: context.type.bodyMedium,
                           ),
                         ),
-                        Text('${e.score}', style: context.type.titleSmall),
+                        Text(
+                          formatNumber(e.score),
+                          style: context.type.titleSmall,
+                        ),
                       ],
                     ),
                   ),

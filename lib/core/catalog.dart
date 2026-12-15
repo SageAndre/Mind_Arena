@@ -148,6 +148,15 @@ extension SubjectStyle on Subject {
     Subject.businessStudies => ArtKind.business,
   };
 
+  /// A name that fits chips and small cards.
+  String get shortLabel => switch (this) {
+    Subject.math => 'Maths',
+    Subject.english => 'English',
+    Subject.science || Subject.scienceSingle => 'Science',
+    Subject.socialBiology => 'Social Biology',
+    _ => label,
+  };
+
   String get blurb => switch (this) {
     Subject.math => 'Numbers, algebra and shapes',
     Subject.science => 'Biology, chemistry and physics',

@@ -3,12 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/motion.dart';
 import 'core/theme.dart';
-import 'screens/arena_screen.dart';
-import 'screens/home_screen.dart';
 import 'screens/leaderboard_screen.dart';
-import 'screens/learn_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/play_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/study_screen.dart';
 import 'services/app_state.dart';
 import 'widgets/nav_bar.dart';
 import 'widgets/shell_scope.dart';
@@ -63,7 +62,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell>
     with SingleTickerProviderStateMixin {
-  int _tab = 0;
+  int _tab = Tabs.play;
 
   // Drives the fade-through between tabs. Pages stay alive in the
   // IndexedStack, so each keeps its scroll position.
@@ -73,19 +72,20 @@ class _AppShellState extends State<AppShell>
     value: 1,
   );
 
-  static const _pages = [
-    HomeScreen(),
-    LearnScreen(),
-    ArenaScreen(),
-    LeaderboardScreen(),
-    ProfileScreen(),
+  /// The board shown on Ranks; null until one is chosen.
+  final _ranksView = ValueNotifier<RanksView?>(null);
+
+  late final _pages = [
+    const PlayScreen(),
+    LeaderboardScreen(view: _ranksView),
+    const StudyScreen(),
+    const ProfileScreen(),
   ];
 
   static const _items = [
-    NavItem('Home', NavGlyph.home),
-    NavItem('Learn', NavGlyph.book),
-    NavItem('Arena', NavGlyph.bolt),
+    NavItem('Play', NavGlyph.bolt),
     NavItem('Ranks', NavGlyph.bars),
+    NavItem('Study', NavGlyph.book),
     NavItem('Profile', NavGlyph.person),
   ];
 
@@ -103,6 +103,7 @@ class _AppShellState extends State<AppShell>
   @override
   void dispose() {
     _fade.dispose();
+    _ranksView.dispose();
     super.dispose();
   }
 
@@ -110,6 +111,10 @@ class _AppShellState extends State<AppShell>
   Widget build(BuildContext context) {
     return ShellScope(
       goTo: _goTo,
+      openRanks: (view) {
+        _ranksView.value = view;
+        _goTo(Tabs.rankings);
+      },
       child: Scaffold(
         extendBody: true,
         body: FadeThroughTransition(

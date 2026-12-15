@@ -438,8 +438,12 @@ class NextTile extends StatelessWidget {
     this.footer,
     this.semanticLabel,
     this.eyebrow,
+    this.trailing,
     this.compact = false,
   });
+
+  /// Short figure at the right of the title.
+  final String? trailing;
 
   /// Small uppercase line above the title.
   final String? eyebrow;
@@ -490,11 +494,27 @@ class NextTile extends StatelessWidget {
                     letterSpacing: 1.2,
                   ),
                 ),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.type.titleMedium,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleMedium,
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: Space.s),
+                    Text(
+                      trailing!,
+                      style: context.type.titleSmall!.copyWith(
+                        color: t.textMuted,
+                      ),
+                    ),
+                  ],
+                ],
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
@@ -512,35 +532,4 @@ class NextTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A translucent white chip for hero bands.
-class HeroChip extends StatelessWidget {
-  const HeroChip({super.key, required this.label, required this.icon});
-  final String label;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(100),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 15, color: Colors.white),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.type.labelSmall!.copyWith(color: Colors.white),
-          ),
-        ),
-      ],
-    ),
-  );
 }

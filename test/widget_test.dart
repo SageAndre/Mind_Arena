@@ -109,8 +109,8 @@ void main() {
     expect(find.text('2 subjects chosen'), findsOneWidget);
     await tapText(tester, 'Enter the Arena');
 
-    // Greeting is time-of-day based ("Good morning, Amina", ...).
-    expect(find.textContaining(', Amina'), findsOneWidget);
+    // The app opens on Play.
+    expect(find.text('Hi, Amina'), findsOneWidget);
     expect(find.byKey(const Key('startDaily')), findsOneWidget);
     final p = state.profile;
     expect(p.school, 'Swaneng Hill School');
@@ -150,7 +150,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-Ranks')));
     await tester.pumpAndSettle();
     expect(find.text('School'), findsNothing);
-    expect(find.text('Kweneng'), findsWidgets);
+    expect(find.text('Region'), findsOneWidget);
+    expect(find.text('National'), findsOneWidget);
   });
 
   testWidgets('older profiles are asked for level and subjects once', (
